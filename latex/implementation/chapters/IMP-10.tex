@@ -66,7 +66,7 @@ The KillSwitchService manages switch state and provides methods to check, enable
 
 Checking switch state must be fast, because it happens on every request. Use a local cache with a short TTL (seconds, not minutes) to reduce round-trips to the shared store while ensuring switches take effect quickly. The TTL is also the longest time a switch can take to apply across all instances, so choose it deliberately and state it in your runbook.
 
-The companion code shows the shape of the service: \texttt{code/implementation/java/src/main/java/com/bank/agent/security/KillSwitch.java} holds global and per-agent switches, records who activated each one and why, publishes an event and exposes metrics, and \texttt{controller/KillSwitchController.java} in the same tree exposes activation over HTTP. It keeps state in memory, which is only correct for a single instance; a multi-instance deployment needs the shared store described above.
+The companion code shows the shape of the service: \path{code/implementation/java/src/main/java/com/bank/agent/security/KillSwitch.java} holds global and per-agent switches, records who activated each one and why, publishes an event and exposes metrics, and \texttt{controller/KillSwitchController.java} in the same tree exposes activation over HTTP. It keeps state in memory, which is only correct for a single instance; a multi-instance deployment needs the shared store described above.
 
 \begin{keypoint}
 Measure the latency the kill switch check adds, and keep it negligible compared with the model call. If it is not, you need a faster store or better caching.

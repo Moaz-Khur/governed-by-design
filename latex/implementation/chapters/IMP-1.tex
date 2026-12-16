@@ -70,7 +70,7 @@ pyenv local 3.12
 
 \subsection{Project Structure}\label{project-structure}
 
-The companion code in \texttt{code/implementation} separates platform services, AI services, policy and deployment configuration:
+The companion code in \path{code/implementation} separates platform services, AI services, policy and deployment configuration:
 
 \begin{verbatim}
 # Fragment: layout of code/implementation (see its README for current status).
@@ -90,7 +90,7 @@ code/implementation/
 \end{verbatim}
 
 \begin{actionitem}
-Read \texttt{code/implementation/README.md} before running anything. It records which parts are runnable and tested, and which are sketches.
+Read \path{code/implementation/README.md} before running anything. It records which parts are runnable and tested, and which are sketches.
 \end{actionitem}
 
 \section{Key Patterns}\label{key-patterns}
@@ -150,7 +150,7 @@ Circuit breakers must have fallback behaviour defined. An open circuit with no f
 
 With the development environment configured and key patterns understood, you are ready to run the platform locally.
 
-Start the supporting services from \texttt{code/implementation}:
+Start the supporting services from \path{code/implementation}:
 \begin{verbatim}
 # Fragment; runnable version: code/implementation/docker-compose.yml
 cd code/implementation
@@ -167,7 +167,7 @@ python -m pip install -r requirements-dev.txt
 python -m pytest
 \end{verbatim}
 
-To start the Python AI services you need a provider API key; see \texttt{code/implementation/python/README.md}. The Java platform's build and run instructions are in \texttt{code/implementation/java/README.md}.
+To start the Python AI services you need a provider API key; see \path{code/implementation/python/README.md}. The Java platform's build and run instructions are in \path{code/implementation/java/README.md}.
 
 Once the services run, examine the logs to see how a request flows through each pipeline stage. Notice the structured log entries at each decision point.
 

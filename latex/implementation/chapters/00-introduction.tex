@@ -52,11 +52,11 @@ CI/CD & GitHub Actions or GitLab CI \\
 
 \subsection{Code Repository}\label{code-repository}
 
-The companion code lives in the \texttt{code/implementation} directory of the series repository. Listings in the chapters are fragments chosen for explanation. Where a listing has a runnable counterpart, its first line names the file, for example \texttt{Fragment; runnable version: code/implementation/policies/payment/limits.rego}. Listings marked \texttt{Fragment: illustrative, not compiled} show a pattern only. The README in each code directory states what runs, how it is tested, and what remains a sketch.
+The companion code lives in the \path{code/implementation} directory of the series repository. Listings in the chapters are fragments chosen for explanation. Where a listing has a runnable counterpart, its first line names the file, for example \texttt{Fragment; runnable version:} \path{code/implementation/policies/payment/limits.rego}. Listings marked \texttt{Fragment: illustrative, not compiled} show a pattern only. The README in each code directory states what runs, how it is tested, and what remains a sketch.
 
 \subsection{Jurisdiction and Configuration}\label{jurisdiction-and-configuration}
 
-This volume uses UK banking as its worked example. Where a rule differs between jurisdictions, such as record-retention periods, the region in which data is processed, or the payment amount above which a human must review an agent's action, the code treats it as configuration rather than as a constant. The UK example configuration is \texttt{code/implementation/config/jurisdictions/uk.yaml}. Its values are illustrative defaults for a fictional firm: they are not statements of what UK law requires, and a firm must set them from its own legal and risk analysis.
+This volume uses UK banking as its worked example. Where a rule differs between jurisdictions, such as record-retention periods, the region in which data is processed, or the payment amount above which a human must review an agent's action, the code treats it as configuration rather than as a constant. The UK example configuration is \path{code/implementation/config/jurisdictions/uk.yaml}. Its values are illustrative defaults for a fictional firm: they are not statements of what UK law requires, and a firm must set them from its own legal and risk analysis.
 
 \subsection{Reading Time}\label{reading-time}
 

@@ -2,7 +2,7 @@
 
 \section{Complete Implementation}\label{complete-implementation}
 
-This chapter assembles a payment assistance agent using LangChain4j AI Services with Spring Boot, bringing together the patterns from previous chapters. The listings are fragments written against LangChain4j 1.x; the closest runnable code is in \texttt{code/implementation/java}. It is a worked example to adapt, not a production-ready system: account, payment and sanctions services are stubs, and a real deployment needs the bank's own authentication, payment and screening integrations.
+This chapter assembles a payment assistance agent using LangChain4j AI Services with Spring Boot, bringing together the patterns from previous chapters. The listings are fragments written against LangChain4j 1.x; the closest runnable code is in \path{code/implementation/java}. It is a worked example to adapt, not a production-ready system: account, payment and sanctions services are stubs, and a real deployment needs the bank's own authentication, payment and screening integrations.
 
 The companion code builds on Spring Boot 3.5 because the LangChain4j Spring Boot starter targets it at the time of writing. Open-source support for Spring Boot 3.5 ended in June 2026 and Spring Boot 4 is the current line; check LangChain4j's compatibility notes before upgrading.
 
@@ -162,7 +162,7 @@ escalate contains "Step-up authentication required" if {
 }
 \end{verbatim}
 
-The UK example values sit in \texttt{code/implementation/config/jurisdictions/uk.yaml}. A deployment for another jurisdiction supplies a different file; the policy does not change.
+The UK example values sit in \path{code/implementation/config/jurisdictions/uk.yaml}. A deployment for another jurisdiction supplies a different file; the policy does not change.
 
 Note two design choices. The sanctions decision is made by a dedicated screening service and passed to the policy as input, rather than by matching against a static list inside OPA; screening needs fuzzy name matching and up-to-date lists that a policy bundle is a poor place to hold. And the denial message for a screening hit is deliberately generic, for the reasons discussed under tipping off in Chapter~22.
 

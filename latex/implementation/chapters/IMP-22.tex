@@ -8,7 +8,7 @@ Know Your Customer (KYC) processes involve sensitive compliance information that
 KYC agents require stricter controls than payment agents. Internal compliance data must never leak, even through inference. A customer should not be able to determine whether they failed sanctions screening based on agent responses.
 \end{keypoint}
 
-As in Chapter~21, the listings are LangChain4j 1.x fragments. They reuse the pipeline types in \texttt{code/implementation/java/src/main/java/com/bank/agent/pipeline} where noted; services such as \texttt{applicationService} and \texttt{uploadService} are stand-ins for the bank's own systems.
+As in Chapter~21, the listings are LangChain4j 1.x fragments. They reuse the pipeline types in \path{code/implementation/java/src/main/java/com/bank/agent/pipeline} where noted; services such as \texttt{applicationService} and \texttt{uploadService} are stand-ins for the bank's own systems.
 
 \section{Agent Definition}\label{agent-definition-c22}
 
@@ -206,7 +206,7 @@ In the UK regulated sector, section 333A of the Proceeds of Crime Act 2002 makes
 
 \section{Jurisdiction Configuration}\label{kyc-jurisdiction-configuration}
 
-Several KYC parameters differ by jurisdiction or are set by the firm's own risk assessment. Keep them in configuration rather than code, alongside the payment settings in Chapter~21. The UK example is in \texttt{code/implementation/config/jurisdictions/uk.yaml}:
+Several KYC parameters differ by jurisdiction or are set by the firm's own risk assessment. Keep them in configuration rather than code, alongside the payment settings in Chapter~21. The UK example is in \path{code/implementation/config/jurisdictions/uk.yaml}:
 
 \begin{itemize}
 \item \textbf{Record retention.} Regulation 40 of the 2017 Regulations requires customer due diligence records and supporting transaction records to be kept for five years after the business relationship ends (or after an occasional transaction completes), and regulation 40(5) then requires personal data to be deleted unless another legal basis applies. Other jurisdictions set different periods.

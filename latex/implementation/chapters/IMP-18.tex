@@ -4,7 +4,7 @@
 
 Kubernetes provides the orchestration layer for running AI agents at scale. It handles container scheduling, scaling, networking, and recovery. For financial services, Kubernetes also provides the consistency and auditability that regulators expect.
 
-This chapter walks through Kubernetes manifests with security hardening suitable as a starting point for regulated environments. The listings are fragments; the runnable versions live in \texttt{code/implementation/kubernetes} and are checked with \texttt{kubeconform} in the companion repository's CI. They are a baseline to adapt, not a certified configuration.
+This chapter walks through Kubernetes manifests with security hardening suitable as a starting point for regulated environments. The listings are fragments; the runnable versions live in \path{code/implementation/kubernetes} and are checked with \texttt{kubeconform} in the companion repository's CI. They are a baseline to adapt, not a certified configuration.
 
 \begin{keypoint}
 Kubernetes is infrastructure as code. Manifests are versioned, reviewed, and audited like application code. This traceability is essential for demonstrating controlled deployment to regulators.
@@ -376,7 +376,7 @@ Overlays keep environment-specific configuration separate from base definitions.
 
 \section{Jurisdiction Overlays}\label{jurisdiction-overlays}
 
-Some deployment settings depend on the jurisdiction the platform serves rather than on the environment: where data may be stored and processed, how long records are retained, and which actions need human review. Keep these values in a jurisdiction configuration file and inject them through an overlay, rather than hard-coding them into manifests or application code. The companion repository uses \texttt{code/implementation/config/jurisdictions/uk.yaml} as the example configuration and \texttt{code/implementation/kubernetes/overlays/uk} to apply it:
+Some deployment settings depend on the jurisdiction the platform serves rather than on the environment: where data may be stored and processed, how long records are retained, and which actions need human review. Keep these values in a jurisdiction configuration file and inject them through an overlay, rather than hard-coding them into manifests or application code. The companion repository uses \path{code/implementation/config/jurisdictions/uk.yaml} as the example configuration and \path{code/implementation/kubernetes/overlays/uk} to apply it:
 
 \begin{verbatim}
 # Fragment; runnable version: code/implementation/kubernetes/overlays/uk/kustomization.yaml

@@ -78,7 +78,7 @@ This structure helps the model distinguish trusted system content from potential
 
 \subsection{Input Sanitisation Implementation}\label{input-sanitisation-implementation}
 
-Input sanitisation operates at the application layer before content reaches the LLM. The sanitiser examines each input against a library of known attack patterns and takes appropriate action. The companion code has two versions: a Java sanitiser that normalises Unicode, strips invisible characters and filters known patterns (\texttt{code/implementation/java/src/main/java/com/bank/agent/security/InputSanitiser.java}), and the pattern checks in the Python safety classifier (\texttt{code/implementation/python/safety/classifier.py}).
+Input sanitisation operates at the application layer before content reaches the LLM. The sanitiser examines each input against a library of known attack patterns and takes appropriate action. The companion code has two versions: a Java sanitiser that normalises Unicode, strips invisible characters and filters known patterns (\path{code/implementation/java/src/main/java/com/bank/agent/security/InputSanitiser.java}), and the pattern checks in the Python safety classifier (\path{code/implementation/python/safety/classifier.py}).
 
 The sanitisation process should be deterministic and auditable. For each input, record what patterns were detected, what action was taken, and why. This audit trail supports incident investigation and demonstrates to regulators that you have appropriate controls.
 

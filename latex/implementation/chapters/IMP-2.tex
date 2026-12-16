@@ -56,7 +56,7 @@ This abstraction provides several benefits. \textbf{Provider flexibility}: Switc
 
 The gateway is implemented in Python because the AI ecosystem is Python-centric. Libraries like LiteLLM provide unified interfaces to many providers.
 
-The gateway is also where data-residency choices are enforced. Which provider endpoints and regions a request may use is a configuration value per jurisdiction (\texttt{data\_residency} in \texttt{code/implementation/config/jurisdictions/uk.yaml}), not a constant in code. Note that keeping processing in a particular region is usually a firm policy or contractual choice. UK GDPR does not require personal data to stay in the UK; it restricts transfers outside the UK unless one of the Chapter V transfer mechanisms applies, such as adequacy regulations or appropriate safeguards.
+The gateway is also where data-residency choices are enforced. Which provider endpoints and regions a request may use is a configuration value per jurisdiction (\texttt{data\_residency} in \path{code/implementation/config/jurisdictions/uk.yaml}), not a constant in code. Note that keeping processing in a particular region is usually a firm policy or contractual choice. UK GDPR does not require personal data to stay in the UK; it restricts transfers outside the UK unless one of the Chapter V transfer mechanisms applies, such as adequacy regulations or appropriate safeguards.
 
 \begin{warning}
 Never call LLM providers directly from the orchestrator. Always go through the gateway. Direct calls bypass failover, metrics, and cost tracking.

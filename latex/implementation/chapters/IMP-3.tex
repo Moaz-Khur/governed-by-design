@@ -22,7 +22,7 @@ LangChain4j is not a port of Python's LangChain. It is a native Java framework d
 
 \section{Dependencies and Setup}\label{dependencies-and-setup}
 
-The companion code uses LangChain4j 1.x on Spring Boot 3.5.x and Java 21; the exact versions are pinned in \texttt{code/implementation/java/build.gradle.kts}. LangChain4j 1.0 renamed several core types, so tutorials written for 0.x need translating: \texttt{ChatLanguageModel} became \texttt{ChatModel}, \texttt{generate(...)} became \texttt{chat(...)}, and the \texttt{AiServices} builder method is \texttt{chatModel(...)}.
+The companion code uses LangChain4j 1.x on Spring Boot 3.5.x and Java 21; the exact versions are pinned in \path{code/implementation/java/build.gradle.kts}. LangChain4j 1.0 renamed several core types, so tutorials written for 0.x need translating: \texttt{ChatLanguageModel} became \texttt{ChatModel}, \texttt{generate(...)} became \texttt{chat(...)}, and the \texttt{AiServices} builder method is \texttt{chatModel(...)}.
 
 A note on Spring Boot versions. The code stays on Spring Boot 3.5.x because the LangChain4j Spring Boot 3 starters target it. Open-source support for Spring Boot 3.5 ended on 30 June 2026, and Spring Boot 4.x is the current line; LangChain4j publishes separate \texttt{-spring-boot4-starter} artifacts for it. A bank running this in production should either move to Boot 4 or hold commercial support for 3.5. Check the Spring Boot support schedule at \url{https://spring.io/projects/spring-boot} before you choose.
 

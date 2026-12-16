@@ -111,7 +111,7 @@ void shouldStripZeroWidthCharacters() {
 }
 \end{verbatim}
 
-The Python services have equivalent offline tests for the safety classifier, routing and tool policy in \texttt{code/implementation/python/tests/}. They use fakes, so they need no API keys or network access.
+The Python services have equivalent offline tests for the safety classifier, routing and tool policy in \path{code/implementation/python/tests/}. They use fakes, so they need no API keys or network access.
 
 \begin{warning}
 Do not rely solely on unit tests for security validation. Attackers will find patterns your tests do not cover. Use unit tests as a baseline, but supplement with adversarial testing and ongoing monitoring.

@@ -80,7 +80,7 @@ class KnowledgeBase:
 Metadata filters let you restrict retrieval to documents from a specific category, date range, or compliance status. Check how your store version represents metadata (a JSON column or dedicated metadata columns) before relying on a filter in a control.
 
 \begin{warning}
-Know whether a store returns a \emph{distance} (lower is better) or a \emph{similarity} (higher is better). Applying a ``score $\geq$ 0.7'' threshold to a distance silently inverts your relevance filter. The runnable version in \texttt{code/implementation/python/rag/retriever.py} uses ChromaDB and converts explicitly.
+Know whether a store returns a \emph{distance} (lower is better) or a \emph{similarity} (higher is better). Applying a ``score $\geq$ 0.7'' threshold to a distance silently inverts your relevance filter. The runnable version in \path{code/implementation/python/rag/retriever.py} uses ChromaDB and converts explicitly.
 \end{warning}
 
 \begin{warning}
