@@ -1,0 +1,293 @@
+\chapter{Operational Resilience}\label{ch:5}
+
+\section{Executive Summary}
+
+\begin{quote}
+\textbf{In 60 seconds:} The UK operational resilience rules (PRA SS1/21 and the PRA Rulebook Operational Resilience Part; FCA PS21/3 and SYSC 15A) require firms to identify Important Business Services, set impact tolerances for maximum tolerable disruption, map dependencies, and test their ability to remain within tolerances through severe but plausible scenarios. When AI agents support Important Business Services, increasingly likely as they become embedded in customer journeys, they become critical resilience considerations. You must understand what happens when AI agents fail, ensure recovery within impact tolerances, map all dependencies including LLM providers, and test AI-specific failure scenarios. The key question: if your AI agent fails completely, can you still deliver the Important Business Service within your stated impact tolerance?
+\end{quote}
+
+\begin{keypoint}
+The critical resilience question for AI agents: if your AI agent fails completely, can you still deliver the Important Business Service within your stated impact tolerance? If not, you need fallback mechanisms, and they must be tested.
+\end{keypoint}
+
+\section{What the Rules Require}
+
+\subsection{The Regulatory Framework}
+
+The UK operational resilience framework was published on 29 March 2021 as a coordinated package. The FCA's policy statement is PS21/3, \emph{Building operational resilience} (\url{https://www.fca.org.uk/publications/policy-statements/ps21-3-building-operational-resilience}), with rules in SYSC 15A. The PRA's is PS6/21, with supervisory statement SS1/21, \emph{Operational resilience: Impact tolerances for important business services} (\url{https://www.bankofengland.co.uk/prudential-regulation/publication/2021/march/operational-resilience-impact-tolerances-for-important-business-services-ss}), and rules in the Operational Resilience Part of the PRA Rulebook. The Bank of England published parallel requirements for financial market infrastructures. Dual-regulated banks must meet both the PRA and FCA requirements.
+
+The rules came into force on 31 March 2022. Firms then had until 31 March 2025 to complete mapping and testing and make the investments needed to remain within impact tolerances (PRA Operational Resilience 2.6). That deadline has passed. As at December 2026 the framework is in steady state: supervisors expect firms to be able to remain within tolerance in severe but plausible scenarios now, not to be building towards it. For AI agents this means that any agent embedded in an important business service after March 2025 should have been brought into mapping and testing before it went live.
+
+\textbf{New reporting rules from March 2027.} On 18 March 2026 the FCA (PS26/2), the PRA (PS7/26, with a new SS1/26 on incident reporting) and the Bank of England published final rules on operational incident and third-party reporting, which apply from 18 March 2027 (\url{https://www.fca.org.uk/publications/policy-statements/ps26-2-operational-incident-third-party-reporting}; \url{https://www.bankofengland.co.uk/prudential-regulation/publication/2026/march/operational-incident-and-third-party-reporting-policy-statement}). They introduce a single incident definition and reporting thresholds, and require in-scope firms to notify new or significantly changed material third-party arrangements and to keep and submit an annual register of them. Firms should consider now how an AI agent incident, or an LLM provider outage, would be assessed against those thresholds.
+
+The core requirements are straightforward in concept but challenging in execution. Firms must identify their Important Business Services: the services whose disruption would pose risk to safety and soundness, financial stability, or consumer protection. For each Important Business Service, firms must set impact tolerances defining the maximum tolerable disruption. They must map the resources required to deliver each service, understanding dependencies comprehensively. They must conduct scenario testing against severe but plausible disruptions. They must make necessary investments to remain within impact tolerances. And they must review and refine their approach on an ongoing basis.
+
+\subsection{Important Business Services Defined}
+
+An Important Business Service is defined as a service provided to an external end user or participant where disruption could pose a risk to the firm's safety and soundness, the stability of the financial system, or the appropriate degree of protection for consumers.
+
+Several Important Business Services are particularly relevant to AI agents. Customer account servicing, where AI agents provide account information and handle queries, is a common starting point for AI deployment. Payment processing, where AI agents may execute or initiate payments, creates direct financial impact. Lending decisions, where AI agents support credit assessment, affect customer access to credit. Claims handling, where AI agents triage or process insurance claims, affects policyholders. And complaint management, where AI agents handle initial complaint handling, affects regulatory compliance and customer outcomes.
+
+\subsection{Impact Tolerances Defined}
+
+An impact tolerance is the maximum tolerable level of disruption to an important business service, measured by a length of time and any other relevant metrics.
+
+For example (illustrative only), a payment services impact tolerance might state that no customer should be unable to make an urgent payment for more than four hours. This sets a clear, measurable standard against which resilience can be assessed and tested.
+
+\section{How AI Agents Affect Operational Resilience}
+
+\subsection{AI Agents in the Service Delivery Chain}
+
+AI agents typically do not constitute Important Business Services themselves; they support IBS delivery. The critical question is what happens to the Important Business Service when the AI agent fails.
+
+Consider an AI agent that handles customer payment queries and initiates some payments. When that agent fails, several outcomes are possible. The system might automatically route customers to a non-AI path, such as a traditional web form or telephone service. Staff might need to manually redirect customers to alternative channels. The service might continue in degraded form, perhaps slower or less capable. Or the service might become unavailable entirely.
+
+If AI agent failure causes disruption to an Important Business Service, the AI agent falls within scope of resilience requirements. It must be included in IBS mapping. It must be covered by scenario testing. And recovery must be achieved within the stated impact tolerance.
+
+\subsection{Critical Questions for Each AI Agent}
+
+For each AI agent, five questions determine resilience requirements. Does this AI agent support an Important Business Service? If yes, include it in IBS mapping. Can the Important Business Service be delivered without the AI agent? If yes, document the fallback path clearly. Does AI agent failure significantly degrade the service? If yes, include it in scenario testing. Are there AI-specific failure modes beyond general technology failures? If yes, develop AI-specific scenarios. Do AI agent dependencies create concentration risk, particularly on LLM providers? If yes, assess third-party resilience carefully.
+
+\section{Mapping AI Agent Dependencies}
+
+\subsection{The Dependency Chain}
+
+AI agents create multi-layered dependencies that must be mapped comprehensively.
+
+At the first level, the AI agent depends on its LLM provider: OpenAI, Anthropic, or another service. This dependency includes model availability, API endpoint accessibility, and rate limits. Any of these can fail or constrain service.
+
+At the second level, the AI agent depends on cloud infrastructure. This includes compute resources such as container platforms, network connectivity, and storage or databases. These dependencies exist regardless of whether the firm uses the LLM provider's hosted service or self-hosts.
+
+At the third level, the AI agent depends on internal systems. Customer data systems provide the information needed to serve customers. Transaction systems enable actions beyond mere conversation. Authentication services verify identity before sensitive operations.
+
+At the fourth level, the AI agent depends on data sources. Knowledge bases provide information for responses. Policy documents define what the agent can and cannot do. Real-time data feeds provide current information.
+
+At the fifth level, supporting services enable operation. Logging and monitoring track what happens. Secret management protects credentials. Configuration services control behaviour.
+
+Each of these dependencies can fail, and each failure affects the AI agent's ability to support the Important Business Service.
+
+\subsection{Mapping Requirements}
+
+For each AI agent supporting an Important Business Service, documentation should cover six categories. Direct dependencies are systems the AI agent calls directly. Indirect dependencies are systems those direct dependencies rely upon. Third-party dependencies are external providers required for operation. Data dependencies are data required for the AI agent to function correctly. People dependencies are staff required for operation or intervention. Facility dependencies are physical infrastructure requirements.
+
+\subsection{Concentration Risk Assessment}
+
+AI agents often create concentration risk on LLM providers. Several scenarios illustrate this risk.
+
+A single LLM provider outage causes all AI agents using that provider to fail simultaneously. Mitigation requires a multi-provider strategy with the ability to route to alternative providers.
+
+An LLM provider region outage affects AI agents configured to use that region. Mitigation requires multi-region deployment or region-agnostic configuration.
+
+LLM provider rate limiting constrains AI agent capacity during high demand. Mitigation requires capacity reservation where available, or fallback to alternative providers or channels.
+
+An LLM provider discontinuing a model version forces migration. Mitigation requires monitoring provider announcements and maintaining portability across models.
+
+\section{Impact Tolerances for AI Agent Failures}
+
+\subsection{Setting Appropriate Tolerances}
+
+Impact tolerances for AI agents should derive from IBS impact tolerances. The tolerance for the AI agent is the tolerance for the service it supports, not an independent standard.
+
+Consider a customer payments service with an impact tolerance stating that no customer should be unable to make an urgent payment for more than four hours. If an AI agent handles payment queries and initiates some payments, the AI agent must recover or fall back to an alternative within four hours: because the service must be available within four hours.
+
+Consider an account servicing service with an impact tolerance stating that no customer should be unable to access account information for more than two hours. If an AI agent is the primary channel for account queries, the AI agent must recover or fall back within two hours.
+
+\subsection{Tolerance Components}
+
+AI agent impact tolerances should specify four components. Time is the maximum duration of disruption. Volume is the maximum number of customers or transactions that can be affected. Scope defines which functionality must be maintained and which can be degraded. Quality defines the acceptable level of degradation during recovery.
+
+An illustrative internal service standard for the agent itself might read: ``The Payment Assistant AI agent must be available with full functionality 99.5\% of the time. Disruptions must not exceed one hour. If full functionality cannot be restored within thirty minutes, fallback to human-assisted payment processing must be activated.''
+
+\subsection{Fallback Requirements}
+
+For each AI agent supporting an Important Business Service, fallback must be defined.
+
+Automatic fallback occurs when the system automatically routes to a non-AI path upon detecting AI agent failure. This is appropriate when the AI agent can detect its own failure, typically through health checks or response validation.
+
+Manual fallback occurs when staff redirect customers to non-AI channels. This is appropriate when AI agent failure is not self-detected, perhaps because the agent continues responding but incorrectly.
+
+Degraded service occurs when the AI agent continues operating with reduced capability. This is appropriate for partial failures affecting one function while others remain operational.
+
+Complete bypass occurs when the Important Business Service is delivered entirely without the AI agent. This is appropriate for severe or prolonged failures where even degraded AI service is unacceptable.
+
+\section{Scenario Testing for AI Agents}
+
+\subsection{AI-Specific Scenarios}
+
+Beyond general technology failure scenarios, AI agents require testing of failure modes specific to the technology.
+
+LLM provider outage tests response when the primary provider becomes unavailable. Test objectives include fallback activation speed and total recovery time.
+
+LLM degraded performance tests response when the provider remains available but delivers slow or poor-quality responses. Test objectives include detection capability, ability to operate in degraded mode, and escalation effectiveness.
+
+Model behaviour change tests response when the LLM begins behaving unexpectedly, perhaps due to a provider update. Test objectives include detection capability, suspension speed, and investigation process.
+
+Prompt injection attack tests response when an adversary attempts to manipulate the AI agent through crafted inputs. Test objectives include defence effectiveness, detection capability, and incident response.
+
+Cost explosion tests response when AI agent usage and costs spike dramatically, perhaps due to a loop or attack. Test objectives include detection speed, automatic limiting, and response process.
+
+Harmful output generation tests response when the AI agent produces inappropriate content. Test objectives include detection, blocking before delivery to customers, and incident response.
+
+Cascading AI failure tests response when multiple AI agents fail simultaneously, perhaps due to shared provider or infrastructure. Test objectives include aggregate impact assessment and prioritisation.
+
+Regulatory suspension order tests response when a regulator directs immediate AI agent suspension. Test objectives include rapid shutdown capability and stakeholder communication.
+
+\subsection{Scenario Testing Methodology}
+
+For each scenario, testing should proceed through six steps. First, define the scenario precisely: what exactly happens, when, and affecting what. Second, identify impacts: which Important Business Services are affected, and how many customers. Third, test the response by walking through or actually executing response procedures. Fourth, measure recovery time to restore service. Fifth, compare to tolerance: were you within the stated impact tolerance? Sixth, identify gaps: what did not work, and what needs improvement?
+
+\subsection{Testing Frequency}
+
+The rules require scenario testing but do not prescribe the frequencies below; they are an illustrative programme to calibrate to the firm's risk. Different test types warrant different frequencies. Desktop exercises walking through scenarios should occur quarterly, covering all AI-specific scenarios. Controlled failover tests actually triggering provider failure and automatic fallback should occur semi-annually. Full simulations involving multi-system AI failure with manual intervention should occur annually. Unannounced tests of random scenarios to test detection and response may occur as appropriate without advance warning.
+
+\section{Recovery Planning}
+
+\subsection{Recovery Time Objectives}
+
+Recovery time objectives should be defined for each phase of incident response. The timings below are illustrative internal targets, not regulatory requirements.
+
+Detection should occur within five minutes of AI agent failure. This requires automated monitoring and alerting, not reliance on customer complaints.
+
+Assessment should occur within ten minutes of detection. This means understanding the impact, scope, and likely cause quickly enough to guide response.
+
+Fallback activation should occur within fifteen minutes if automatic fallback fails. This is the maximum time before manual intervention activates alternative channels.
+
+Resolution should occur within the impact tolerance period. This is the time to restore full AI agent capability, which must be fast enough to meet the Important Business Service tolerance.
+
+\subsection{Recovery Procedures}
+
+Recovery procedures should be documented and tested for each failure mode.
+
+For LLM provider outage, the procedure might be: automatic detection triggers alert, automatic fallback to secondary provider activates if available, if no secondary is available then route to non-AI channel, monitor primary provider status for resolution, restore primary when available, and conduct post-incident review.
+
+For AI agent producing incorrect outputs, the procedure might be: monitoring detects quality degradation, automatic circuit breaker suspends AI agent if threshold is breached, alert goes to operations team, investigation determines root cause, remediation through prompt adjustment or rollback or other fix, controlled restart with enhanced monitoring, and post-incident review.
+
+\subsection{Communication During Disruption}
+
+Communication requirements vary by audience. Customers need notification of service changes and information about alternative channels. Staff need incident notification and fallback procedure instructions. Management needs impact assessment and recovery status updates. Regulators need notification where the incident meets notification requirements: today under PRA Fundamental Rule 7 and FCA Principle 11 and SUP 15, and from 18 March 2027 under the new operational incident reporting rules.
+
+\section{Third-Party Resilience}
+
+\subsection{LLM Provider Resilience Assessment}
+
+LLM provider resilience should be assessed across multiple factors.
+
+Availability assessment asks what SLA the provider commits to and what their actual historical availability has been. Many providers offer 99.9\% availability, but actual experience may differ.
+
+Redundancy assessment asks whether the provider has multi-region capability and whether you use it. Provider-side redundancy only helps if your configuration takes advantage of it.
+
+Communication assessment asks how the provider notifies of outages and how quickly. Rapid notification enables faster response.
+
+Compensation assessment asks what compensation is available for outages. This may be relevant for cost recovery but does not substitute for resilience.
+
+Sub-processor dependency assessment asks who the provider depends on and what resilience those dependencies have. A provider's outage may actually be their cloud provider's outage.
+
+\subsection{Contractual Protections}
+
+Contracts with LLM providers should include provisions supporting resilience. SLA commitments should define clear availability and performance targets. Notification requirements should ensure timely notification of outages and changes. Audit rights should enable assessment of provider resilience. Exit provisions should allow exit if resilience requirements are not met. Business continuity clauses should document the provider's own continuity arrangements.
+
+\subsection{Multi-Provider Strategy}
+
+For critical AI agents, consider a multi-provider strategy.
+
+A primary/secondary approach maintains a backup provider for failover. The benefit is failover capability. The challenge is the cost of maintaining the secondary provider relationship and testing.
+
+An active/active approach distributes load across multiple providers with automatic failover. The benefit is load distribution and seamless failover. The challenges include complexity and ensuring consistency across providers.
+
+A self-hosted backup approach maintains self-hosted models independent of commercial providers. The benefit is independence from external providers. The challenges include the capability gap compared to leading commercial models and infrastructure cost.
+
+\section{Self-Assessment and Reporting}
+
+\subsection{Self-Assessment}
+
+The rules require a written self-assessment of compliance. Under the PRA Rulebook a firm must prepare and regularly update it, keep versions for three years, and have it approved and regularly reviewed by its management body (Operational Resilience 6.1, 6.3 and 7.3); the FCA's SYSC 15A has equivalent requirements. Many firms refresh it annually. For AI agents, assessment should address five areas.
+
+Mapping completeness asks whether all AI agent dependencies are mapped and whether maps are current. Incomplete or outdated maps mean unknown risks.
+
+Tolerance appropriateness asks whether AI agent tolerances are derived from IBS tolerances and whether they are achievable. Tolerances that cannot be met create compliance risk.
+
+Testing coverage asks whether AI-specific scenarios have been tested and whether results were within tolerance. Untested scenarios are unknown risks.
+
+Gap remediation asks whether identified gaps have been addressed and what remains outstanding. Persistent gaps indicate inadequate investment.
+
+Investment adequacy asks whether sufficient resources are allocated to AI agent resilience. Underinvestment creates future risk.
+
+\subsection{Board and Committee Reporting}
+
+AI agent resilience should be included in operational resilience reporting. Reports should include an AI agent inventory showing agents supporting Important Business Services by service and tier. A dependency summary should highlight key dependencies and concentration risks. Tolerance status should compare current capability to impact tolerances. Testing results should summarise scenarios tested, results achieved, and lessons learned. Gaps and remediation should describe outstanding gaps and remediation plans. Emerging risks should flag provider changes and technology shifts affecting resilience.
+
+\begin{keypoint}
+\textbf{Other jurisdictions.} Operational resilience for technology dependencies is a universal concern, but the instruments differ. EU financial entities are subject to the Digital Operational Resilience Act (DORA, Regulation (EU) 2022/2554), which has applied since 17 January 2025 and includes its own ICT incident reporting and an EU oversight regime for critical ICT third-party providers. A UK bank with EU subsidiaries, or a UK firm providing ICT services to EU financial entities, may be affected by DORA. See the planned EU volume of this series.
+\end{keypoint}
+
+\section{Integration with Other Frameworks}
+
+AI agent resilience requirements integrate with other regulatory frameworks.
+
+SS1/23 model risk requirements are complementary. The model inventory should note IBS dependencies. Validation should assess resilience. Monitoring should include availability alongside accuracy.
+
+SS2/21 outsourcing requirements apply to LLM providers. Due diligence should assess resilience. Contracts should include resilience provisions. Exit planning should consider resilience scenarios.
+
+Business continuity management should incorporate AI agents. Business impact analysis should include AI agent failure. Recovery plans should address AI agents. BCM testing should include AI agent scenarios.
+
+\section{Key Takeaways}
+
+Seven conclusions emerge from this chapter.
+
+\begin{enumerate}
+\item AI agents supporting Important Business Services fall within scope of the operational resilience rules, which have been in steady state since the 31 March 2025 deadline; there is no exemption for AI.
+\item Impact tolerances for AI agents should derive from IBS tolerances: what matters is the service, not the technology supporting it.
+\item AI agent dependencies must be mapped comprehensively, including LLM providers and their sub-dependencies.
+\item LLM provider concentration creates significant resilience risk that merits consideration of multi-provider strategies for critical services.
+\item AI-specific failure scenarios must be tested: provider outage, behaviour change, prompt injection, cost explosion, and harmful output generation.
+\item Fallback procedures must be defined and tested: what exactly happens when the AI agent fails, and how quickly can service resume?
+\item Recovery time objectives must ensure Important Business Service delivery within impact tolerances.
+\end{enumerate}
+
+\section{Questions for Challenge}
+
+\subsection{For the Board}
+
+Do we understand which AI agents support Important Business Services? Have we tested what happens if those AI agents fail, and were we within tolerance? Are we adequately invested in AI agent resilience?
+
+\subsection{For the CRO}
+
+Is our LLM provider concentration risk acceptable? Are AI agent impact tolerances appropriately calibrated to IBS tolerances? Are AI-specific scenarios included in resilience testing?
+
+\subsection{For Operations}
+
+Can we detect AI agent failure within five minutes? Can we activate fallback within fifteen minutes? Have we practiced AI agent failure response?
+
+\subsection{For Technology}
+
+Are fallback mechanisms implemented and tested? Is automatic failover to secondary providers functioning? Are recovery procedures documented and current?
+
+\section{Further Reading}
+
+\begin{tabular}{ll}
+\toprule
+\textbf{Topic} & \textbf{Where to Find It} \\
+\midrule
+Third-party risk management & Chapter 6 \\
+Control framework for AI agents & Chapter 9 \\
+Monitoring and incident response & Chapter 11 \\
+Technical resilience architecture & \emph{Architecture \& Strategy} \\\\
+Kill switch implementation & \emph{Implementation \& Operations} \\\\
+\bottomrule
+\end{tabular}
+
+\section{Regulatory Source Documents}
+
+\begin{tabular}{p{0.55\textwidth}p{0.37\textwidth}}
+\toprule
+\textbf{Document} & \textbf{Reference} \\
+\midrule
+PS21/3 Building operational resilience & FCA, March 2021 \\
+PS6/21 and SS1/21 Operational resilience: Impact tolerances for important business services & PRA, March 2021; SS1/21 updated March 2022 \\
+PRA Rulebook, Operational Resilience Part & PRA \\
+PS26/2 (FCA) and PS7/26 (PRA) Operational incident and third party reporting & March 2026; apply from 18 March 2027 \\
+\bottomrule
+\end{tabular}
+
+\vspace{1em}
+\emph{Next: Chapter 6 -- Outsourcing and Third-Party Risk (SS2/21)}

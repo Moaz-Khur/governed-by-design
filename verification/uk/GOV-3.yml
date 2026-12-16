@@ -1,0 +1,36 @@
+chapter: GOV-3
+book: governance
+volume: uk
+title: "The Governance-First Philosophy"
+law_as_at: 2026-12-16
+status: unverified
+sources:
+  - id: fca-agentic-ai
+    title: "FCA, Our approach to agentic AI"
+    url: https://www.fca.org.uk/firms/innovation/ai-approach/agentic-ai
+    version: "24 November 2026; updated 4 December 2026"
+  - id: fca-ai-good-practice-2026
+    title: "FCA, AI in financial services: good practice and areas for improvement"
+    url: https://www.fca.org.uk/publications/good-poor-practice/ai-financial-services
+    version: "19 October 2026"
+  - id: pra-ss1-23
+    title: "PRA SS1/23 Model risk management principles for banks (Principle 2.2, SMF accountability)"
+    url: https://www.bankofengland.co.uk/prudential-regulation/publication/2023/may/model-risk-management-principles-for-banks-ss
+    version: "Current version effective 23 April 2026"
+  - id: fsma-2000-s66a
+    title: "Financial Services and Markets Act 2000, section 66A (misconduct: action by the FCA)"
+    url: https://www.legislation.gov.uk/ukpga/2000/8/section/66A
+    version: "As amended"
+  - id: fca-ps22-9
+    title: "FCA PS22/9 A new Consumer Duty (note on Board champion expectation removed February 2025)"
+    url: https://www.fca.org.uk/publications/policy-statements/ps22-9-new-consumer-duty
+    version: "27 July 2022; page updated 3 December 2025"
+claims_to_check:
+  - "SMF numbering: SMF4 Chief Risk, SMF16 Compliance Oversight, SMF17 MLRO, SMF24 Chief Operations"
+  - "The duty of responsibility (FSMA s66A(5)(d) for the FCA; parallel PRA provision) places the burden of proving failure to take reasonable steps on the regulator"
+  - "SS1/23 Principle 2.2 expects an identified SMF accountable for the overall model risk management framework"
+  - "The FCA no longer expects firms to appoint a Consumer Duty board champion (change in February 2025)"
+  - "The FCA good-practice review describes mapping AI responsibilities to specific SMFs with one senior person accountable per use case"
+  - "Illustrative governance metrics and approval authorities are the authors' design, not regulatory requirements"
+verified_by: []
+open_issues: [47]

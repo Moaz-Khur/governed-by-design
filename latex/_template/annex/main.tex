@@ -1,8 +1,9 @@
-% Annex skeleton: the jurisdiction-specific annex to core Book B or Book C.
+% Annex skeleton: the jurisdiction-specific annex to the core Architecture &
+% Strategy or Implementation & Operations book.
 % Governed by Design series, published by Esploro Group Press
 % Licence: CC BY-NC-SA 4.0 (see LICENSE)
 %
-% Copy to latex/vol-<id>/annex-b/ or annex-c/ and build with:
+% Copy to latex/vol-<id>/architecture-annex/ or implementation-annex/ and build with:
 %   latexmk -r ../../common/latexmkrc main.tex
 
 \input{../../common/preamble}
@@ -12,14 +13,14 @@
 \renewcommand{\volumename}{TODO Jurisdiction}
 \renewcommand{\editionline}{Draft edition, law as at TODO Month Year}
 
-% Annex settings: B for an Architecture & Strategy annex, C for Implementation & Operations
-\renewcommand{\bookletter}{B}
+% Annex settings: for an Implementation & Operations annex, change the subtitle,
+% the target readers and the chapter prefix (IMP-<VOL> instead of ARC-<VOL>)
 \renewcommand{\booksubtitle}{Architecture \& Strategy: TODO Jurisdiction Annex}
 \renewcommand{\booktarget}{For architects and engineers building for TODO Jurisdiction}
 \renewcommand{\otherbooks}{%
-Part A: Governance \& Risk (TODO Jurisdiction)\\
-Core Part B: Architecture \& Strategy\\
-Core Part C: Implementation \& Operations}
+\emph{Governance \& Risk} (TODO Jurisdiction)\\
+Core \emph{Architecture \& Strategy}\\
+Core \emph{Implementation \& Operations}}
 
 \input{../../common/glossary}
 
@@ -37,8 +38,9 @@ This annex covers only the places where TODO Jurisdiction's rules change the arc
 
 \mainmatter
 
-% Chapters BX1, BX2, ... (or CX1, ...), each with a ledger in verification/<id>/
-\input{chapters/X1}
+% Chapters ARC-<VOL>-1, ARC-<VOL>-2, ... (or IMP-<VOL>-1, ...), e.g. ARC-EU-1,
+% each with a ledger in verification/<id>/
+\input{chapters/ARC-XX-1}
 
 \backmatter
 \printglossary[type=\acronymtype,title=Acronyms]

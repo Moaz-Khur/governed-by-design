@@ -1,0 +1,257 @@
+\chapter{Privacy and Data Protection}\label{ch:7}
+
+\section{Executive Summary}
+
+\begin{quote}
+\textbf{In 60 seconds:} AI agents process personal data: customer names, account numbers, transaction histories, and the queries themselves often contain sensitive information. UK GDPR and the Data Protection Act 2018 apply in full, as amended by the Data (Use and Access) Act 2025 (DUAA). You need a lawful basis for processing, most often contract performance or legitimate interests. Customers must be informed about AI processing through privacy notices. Data protection impact assessments are required for high-risk AI processing. When customer data is sent to LLM providers outside the UK, the transfer rules apply. Since 5 February 2026 the old Article 22 has been replaced by Articles 22A to 22D: solely automated significant decisions are generally permitted, but only with safeguards, including the right to obtain human intervention and to contest the decision, and with tighter limits where special category data is involved. The ICO published final guidance on automated decision-making in December 2026 and plans to consult on a statutory code of practice on AI and automated decision-making in 2027.
+\end{quote}
+
+\begin{regulatoryref}
+UK GDPR Articles 22A--22D (inserted by section 80 of the Data (Use and Access) Act 2025, in force 5 February 2026, \url{https://www.legislation.gov.uk/ukpga/2025/18/section/80}). A ``significant decision'' is one with a legal or similarly significant effect for the data subject. It is ``based solely on automated processing'' if there is no meaningful human involvement in taking it. Where such a decision is made, the controller must provide safeguards that let the data subject obtain information about the decision, make representations, obtain human intervention and contest the decision (Article 22C). Decisions made before 5 February 2026 remain under the old Article 22 (SI 2026/82, regulation 5).
+\end{regulatoryref}
+
+\section{The Privacy Framework for AI Agents}
+
+\subsection{UK GDPR Application}
+
+The UK General Data Protection Regulation, the retained (now ``assimilated'') version of the EU GDPR, together with the Data Protection Act 2018, governs processing of personal data in the UK. Both were amended by the Data (Use and Access) Act 2025, which received Royal Assent on 19 June 2025. Its main data protection changes, including those on lawful bases, automated decision-making and international transfers, commenced on 5 February 2026 (SI 2026/82, \url{https://www.legislation.gov.uk/uksi/2026/82/made}). The new duty on controllers to handle data protection complaints followed on 19 June 2026. The regulator itself changed form on 30 September 2026, when the Information Commission took over the functions of the Information Commissioner, with no change in powers; this book uses ``ICO'' throughout. AI agents processing customer data must comply fully with these requirements.
+
+Seven key principles apply to AI agent processing. Lawfulness, fairness, and transparency require having a lawful basis for processing and informing customers about AI use. Purpose limitation requires using customer data only for disclosed purposes: not repurposing AI interaction data without appropriate basis. Data minimisation requires sending only necessary personal data to LLM providers, not everything available about a customer. Accuracy requires ensuring AI agents do not produce inaccurate personal data about customers. Storage limitation requires not retaining interaction data longer than necessary. Integrity and confidentiality require protecting data throughout AI processing. And accountability requires demonstrating compliance through documentation and evidence.
+
+\subsection{Personal Data in AI Agent Interactions}
+
+AI agents process various categories of personal data across the interaction lifecycle.
+
+Customer queries contain personal data directly and implicitly. A customer might say ``Hi, this is Sarah Jones, my account ending 4532, and I need to transfer \pounds 5,000.'' This single query contains name, account number, and financial details. Customers may also share contact details, health information related to financial difficulty, or other sensitive data naturally in conversation.
+
+Context retrieved to serve the customer adds to the personal data processed. Transaction history, account balances, previous interactions, and customer profile information may all be retrieved to provide context for the AI agent's response.
+
+AI agent responses contain personal data too. A response stating ``Your balance is \pounds 2,340'' confirms financial information. Responses may also include inferred information based on spending patterns or personalised recommendations.
+
+Metadata from interactions, including session identifiers, timestamps, and device information, also constitutes personal data when it can be linked to individuals.
+
+If AI agents might process special category data (health information, religious beliefs, ethnic origin, or similar sensitive data mentioned incidentally by customers), additional conditions for processing apply under Article 9 of UK GDPR.
+
+\section{Lawful Basis for AI Processing}
+
+\subsection{Identifying Your Lawful Basis}
+
+Processing personal data requires a lawful basis. The DUAA added a new basis, ``recognised legitimate interests'' (Article 6(1)(ea) and Annex 1 UK GDPR), for a closed list of purposes such as crime prevention and safeguarding, for which no balancing test is needed. It is unlikely to be the main basis for a customer service agent. Note also that a solely automated significant decision may not rely on it, wholly or partly (Article 22B). For customer-facing AI agents, three bases are most relevant.
+
+Contract basis applies when processing is necessary for performing a contract with the data subject. This works well for AI agents assisting customers with products and services they have contracted for.
+
+Legitimate interests basis applies when processing is necessary for legitimate interests pursued by the controller or a third party, except where such interests are overridden by the data subject's interests or fundamental rights. This requires conducting and documenting a legitimate interests assessment.
+
+Consent basis requires the data subject to have given consent to processing for specific purposes. Consent faces a high bar: it must be freely given, specific, informed, and unambiguous. It must also be as easy to withdraw as to give.
+
+\subsection{Legitimate Interests Assessment}
+
+If relying on legitimate interests, a three-step assessment is required.
+
+The first step identifies the legitimate interest. Legitimate interests for AI agents typically include providing efficient customer service, reducing costs in ways that benefit customers through lower prices or better service, preventing fraud, and improving customer experience.
+
+The second step applies a necessity test. Is AI processing actually necessary for this interest? Could the purpose be achieved with less intrusive processing? If there is a less intrusive way to achieve the same result, that alternative should be used.
+
+The third step is a balancing test. What is the impact on data subjects? Would they reasonably expect this processing? What safeguards are in place to protect their interests? Does the impact on individuals outweigh the legitimate interest? This assessment must be documented as part of accountability obligations.
+
+\subsection{Consent Considerations}
+
+Consent is often not the best basis for AI agents in customer service contexts. Several requirements make consent challenging. Freely given requires that customers can decline and still receive service. Specific requires consent for AI processing specifically, not buried in general terms. Informed requires customers to understand what AI processing involves. Unambiguous requires a clear affirmative action, not pre-ticked boxes. And withdrawable requires that consent be as easy to withdraw as to give.
+
+For most customer service AI agents, contract performance or legitimate interests provide more appropriate bases than consent.
+
+\section{Transparency and Privacy Notices}
+
+\subsection{What Customers Must Be Told}
+
+Privacy notices must inform customers about AI processing. Required information includes that AI is used in processing their data, the purposes of AI processing, the categories of data processed by the AI agent, the recipients of data including LLM providers if data is shared with them, any international transfers if data goes outside the UK adequacy area, data subject rights including rights regarding automated decisions, and retention periods for AI interaction data.
+
+\subsection{Privacy Notice Language}
+
+Privacy notices should explain AI processing clearly. Example language might read:
+
+\begin{quote}
+\textbf{AI-assisted services}
+
+We use AI-powered assistants to help you with your banking needs. When you interact with our AI assistant, your queries and our responses are processed by artificial intelligence systems. We share your query with our AI provider, who processes it to generate responses. Your interaction data is retained for our stated period for quality assurance and service improvement. You can request to speak with a human at any time. If the AI assistant makes a recommendation that affects your account, you have the right to request human review.
+\end{quote}
+
+\subsection{In-Journey Transparency}
+
+Beyond privacy notices, in-journey transparency matters. When customers start an interaction, they should know they are interacting with AI. When conversation transitions from AI to human agent, customers should be notified. When conversation transitions from human back to AI, customers should again be notified. And when AI makes a significant decision, customers should be informed that the decision was automated.
+
+\section{Data Protection Impact Assessment}
+
+\subsection{When DPIA Is Required}
+
+A Data Protection Impact Assessment is mandatory for processing likely to result in high risk to individuals. AI agents often meet DPIA criteria for several reasons.
+
+Automated decision-making with significant effects triggers DPIA requirements when AI agents make recommendations or decisions affecting customers. Large-scale processing triggers requirements when AI agents handle high volumes of interactions. Sensitive data processing triggers requirements when AI agents may process health information, financial difficulty information, or other sensitive categories. Innovative technology triggers requirements because LLMs are novel technology with emerging risks. And evaluation or scoring triggers requirements when AI agents assess customers in any way.
+
+When in doubt, conducting a DPIA is advisable. It demonstrates accountability and identifies risks that might otherwise be missed.
+
+\subsection{DPIA Contents}
+
+A DPIA for AI agents should include several sections. The processing description explains what the AI agent does, how data flows, and how LLM providers are involved. The necessity and proportionality assessment explains why AI processing is needed and what alternatives were considered. The risk assessment identifies risks to data subjects from AI processing. Mitigation measures describe controls to address identified risks. Consultation documents DPO input and, where appropriate, data subject views. And sign-off records approval from the appropriate authority.
+
+\subsection{AI-Specific Risks to Address}
+
+AI agents present specific risks that DPIAs should address. Inaccuracy risk should be mitigated through output validation and human review for significant decisions. Bias risk should be mitigated through testing for bias and monitoring for discriminatory outcomes. Unauthorised disclosure risk should be mitigated through access controls and output filtering. Excessive retention risk should be mitigated through clear retention periods and automated deletion. LLM provider data use risk should be mitigated through contractual restrictions and provider assessment. Prompt injection risk should be mitigated through input sanitisation and security controls. And opacity risk should be mitigated through logging, audit trails, and explainability measures.
+
+\section{International Data Transfers}
+
+\subsection{When Transfer Rules Apply}
+
+If customer data is sent to an LLM provider (or its sub-processors) outside the UK, the UK GDPR transfer rules apply. Many LLM providers process data in the United States, and some offer UK or EU processing regions; check where processing, logging and support access actually occur.
+
+\subsection{Transfer Mechanisms}
+
+The DUAA restated the transfer rules from 5 February 2026 around a ``data protection test'': in broad terms, whether the standard of protection in the destination is not materially lower than in the UK. Check the amended Chapter V of UK GDPR and the ICO's transfer guidance for the precise wording. The mechanisms in practice are:
+
+\begin{itemize}
+\item \textbf{UK adequacy regulations.} These include the UK--US ``data bridge'', in effect since 12 October 2023, which covers transfers to US organisations participating in the UK Extension to the EU--US Data Privacy Framework (\url{https://www.gov.uk/government/publications/uk-us-data-bridge-supporting-documents}). Confirm that the specific provider and entity participate.
+\item \textbf{Appropriate safeguards}, most commonly the ICO's International Data Transfer Agreement (IDTA) or the UK Addendum to the EU standard contractual clauses.
+\item \textbf{Binding corporate rules} for intra-group transfers.
+\item \textbf{Exceptions} in limited circumstances.
+\end{itemize}
+
+\subsection{Transfer Risk Assessment}
+
+Where a firm relies on appropriate safeguards rather than adequacy regulations, it should assess whether the transfer provides the required protection in practice. The ICO's term is a transfer risk assessment. Assessment should consider the legal framework in the destination country, including surveillance law and government access to data. It should consider safeguards the provider has implemented, including encryption, access controls, and willingness to challenge legal demands. It should consider the sensitivity of the data being transferred. And it should consider the practical likelihood of problematic government access.
+
+Whatever the conclusion, document it, and revisit it if the legal position in the destination country changes.
+
+\section{Automated Decision-Making}
+
+\subsection{From Article 22 to Articles 22A--22D}
+
+Until 5 February 2026, Article 22 of UK GDPR gave data subjects a right not to be subject to solely automated decisions with legal or similarly significant effects, unless an exception (contract, law or explicit consent) applied. Section 80 of the DUAA replaced it with Articles 22A to 22D. The new model is permissive with safeguards rather than prohibitive with exceptions:
+
+\begin{itemize}
+\item \textbf{Article 22A} defines a ``significant decision'' (one with a legal or similarly significant effect for the data subject). It provides that a decision is based solely on automated processing if there is no meaningful human involvement in taking it, and that the extent to which the decision is reached by profiling must be considered.
+\item \textbf{Article 22B} restricts solely automated significant decisions based wholly or partly on special category data: they are allowed only with explicit consent, or where the decision is necessary for a contract or required or authorised by law and a substantial public interest condition applies. It also prohibits such decisions where the processing relies wholly or partly on recognised legitimate interests.
+\item \textbf{Article 22C} requires safeguards for any solely automated significant decision: information about the decision, and the ability to make representations, obtain human intervention and contest it.
+\item \textbf{Article 22D} gives the Secretary of State power to make further provision by regulations, including on what counts as meaningful human involvement and on safeguards. The editor has not confirmed whether any such regulations had been made by December 2026.
+\end{itemize}
+
+The ICO's final guidance on automated decision-making, including profiling, published on 9 December 2026, frames the test as three questions: are you using a system to make decisions about people; are the decisions significant; and are they solely automated, with no meaningful human involvement (\url{https://ico.org.uk/about-the-ico/media-centre/news-and-blogs/2026/12/organisations-urged-to-check-whether-they-are-making-automated-decisions/}). Firms should read the guidance itself rather than rely on this summary.
+
+\subsection{Which AI Agent Decisions Are Caught}
+
+Different types of AI agent decisions have different implications under Articles 22A--22D. The assessments below are the authors' illustrative view; the answer always depends on the facts.
+
+Credit decisions are likely caught because they have significant financial effects. Fraud blocks are likely caught because they significantly affect access to services. Product recommendations are probably not caught because they do not produce legal or significant effects. Account information provision is not caught because it provides information rather than making decisions. Complaint outcomes may be caught depending on the significance of the complaint. And pricing or terms offered may be caught if they differ significantly from what others receive.
+
+\subsection{Compliance Options}
+
+Where an AI agent would take a significant decision, a firm has two broad routes. It can build in meaningful human involvement, so that the decision is not solely automated. Or it can make the decision solely by automated means, on any lawful basis other than recognised legitimate interests (and, for special category data, only within Article 22B), with the Article 22C safeguards in place. The Consumer Duty, equality law and the FCA's expectations on explainability still apply whichever route is chosen.
+
+\subsection{Required Safeguards}
+
+For solely automated significant decisions, Article 22C requires measures that provide the data subject with information about decisions taken about them, enable them to make representations, enable them to obtain human intervention on the part of the controller, and enable them to contest the decision. In practice this means a disclosed route to a human reviewer with authority to change the outcome, and records good enough to explain the decision on request.
+
+\subsection{Meaningful Human Involvement}
+
+Human involvement must be meaningful, not token. Humans clicking approve without review does not constitute meaningful involvement. Humans reviewing only exceptions flagged by AI does not make the remaining, unreviewed decisions anything other than solely automated. Human involvement that is purely formal does not constitute meaningful involvement.
+
+Meaningful involvement requires humans who actually review cases and AI recommendations, who can and do override AI decisions, and who have the authority and training to make decisions themselves.
+
+\section{Data Subject Rights}
+
+\subsection{Enabling Rights Exercise}
+
+Data subjects have rights regarding AI processing. Access rights entitle them to copies of AI interaction data. Rectification rights entitle them to correction of inaccurate data the AI has processed. Erasure rights entitle them to deletion of AI interaction data, subject to legitimate retention requirements. Restriction rights entitle them to stop AI processing in certain circumstances. Portability rights entitle them to receive AI interaction data in portable format. Objection rights entitle them to object to processing based on legitimate interests. Automated decision rights include the Article 22C safeguards described above. And since 19 June 2026 controllers must also give data subjects a way to complain to them directly, for example an electronic complaints form, and must acknowledge complaints within 30 days (DUAA section 103). AI interaction complaints will flow through this route as well as through FCA complaints handling (DISP).
+
+\subsection{Practical Challenges}
+
+Data subject rights for AI interactions present practical challenges. Defining what constitutes ``my data'' in AI interactions requires clarity: typically it includes the query, response, metadata, and context retrieved. Data held by LLM providers requires understanding what the provider retains and potentially requires provider assistance to fulfil requests. Rectification of AI-generated data requires correcting records if AI generated incorrect information about a customer. And deletion of AI interactions requires clear retention periods with automated deletion.
+
+\section{ICO Guidance and Expectations}
+
+The ICO's main AI material, as at December 2026, is:
+
+\begin{itemize}
+\item \emph{Guidance on AI and data protection} (last updated March 2023), which the ICO marks as under review following the DUAA (\url{https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/artificial-intelligence/guidance-on-ai-and-data-protection/});
+\item \emph{Explaining decisions made with AI}, produced with the Alan Turing Institute;
+\item final guidance on automated decision-making, including profiling, published on 9 December 2026, which reflects Articles 22A--22D;
+\item the joint FCA and ICO statement on vulnerability-related data (March 2026), which confirms that data protection law does not prevent firms from meeting the Consumer Duty for vulnerable customers, and that solely automated significant decisions are subject to the Article 22A--22C safeguards (\url{https://www.fca.org.uk/publications/corporate-documents/joint-fca-and-ico-statement-regulatory-expectations-regarding-firms}).
+\end{itemize}
+
+The ICO's December 2026 update to its AI and biometrics strategy says it aims to consult on a statutory code of practice on AI and automated decision-making in spring 2027, and to publish guidance on agentic AI on a similar timescale after a call for evidence (\url{https://ico.org.uk/about-the-ico/our-information/our-strategies-and-plans/artificial-intelligence-and-biometrics-strategy/ai-and-biometrics-strategy-update-december-2026/}). Firms deploying AI agents should track both.
+
+Consistent themes across this material are that data protection law applies to AI without relaxation, that organisations must be able to explain significant AI-driven decisions, that bias can be both a data protection fairness issue and unlawful discrimination under the Equality Act 2010, and that DPIAs are expected for high-risk AI processing.
+
+\section{Privacy by Design for AI Agents}
+
+Privacy by design means building privacy into AI agents from the start rather than adding it as an afterthought.
+
+The principles of privacy by design include proactive consideration of privacy before deployment, privacy-protective settings as defaults, privacy embedded in architecture rather than bolted on, full functionality without undermining privacy, end-to-end security throughout the data lifecycle, visible and transparent operation, and respect for user interests as central to design.
+
+Technical privacy controls should include data minimisation in prompts to include only necessary personal data, PII filtering to detect and handle personal data appropriately, logging controls to log appropriately but not excessively, retention automation to implement automated deletion per retention schedules, access controls to limit who can access AI interaction data, and encryption to protect data in transit and at rest.
+
+\section{Key Takeaways}
+
+Seven conclusions emerge from this chapter.
+
+\begin{enumerate}
+\item UK GDPR, as amended by the Data (Use and Access) Act 2025, applies fully to AI agent processing of personal data; there is no AI exemption.
+\item You need a lawful basis for AI processing, typically contract performance or legitimate interests, with appropriate documentation.
+\item Privacy notices must inform customers about AI processing including LLM provider involvement and international transfers.
+\item DPIA is likely required for customer-facing AI agents, particularly those making decisions or handling sensitive data.
+\item International transfer rules apply when data is sent to LLM providers outside the UK; use adequacy regulations (including the UK--US data bridge where the provider participates) or the IDTA or UK Addendum, and document the assessment.
+\item Since 5 February 2026, Articles 22A--22D govern automated decisions: solely automated significant decisions are generally permitted with safeguards (information, representations, human intervention, contest), with tighter limits for special category data.
+\item Privacy by design means building protection in from the start, not adding it later.
+\end{enumerate}
+
+\section{Questions for Challenge}
+
+\subsection{For the Board}
+
+Are we confident our AI processing has a valid lawful basis? Have we assessed the risks of sending customer data to LLM providers? Are customers adequately informed about AI processing?
+
+\subsection{For the DPO}
+
+Have DPIAs been completed for AI agents? Are international transfer mechanisms in place for LLM providers? Have we identified every solely automated significant decision our AI agents take, and are the Article 22C safeguards in place?
+
+\subsection{For Compliance}
+
+Do our privacy notices accurately describe AI processing? Can we fulfil data subject rights for AI interaction data? Are we aligned with ICO expectations on AI?
+
+\subsection{For Technology}
+
+Are privacy controls embedded in AI agent architecture? Is PII handling appropriate in prompts and responses? Are retention periods implemented technically?
+
+\section{Further Reading}
+
+\begin{tabular}{ll}
+\toprule
+\textbf{Topic} & \textbf{Where to Find It} \\
+\midrule
+Third-party risk (LLM providers) & Chapter 6 \\
+Consumer Duty (customer protection) & Chapter 8 \\
+Control framework & Chapter 9 \\
+Privacy architecture & \emph{Architecture \& Strategy} \\\\
+PII filtering implementation & \emph{Implementation \& Operations} \\\\
+\bottomrule
+\end{tabular}
+
+\section{Regulatory Source Documents}
+
+\begin{tabular}{p{0.55\textwidth}p{0.37\textwidth}}
+\toprule
+\textbf{Document} & \textbf{Reference} \\
+\midrule
+UK GDPR & Assimilated law, as amended by the Data (Use and Access) Act 2025 \\
+Data Protection Act 2018 & UK statute, as amended \\
+Data (Use and Access) Act 2025 & Royal Assent 19 June 2025; main data protection provisions in force 5 February 2026 \\
+SI 2026/82 (DUAA Commencement No. 6) & In force 5 February 2026 \\
+ICO Guidance on AI and data protection & ICO, March 2023 (under review) \\
+ICO guidance on automated decision-making, including profiling & ICO, December 2026 \\
+ICO guidance on DPIAs & ICO \\
+International Data Transfer Agreement and UK Addendum & ICO \\
+UK--US data bridge & In effect 12 October 2023 \\
+\bottomrule
+\end{tabular}
+
+\vspace{1em}
+\emph{Next: Chapter 8 -- Consumer Duty Implementation}

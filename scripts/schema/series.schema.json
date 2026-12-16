@@ -81,12 +81,17 @@
                 "slug",
                 "title",
                 "latex",
-                "chapters"
+                "chapters",
+                "prefix"
               ],
               "properties": {
                 "id": {
-                  "type": "string",
-                  "pattern": "^[a-z]$"
+                  "enum": [
+                    "governance",
+                    "architecture",
+                    "implementation"
+                  ],
+                  "description": "Which book of the series this is. A jurisdiction annex has the id of the book it annexes."
                 },
                 "slug": {
                   "type": "string"
@@ -103,8 +108,8 @@
                 },
                 "prefix": {
                   "type": "string",
-                  "pattern": "^[A-Z][A-Z]*$",
-                  "description": "Chapter id prefix, e.g. BX for a Book B annex. Default: the upper-case book id."
+                  "pattern": "^(GOV|ARC|IMP)(-[A-Z]{2,8})?$",
+                  "description": "Chapter id prefix: GOV, ARC or IMP for a book, or the parent prefix plus the volume id for a jurisdiction annex, e.g. ARC-EU. Chapter ids are <prefix>-<n>, e.g. GOV-4 or ARC-EU-7."
                 }
               }
             }

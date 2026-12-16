@@ -16,7 +16,7 @@
 #                practitioner-reviewer | technical-reviewer | verifier |
 #                code | errata | illustration | translation
 #   volumes:     volume ids from series.yml, e.g. [uk]
-#   chapters:    e.g. [A4, C10]; empty means the whole series
+#   chapters:    e.g. [GOV-4, IMP-10]; empty means the whole series
 #
 # Verifiers are also credited per chapter from verified_by in
 # verification/<volume>/<chapter>.yml.

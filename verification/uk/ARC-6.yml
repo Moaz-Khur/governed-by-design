@@ -1,0 +1,27 @@
+chapter: ARC-6
+book: architecture
+volume: uk
+title: "Hybrid Java/Python Architecture"
+law_as_at: 2026-12-16
+status: unverified
+sources:
+  - id: adk-java-1-0
+    title: "Google ADK for Java v1.0.0 release"
+    url: https://github.com/google/adk-java/releases/tag/v1.0.0
+    version: "1.0.0, 30 March 2026"
+  - id: ms-agent-framework-1-0
+    title: "The Future of Agentic AI: Inside Microsoft Agent Framework 1.0 (Microsoft Tech Community)"
+    url: https://techcommunity.microsoft.com/blog/azuredevcommunityblog/the-future-of-agentic-ai-inside-microsoft-agent-framework-1-0/4510698
+    version: "April 2026"
+  - id: a2a-spec-v1
+    title: "Agent2Agent (A2A) Protocol Specification"
+    url: https://a2a-protocol.org/latest/specification/
+    version: "1.0.x"
+claims_to_check:
+  - "Google ADK for Java reached 1.0 in March 2026"
+  - "Microsoft Agent Framework (successor to Semantic Kernel and AutoGen) reached 1.0 GA in April 2026, for .NET and Python"
+  - "Official MCP SDKs exist for Python and Java; official A2A SDKs exist for Python and Java"
+  - "A2A 1.0 defines JSON-RPC, gRPC and HTTP+JSON bindings"
+  - "Java-only agent implementations are viable for most bank agent use cases (Java architect view wanted)"
+verified_by: []
+open_issues: [65]

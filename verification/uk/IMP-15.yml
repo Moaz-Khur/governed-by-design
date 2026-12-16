@@ -1,0 +1,36 @@
+chapter: IMP-15
+book: implementation
+volume: uk
+title: "Testing Strategies"
+law_as_at: 2026-12-16
+status: unverified
+sources:
+  - id: pra-ss1-23
+    title: "PRA SS1/23 Model risk management principles for banks"
+    url: https://www.bankofengland.co.uk/prudential-regulation/publication/2023/may/model-risk-management-principles-for-banks-ss
+    version: "May 2023, effective 17 May 2024; check for later updated version"
+  - id: owasp-llm-top-10
+    title: "OWASP Top 10 for LLM Applications"
+    url: https://genai.owasp.org/llm-top-10/
+    version: "2025 edition"
+  - id: spring-mockitobean
+    title: "Spring Framework reference: @MockitoBean and @MockitoSpyBean"
+    url: https://docs.spring.io/spring-framework/reference/testing/annotations/integration-spring/annotation-mockitobean.html
+    version: "Spring Framework 6.2+"
+  - id: testcontainers-releases
+    title: "Testcontainers for Java releases (2.0 module and package changes)"
+    url: https://github.com/testcontainers/testcontainers-java/releases
+    version: "2.0.0, October 2025"
+  - id: opa-policy-testing
+    title: "OPA documentation: Policy testing"
+    url: https://www.openpolicyagent.org/docs/policy-testing
+    version: "OPA 1.x"
+claims_to_check:
+  - "SS1/23 Principles 4 and 5 cover model development, testing and independent validation; SS1/23 does not mention adversarial or prompt-injection testing by name"
+  - "SS1/23 scope (firms with internal model approval) and whether a later version changes the testing expectations"
+  - "@MockBean is deprecated since Spring Boot 3.4 in favour of @MockitoBean"
+  - "With Testcontainers 1.x, a pgvector image needs asCompatibleSubstituteFor(\"postgres\"); in 2.x PostgreSQLContainer moves to org.testcontainers.postgresql and is not generic"
+  - "The Rego test listing matches code/implementation/policies/payment/limits_test.rego and passes under opa test"
+  - "The Java test fragments match the current PolicyEngine, InputSanitiser and AgentController APIs in code/implementation/java"
+verified_by: []
+open_issues: [109]

@@ -3,21 +3,21 @@
 
 PYTHON ?= python3
 
-.PHONY: all book-a book-b book-c markdown credits credits-check status status-md verify check clean help
+.PHONY: all governance architecture implementation markdown credits credits-check status status-md verify check clean help
 
 # Default target
 all:
 	@./scripts/build-books.sh all
 
 # Individual books
-book-a:
-	@./scripts/build-books.sh book-a
+governance:
+	@./scripts/build-books.sh governance
 
-book-b:
-	@./scripts/build-books.sh book-b
+architecture:
+	@./scripts/build-books.sh architecture
 
-book-c:
-	@./scripts/build-books.sh book-c
+implementation:
+	@./scripts/build-books.sh implementation
 
 # Generate Markdown from LaTeX (for documentation)
 markdown:
@@ -54,15 +54,15 @@ clean:
 help:
 	@echo "Governed by Design - build system"
 	@echo ""
-	@echo "LaTeX is the source of truth. Edit files in latex/book-*/chapters/"
+	@echo "LaTeX is the source of truth. Edit files in latex/<book>/chapters/"
 	@echo ""
 	@echo "Usage: make [target]"
 	@echo ""
 	@echo "Books:"
 	@echo "  all            Build all three books (default)"
-	@echo "  book-a         Build Book A: Governance & Risk"
-	@echo "  book-b         Build Book B: Architecture & Strategy"
-	@echo "  book-c         Build Book C: Implementation & Operations"
+	@echo "  governance     Build Governance & Risk"
+	@echo "  architecture   Build Architecture & Strategy"
+	@echo "  implementation Build Implementation & Operations"
 	@echo "  markdown       Generate Markdown from LaTeX sources (needs pandoc)"
 	@echo "  clean          Remove build artifacts"
 	@echo ""
@@ -78,4 +78,4 @@ help:
 	@echo "  - latexmk + pdflatex (texlive), or docker (uses texlive/texlive)"
 	@echo "  - python3 with pyyaml and jsonschema for credits and status"
 	@echo ""
-	@echo "Output: build/governed-by-design-part-{a,b,c}.pdf (not committed)"
+	@echo "Output: build/governed-by-design-{governance-and-risk,architecture-and-strategy,implementation-and-operations}.pdf (not committed)"

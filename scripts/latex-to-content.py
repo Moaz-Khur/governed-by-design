@@ -58,8 +58,8 @@ class LatexToMarkdownConverter:
         # Clean up title
         title = self._plain_text(self._clean_latex_text(title))
 
-        # Extract chapter number from filename (e.g., A1.tex -> 1)
-        num_match = re.search(r'[ABC](\d+)', filename)
+        # Extract chapter number from filename (e.g., GOV-1.tex -> 1)
+        num_match = re.search(r'^(?:GOV|ARC|IMP)-(\d+)$', filename)
         chapter_num = int(num_match.group(1)) if num_match else 0
 
         # Try to extract description from first paragraph or executive summary
@@ -410,13 +410,13 @@ class LatexToMarkdownConverter:
 def convert_book(latex_dir: Path, output_dir: Path, book: str):
     """Convert all chapters in a book."""
     converter = LatexToMarkdownConverter()
-    chapters_dir = latex_dir / f'book-{book}' / 'chapters'
+    chapters_dir = latex_dir / book / 'chapters'
 
     if not chapters_dir.exists():
         print(f"  Warning: {chapters_dir} does not exist")
         return
 
-    output_book_dir = output_dir / f'book-{book}'
+    output_book_dir = output_dir / book
     output_book_dir.mkdir(parents=True, exist_ok=True)
 
     # Get all .tex files
@@ -472,8 +472,8 @@ def main():
     output_dir.mkdir(parents=True, exist_ok=True)
 
     # Convert each book
-    for book in ['a', 'b', 'c']:
-        print(f"Converting Book {book.upper()}...")
+    for book in ['governance', 'architecture', 'implementation']:
+        print(f"Converting {book}...")
         convert_book(latex_dir, output_dir, book)
         print()
 

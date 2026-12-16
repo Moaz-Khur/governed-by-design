@@ -1,0 +1,119 @@
+\chapter{Case Study: Payment Agent Architecture}\label{ch:16}
+
+\section{Architecture Overview}
+
+This chapter details the architecture decisions for PayAssist, the payment agent introduced in \emph{Governance \& Risk}, Chapter~12. Where that chapter focused on governance, this chapter examines the technical architecture that enables governance requirements to be met.
+
+PayAssist is an illustrative composite, constructed to show how the patterns in this book fit together. It is not a description of a real bank's system, and the decisions below are written as architecture decision records (ADRs) to show the reasoning a real team would need to record.
+
+\begin{keypoint}
+PayAssist demonstrates a key principle: AI handles conversation and intent, but never directly executes financial transactions. The payment engine handles actual money movement. This separation ensures that even if the AI were compromised, it could not directly move funds.
+\end{keypoint}
+
+\section{System Context}
+
+PayAssist operates within a broader system context. External customers access the system through mobile and web applications. These channels connect to the PayAssist platform, which comprises several core components: an API gateway for entry point management, the payment agent for AI-powered interaction, a policy engine for governance enforcement, and an LLM gateway for provider abstraction.
+
+The platform integrates with downstream systems. Customer data services provide customer information and account details. The payment engine handles actual payment execution. And the LLM provider delivers inference capability.
+
+This separation of concerns is deliberate. The AI agent handles conversation and decision support. The payment engine handles the actual financial transaction. This ensures that the AI never directly manipulates financial systems.
+
+\section{Key Architecture Decisions}
+
+\subsection{ADR-001: LLM Provider Selection}
+
+The decision was to use a hosted model from one provider as primary, with a model from a second provider as a validated fallback, both behind the LLM gateway. The ADR names the specific model versions and is updated whenever they change; this book does not, because any named model would be out of date before publication.
+
+The rationale has four components. The primary was chosen on measured quality, latency and cost against the PayAssist evaluation set (Chapter~\ref{ch:19}). A second provider gives resilience against provider outages, and avoids both models depending on the same cloud platform where possible (Chapter~\ref{ch:8}). Both providers are under enterprise agreements with processor terms, no training on bank data and approved processing locations (Chapter~\ref{ch:7}). And the fallback has been validated for the same use case, so failing over does not put an unvalidated model in front of customers.
+
+\subsection{ADR-002: Session State Management}
+
+The decision was to use a clustered in-memory store (Redis Cluster or equivalent) for session state.
+
+The rationale reflects several requirements. Low latency is essential for maintaining conversation context without perceptible delay. Cluster deployment provides high availability, ensuring session state survives node failures. Time-to-live based expiry ensures session data is automatically purged after defined periods, supporting compliance requirements.
+
+\subsection{ADR-003: Payment Execution}
+
+The decision was that the AI agent initiates payments, but a separate service executes them.
+
+The rationale addresses security and audit concerns. Separation of concerns keeps AI reasoning separate from financial transaction execution. The payment engine is already audited and validated for financial transactions. The AI agent never holds payment credentials, reducing the attack surface.
+
+This architecture means that even if the AI agent were compromised, it could not directly execute payments without the payment engine's involvement.
+
+\subsection{ADR-005: Tool Access Through MCP}
+
+The decision was to expose payee lookup, limit checking and payment initiation as tools on an internal MCP server, reached only through the MCP gateway (Chapter~\ref{ch:9}).
+
+The rationale is that the gateway gives one enforcement point for every action PayAssist can take. The payment-initiation tool does not execute a payment: it creates a pending instruction that the payment engine will only release after the customer confirms through the bank's existing authentication. The tool's definition is pinned, and the policy engine classifies it as a high-risk action regardless of any annotation the server supplies.
+
+\subsection{ADR-004: Policy Enforcement}
+
+The decision was to use a centralised policy engine with declarative policies.
+
+The rationale supports governance requirements. Centralised enforcement ensures consistent application of policies across all requests. Auditable policy changes provide a complete history of policy modifications. Hot-reload capability allows policy updates without deployment, enabling rapid response to emerging concerns.
+
+\section{Integration Architecture}
+
+\subsection{Payment System Integration}
+
+The payment flow illustrates how the AI agent integrates with banking systems. When a customer says ``Transfer five hundred pounds to my mum,'' the process proceeds through defined stages.
+
+First, PayAssist identifies the payee from conversation context and customer data. The reference to ``my mum'' is resolved against saved payees.
+
+Second, validation confirms the payee is in the customer's saved payees list. New payees require separate verification outside the AI flow.
+
+Third, limit checking confirms five hundred pounds is within transaction and daily limits.
+
+Fourth, the customer is asked to confirm the payment details explicitly before execution, through the channel's existing confirmation and strong customer authentication step, which the agent can trigger but cannot complete on the customer's behalf.
+
+Fifth, the payment API executes the actual transfer. This is a separate service, not the AI agent.
+
+Finally, confirmation is returned to the customer with payment details.
+
+\begin{regulatoryref}
+\textbf{Control objective:} an agent cannot create a new route for money to leave a customer's account that bypasses the bank's existing payment controls, and customers are protected from being manipulated into payments.
+
+\textbf{UK mapping:} PayAssist only pays saved payees, so new-payee checks such as Confirmation of Payee and the bank's fraud controls stay in the existing flow. Authorised push payment fraud and the reimbursement rules that apply to it are covered in \emph{Governance \& Risk}.
+
+\textbf{Jurisdiction note:} payment-scheme rules differ. In the EU, for example, payee verification for credit transfers is required under the Instant Payments Regulation. The design principle, that the agent prepares and the payment engine executes under existing controls, carries across.
+\end{regulatoryref}
+
+\subsection{Data Access Pattern}
+
+Different data types have different access patterns optimised for their update frequency and latency requirements.
+
+Customer identity is retrieved from session context. This data is established at session start.
+
+Account balances require real-time API access. Balance data changes frequently and customers expect current values.
+
+Saved payees are cached with a short time-to-live, with the cache invalidated when the customer changes a payee. Payee lists change infrequently, but a payee the customer has just deleted must never be offered.
+
+Transaction history is accessed from a replica. Historical data does not require real-time access.
+
+\section{Lessons for Architects}
+
+Four lessons follow from the PayAssist design.
+
+Separation works. Having the AI recommend while the payment engine executes proved effective. Each component does what it does best.
+
+Caching is essential. Real-time API calls for everything would break the latency budget (Chapter~\ref{ch:2}). Selective caching for appropriate data types meets it without compromising data freshness where it matters.
+
+Centralised policies made governance changes easy. When policy adjustments were needed, they could be made without code changes or deployments.
+
+Fallback capability is only real if it is validated and tested. A fallback model that has never served traffic in a drill should be assumed not to work.
+
+\section{Further Reading}
+
+\begin{tabular}{ll}
+\toprule
+\textbf{Topic} & \textbf{Where to Find It} \\
+\midrule
+Governance case study & \emph{Governance \& Risk}, Chapter~12 \\\\
+System architecture & Chapter 4 \\
+Policy enforcement & Chapter 5 \\
+Resilience patterns & Chapter 8 \\
+\bottomrule
+\end{tabular}
+
+\vspace{1em}
+\emph{Next: Chapter 17 --- Case Study: KYC Agent Architecture}

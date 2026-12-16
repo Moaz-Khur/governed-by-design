@@ -1,0 +1,23 @@
+chapter: IMP-12
+book: implementation
+volume: uk
+title: "Model Routing Implementation"
+law_as_at: 2026-12-16
+status: unverified
+sources:
+  - id: fca-ps22-9
+    title: "FCA PS22/9 A new Consumer Duty"
+    url: https://www.fca.org.uk/publications/policy-statements/ps22-9-new-consumer-duty
+    version: "July 2022; in force 31 July 2023 (open products), 31 July 2024 (closed products)"
+  - id: fca-prin-2a
+    title: "FCA Handbook PRIN 2A The Consumer Duty"
+    url: https://www.handbook.fca.org.uk/handbook/PRIN/2A/
+    version: "as at December 2026"
+claims_to_check:
+  - "Consumer Duty is in PRIN 2A, introduced by PS22/9, and applies to retail customer outcomes; the consumer support outcome is relevant to routing customers to an inadequate model"
+  - "Provider list prices per token typically differ by a large factor between small and large models in the same family (the chapter no longer gives a figure; confirm the qualitative statement still holds)"
+  - "The QualityGate listing matches the behaviour of code/implementation/python/routing/router.py (escalation to the complex tier when the score is below threshold)"
+  - "Heuristic complexity classification can be gamed by short queries that need complex reasoning, and a quality gate mitigates this"
+  - "Model tier names and prices are loaded from configuration in the companion code, with no hard-coded prices"
+verified_by: []
+open_issues: [106]

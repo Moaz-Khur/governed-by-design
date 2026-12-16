@@ -1,0 +1,22 @@
+chapter: IMP-4
+book: implementation
+volume: uk
+title: "Declarative Pipeline DSL"
+law_as_at: 2026-12-16
+status: unverified
+sources:
+  - id: fca-prin-2-1
+    title: "FCA Handbook PRIN 2.1 The Principles (Principle 7: communications with clients)"
+    url: https://www.handbook.fca.org.uk/handbook/PRIN/2/1.html
+    version: "as at December 2026"
+  - id: fca-prin-2a
+    title: "FCA Handbook PRIN 2A Consumer Duty (PRIN 2A.5 consumer understanding)"
+    url: https://www.handbook.fca.org.uk/handbook/PRIN/2A/
+    version: "as at December 2026"
+claims_to_check:
+  - "Principle 7 requires communications to be clear, fair and not misleading, and its relationship to Principle 12 (Consumer Duty) for retail customers"
+  - "PRIN 2A.5 is the consumer understanding outcome and requires communications that meet retail customers' information needs and that they are likely to understand"
+  - "The companion Java code (AgentPipeline, PipelineStage, StageResult) supports the stage semantics described: continue, halt and skip remaining"
+  - "The jurisdiction key human_review.payment_amount referenced in the example pipeline exists in code/implementation/config/jurisdictions/uk.yaml"
+verified_by: []
+open_issues: [98]

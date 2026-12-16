@@ -1,0 +1,32 @@
+chapter: IMP-18
+book: implementation
+volume: uk
+title: "Kubernetes Deployment"
+law_as_at: 2026-12-16
+status: unverified
+sources:
+  - id: pra-ss1-21
+    title: "PRA SS1/21 Operational resilience: Impact tolerances for important business services"
+    url: https://www.bankofengland.co.uk/prudential-regulation/publication/2021/march/operational-resilience-impact-tolerances-for-important-business-services-ss
+    version: "March 2021, as updated"
+  - id: fca-sysc-15a
+    title: "FCA Handbook SYSC 15A Operational resilience"
+    url: https://www.handbook.fca.org.uk/handbook/SYSC/15A/
+    version: "Handbook as at December 2026"
+  - id: k8s-pss
+    title: "Kubernetes Pod Security Standards"
+    url: https://kubernetes.io/docs/concepts/security/pod-security-standards/
+    version: "Kubernetes documentation, current"
+  - id: cis-k8s
+    title: "CIS Kubernetes Benchmark"
+    url: https://www.cisecurity.org/benchmark/kubernetes
+    version: "Current benchmark release"
+claims_to_check:
+  - "PRA SS1/21 and FCA SYSC 15A require mapping and impact tolerances for important business services but do not prescribe specific network segmentation controls"
+  - "UK GDPR does not require personal data to remain in the UK; restricted transfers need a lawful transfer mechanism"
+  - "Current Kubernetes versions set the kubernetes.io/metadata.name label automatically on every namespace"
+  - "Kustomize labels: is the supported replacement for the deprecated commonLabels field"
+  - "bitnami.com/v1alpha1 is still the current SealedSecret apiVersion"
+  - "The listed manifests satisfy the Pod Security Standards restricted profile (seccompProfile RuntimeDefault, non-root, no privilege escalation, all capabilities dropped)"
+verified_by: []
+open_issues: [112]

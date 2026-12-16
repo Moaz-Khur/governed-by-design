@@ -1,0 +1,21 @@
+chapter: GOV-14
+book: governance
+volume: uk
+title: "Lessons for Governance Teams"
+law_as_at: 2026-12-16
+status: unverified
+sources:
+  - id: fca-ai-good-practice-2026
+    title: "FCA, AI in financial services: good practice and areas for improvement"
+    url: https://www.fca.org.uk/publications/good-poor-practice/ai-financial-services
+    version: "19 October 2026"
+  - id: duaa-2025-s80
+    title: "Data (Use and Access) Act 2025, section 80 (Article 22A meaningful human involvement)"
+    url: https://www.legislation.gov.uk/ukpga/2025/18/section/80
+    version: "In force 5 February 2026"
+claims_to_check:
+  - "The chapter presents practitioner judgements, not measured findings; earlier empirical-sounding claims ('consistently completed faster', 'six or more months') were removed. A practitioner should confirm the remaining lessons are fair"
+  - "FCA good-practice review findings on tick-box human review are cited accurately"
+  - "The ten practices and ten mistakes match the experience of UK bank governance teams (practitioner view wanted)"
+verified_by: []
+open_issues: [58]

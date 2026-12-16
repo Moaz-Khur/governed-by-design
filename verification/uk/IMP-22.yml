@@ -1,0 +1,32 @@
+chapter: IMP-22
+book: implementation
+volume: uk
+title: "Building a KYC Agent"
+law_as_at: 2026-12-16
+status: unverified
+sources:
+  - id: mlr-2017
+    title: "The Money Laundering, Terrorist Financing and Transfer of Funds (Information on the Payer) Regulations 2017"
+    url: https://www.legislation.gov.uk/uksi/2017/692/contents
+    version: "As amended, December 2026"
+  - id: mlr-2017-reg-40
+    title: "MLR 2017 regulation 40 Record-keeping"
+    url: https://www.legislation.gov.uk/uksi/2017/692/regulation/40
+    version: "As amended"
+  - id: poca-333a
+    title: "Proceeds of Crime Act 2002 section 333A Tipping off: regulated sector"
+    url: https://www.legislation.gov.uk/ukpga/2002/29/section/333A
+    version: "As amended"
+  - id: jmlsg
+    title: "JMLSG Prevention of money laundering/combating terrorist financing guidance"
+    url: https://www.jmlsg.org.uk/
+    version: "Current guidance as at December 2026"
+claims_to_check:
+  - "POCA s.333A tipping off applies in the regulated sector to disclosing that a SAR has been made or that an investigation is contemplated or under way, where likely to prejudice an investigation"
+  - "MLR 2017 regulations 28, 33 and 35 cover CDD, enhanced due diligence and PEPs respectively"
+  - "MLR 2017 reg 40 requires CDD and transaction records to be kept for five years after the relationship ends, and reg 40(5) requires deletion of personal data thereafter unless another basis applies"
+  - "MLR 2017 does not fix a KYC refresh interval; ongoing monitoring is risk-based"
+  - "Whether HM Treasury's amendments to the MLRs (consulted on in 2024-2025) have changed any of these regulation numbers or requirements by December 2026"
+  - "MRZ regexes reflect the ICAO 9303 TD3 passport format"
+verified_by: []
+open_issues: [116]

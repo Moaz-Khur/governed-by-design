@@ -1,0 +1,36 @@
+chapter: GOV-10
+book: governance
+volume: uk
+title: "Observability and Audit Evidence"
+law_as_at: 2026-12-16
+status: unverified
+sources:
+  - id: fca-ps26-2
+    title: "FCA PS26/2 Operational incident and third party reporting"
+    url: https://www.fca.org.uk/publications/policy-statements/ps26-2-operational-incident-third-party-reporting
+    version: "18 March 2026; applies 18 March 2027"
+  - id: pra-ps7-26
+    title: "PRA PS7/26 Operational incident and third-party reporting (with SS1/26)"
+    url: https://www.bankofengland.co.uk/prudential-regulation/publication/2026/march/operational-incident-and-third-party-reporting-policy-statement
+    version: "18 March 2026"
+  - id: duaa-2025-s80
+    title: "Data (Use and Access) Act 2025, section 80 (Article 22C safeguards)"
+    url: https://www.legislation.gov.uk/ukpga/2025/18/section/80
+    version: "In force 5 February 2026"
+  - id: mlr-2017
+    title: "The Money Laundering, Terrorist Financing and Transfer of Funds (Information on the Payer) Regulations 2017"
+    url: https://www.legislation.gov.uk/uksi/2017/692/contents
+    version: "As amended"
+  - id: limitation-act-1980
+    title: "Limitation Act 1980"
+    url: https://www.legislation.gov.uk/ukpga/1980/58/contents
+    version: "As amended"
+claims_to_check:
+  - "MLR 2017 record retention is generally five years after the end of the business relationship or occasional transaction (regulation 40)"
+  - "Six-year limitation period for most contract and tort claims (Limitation Act 1980 ss2 and 5)"
+  - "Financial Ombudsman Service complaint time limits (six years from the event or three years from awareness) as a driver for retention"
+  - "No single UK retention period applies to AI agent interaction logs; the illustrative schedule (six to seven years for interactions and decisions) is reasonable"
+  - "The new incident reporting regime applies from 18 March 2027 with a single incident definition across FCA, PRA and Bank of England"
+  - "The ICO/Alan Turing Institute 'Explaining decisions made with AI' guidance remains current"
+verified_by: []
+open_issues: [54]

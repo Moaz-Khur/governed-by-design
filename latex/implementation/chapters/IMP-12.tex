@@ -1,0 +1,234 @@
+\chapter{Model Routing Implementation}\label{ch:12}
+
+\section{The Case for Intelligent Routing}\label{the-case-for-intelligent-routing}
+
+Not every query needs the most capable model. A simple balance check does not need a large frontier model's reasoning; a smaller, faster, cheaper model can handle it. Intelligent routing matches queries to appropriate models, optimising cost and latency without sacrificing quality.
+
+Consider the economics. Providers' list prices per token typically differ by a large factor between the small and large models in the same family; check the current price lists, because they change often. If a large share of your queries is simple enough for the smaller model, routing can reduce cost and improve response times for straightforward requests. Measure this on your own traffic rather than assuming a saving.
+
+But routing incorrectly has costs too. A complex query routed to an inadequate model produces poor responses, damaging customer experience. The routing system must balance cost optimisation against quality assurance.
+
+\begin{keypoint}
+Model routing is not just cost optimisation; it is quality optimisation. The right model for a task is the one that produces good results efficiently. Sometimes that is the smallest model. Sometimes it is the largest. Routing should match capability to need.
+\end{keypoint}
+
+\section{Query Classification}\label{query-classification}
+
+The router needs to understand query complexity before selecting a model. Several signals indicate complexity:
+
+\textbf{Query length}: Longer queries often involve more complex requests. A fifty-word query explaining a disputed transaction needs more reasoning than a three-word balance check.
+
+\textbf{Complexity indicators}: Words like ``explain'', ``compare'', ``analyse'', ``comprehensive'', or ``detailed'' suggest the customer wants thorough treatment.
+
+\textbf{Context volume}: Queries requiring extensive context (many retrieved documents, long conversation history) benefit from models with larger context windows and stronger reasoning.
+
+\textbf{Intent type}: Some intents are inherently complex. Complaints typically need nuanced handling. Balance queries are straightforward.
+
+\subsection{Implementing Classification}\label{implementing-classification}
+
+\begin{verbatim}
+# Fragment; runnable version: code/implementation/python/routing/router.py
+class QueryComplexityClassifier:
+    def __init__(self):
+        self.complexity_indicators = {
+            "explain", "compare", "analyze", "analyse", "comprehensive",
+            "detailed", "difference between", "pros and cons", "why"
+        }
+
+    def classify(
+        self,
+        query: str,
+        context_docs: int = 0
+    ) -> ComplexityLevel:
+        word_count = len(query.split())
+        query_lower = query.lower()
+
+        has_complexity_indicators = any(
+            indicator in query_lower
+            for indicator in self.complexity_indicators
+        )
+
+        # Simple: short queries without complexity markers
+        if word_count < 10 and not has_complexity_indicators:
+            return ComplexityLevel.SIMPLE
+
+        # Complex: long queries, many docs, or complexity markers
+        if (word_count > 50 or
+            context_docs > 5 or
+            has_complexity_indicators):
+            return ComplexityLevel.COMPLEX
+
+        return ComplexityLevel.MEDIUM
+\end{verbatim}
+
+This heuristic approach works well as a starting point. As you collect data on routing decisions and outcomes, you can train a machine learning model on labelled examples for more accurate classification.
+
+\begin{warning}
+Simple heuristics can be gamed. An attacker might craft a short, simple-looking query that actually requires complex reasoning, causing the router to select an inadequate model. Defence in depth means the quality gate (discussed below) should catch these cases.
+\end{warning}
+
+\section{Model Configuration}\label{model-configuration}
+
+Define a model configuration for each complexity level. Model names and prices change more often than code, so keep them in configuration rather than in the router:
+
+\begin{verbatim}
+# Fragment: illustrative, not compiled.
+# Example model-tier configuration. Model names are placeholders;
+# take prices from the provider's current price list and record
+# the date you checked them.
+routing:
+  tiers:
+    simple:  { model: "provider/small-model",  max_tokens: 500 }
+    medium:  { model: "provider/medium-model", max_tokens: 1000 }
+    complex: { model: "provider/large-model",  max_tokens: 2000 }
+  pricing:
+    source: "provider price list"
+    checked_on: "YYYY-MM-DD"
+\end{verbatim}
+
+The router then receives the tiers it should use:
+
+\begin{verbatim}
+# Fragment; runnable version: code/implementation/python/routing/router.py
+class ModelRouter:
+    def __init__(self, tiers: dict[ComplexityLevel, ModelConfig]):
+        # Tiers are loaded from configuration, not hard-coded.
+        self.classifier = QueryComplexityClassifier()
+        self.configs = tiers
+
+    def route(self, query: str, context_docs: int = 0) -> ModelConfig:
+        complexity = self.classifier.classify(query, context_docs)
+
+        logger.info("query_routed", extra={
+            "complexity": complexity.value,
+            "model": self.configs[complexity].model,
+            "query_length": len(query.split())
+        })
+
+        return self.configs[complexity]
+\end{verbatim}
+
+Log every routing decision. This data enables analysis of routing effectiveness and identifies patterns where routing could be improved.
+
+\begin{keypoint}
+Keep cost information in the same configuration as the model tiers, with the date it was checked. When provider pricing changes, you update one file, and cost tracking stays consistent with what was actually deployed.
+\end{keypoint}
+
+\section{Quality Gates}\label{quality-gates}
+
+Even with good routing, some responses will be inadequate. A quality gate evaluates responses and escalates to more capable models when needed:
+
+\begin{verbatim}
+# Fragment; runnable version: code/implementation/python/routing/router.py
+class QualityGate:
+    def __init__(self, router: ModelRouter, threshold: float = 0.7):
+        self.router = router
+        self.threshold = threshold
+
+    def assess_quality(self, response: str, query: str) -> float:
+        score = 1.0
+
+        # Penalise very short responses
+        if len(response.split()) < 10:
+            score -= 0.3
+
+        # Penalise hedging language
+        hedging = ["i don't know", "i'm not sure", "i cannot",
+                   "unable to", "not enough information"]
+        if any(h in response.lower() for h in hedging):
+            score -= 0.4
+
+        # Penalise incomplete responses
+        if response.strip().endswith("..."):
+            score -= 0.2
+
+        return max(0, score)
+
+    async def complete_with_quality(
+        self,
+        query: str,
+        context_docs: int = 0
+    ) -> QualityResponse:
+        config = self.router.route(query, context_docs)
+        response = await complete(query, config)
+        quality = self.assess_quality(response, query)
+        escalated = False
+
+        if quality < self.threshold:
+            logger.info("quality_gate_escalation", extra={
+                "original_model": config.model,
+                "quality_score": quality
+            })
+
+            # Retry with complex model
+            complex_config = self.router.configs[ComplexityLevel.COMPLEX]
+            response = await complete(query, complex_config)
+            quality = self.assess_quality(response, query)
+            config = complex_config
+            escalated = True
+
+        return QualityResponse(
+            content=response,
+            model=config.model,
+            quality_score=quality,
+            was_escalated=escalated
+        )
+\end{verbatim}
+
+Track escalation rates. High escalation rates indicate the classifier is too aggressive. Low escalation rates with poor customer feedback indicate the quality threshold is too lenient.
+
+\section{Cost-Quality Tradeoffs}\label{cost-quality-tradeoffs}
+
+Routing decisions involve explicit tradeoffs:
+
+\textbf{Aggressive routing} sends more queries to cheaper models. This reduces costs but risks quality issues for misrouted complex queries.
+
+\textbf{Conservative routing} sends more queries to capable models. This ensures quality but increases costs unnecessarily for simple queries.
+
+\textbf{Quality gates} add cost when they escalate, but prevent poor responses from reaching customers.
+
+The right balance depends on your context. A high-value premium customer segment might warrant conservative routing. A cost-sensitive channel might accept more aggressive routing with quality gate backup.
+
+\begin{regulatoryref}
+The FCA's Consumer Duty (PRIN 2A, introduced by PS22/9, \url{https://www.fca.org.uk/publications/policy-statements/ps22-9-new-consumer-duty}) requires firms to act to deliver good outcomes for retail customers, including through the consumer support outcome. Routing customers to a model that cannot handle their query may be hard to reconcile with that outcome. Record why your routing thresholds are adequate, and test them on the customer journeys they apply to.
+\end{regulatoryref}
+
+\section{Monitoring Routing Effectiveness}\label{monitoring-routing-effectiveness}
+
+Track metrics that reveal routing effectiveness:
+
+\textbf{Routing distribution}: What percentage of queries go to each model? If almost everything goes to the complex model, your classifier needs tuning.
+
+\textbf{Escalation rate}: How often does the quality gate escalate? Target rates depend on your quality threshold. Set an alert threshold from your own baseline; a sustained rise above it suggests classification problems.
+
+\textbf{Cost per query}: Track average cost by complexity level and overall. Routing should reduce average cost compared to always using the complex model.
+
+\textbf{Customer satisfaction}: If you have feedback mechanisms, correlate satisfaction with routing decisions. Poor satisfaction for queries routed to simple models indicates classification errors.
+
+\begin{verbatim}
+# Fragment: illustrative, not compiled.
+# Prometheus metrics for routing
+routing_counter = Counter(
+    "agent_routing_total",
+    "Queries routed by complexity",
+    ["complexity", "model"]
+)
+
+escalation_counter = Counter(
+    "agent_quality_escalations_total",
+    "Quality gate escalations"
+)
+
+routing_cost = Histogram(
+    "agent_routing_cost_usd",
+    "Cost per routed query",
+    buckets=[0.001, 0.005, 0.01, 0.05, 0.1, 0.5]
+)
+\end{verbatim}
+
+\begin{actionitem}
+Before implementing routing, establish baselines. Run all queries through your best model and measure costs. Then implement routing and measure savings. Without baselines, you cannot demonstrate the value of your routing system.
+\end{actionitem}
+
+\vspace{1em}
+\emph{Next: Chapter 13, RAG Implementation}

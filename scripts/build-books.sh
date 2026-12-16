@@ -77,19 +77,39 @@ check_markdown_dependencies() {
     fi
 }
 
+# The books: slug (directory under latex/), and the title used in the PDF name.
+BOOKS="governance architecture implementation"
+
+book_title() {
+    case "$1" in
+        governance)     echo "Governance & Risk" ;;
+        architecture)   echo "Architecture & Strategy" ;;
+        implementation) echo "Implementation & Operations" ;;
+    esac
+}
+
+pdf_name() {
+    case "$1" in
+        governance)     echo "governed-by-design-governance-and-risk" ;;
+        architecture)   echo "governed-by-design-architecture-and-strategy" ;;
+        implementation) echo "governed-by-design-implementation-and-operations" ;;
+    esac
+}
+
 # Compile a book to PDF. Fails (non-zero) if LaTeX reports an error.
 compile_book() {
     local book="$1"
-    local book_dir="$LATEX_DIR/book-$book"
-    local output_name="governed-by-design-part-${book}"
-    local log="$BUILD_DIR/book-${book}.build.log"
+    local book_dir="$LATEX_DIR/$book"
+    local output_name
+    output_name="$(pdf_name "$book")"
+    local log="$BUILD_DIR/${book}.build.log"
 
-    log_info "Compiling Book ${book^^}..."
+    log_info "Compiling $(book_title "$book")..."
     if run_latexmk "$book_dir" > "$log" 2>&1; then
         cp "$book_dir/main.pdf" "$BUILD_DIR/${output_name}.pdf"
         log_info "  Created: build/${output_name}.pdf"
     else
-        log_error "  Book ${book^^} failed. Last lines of $log:"
+        log_error "  $(book_title "$book") failed. Last lines of $log:"
         tail -n 30 "$log"
         return 1
     fi
@@ -98,10 +118,10 @@ compile_book() {
 # Generate Markdown from LaTeX for a book
 generate_markdown() {
     local book="$1"
-    local source_dir="$LATEX_DIR/book-$book/chapters"
-    local target_dir="$DOCS_DIR/part-$book"
+    local source_dir="$LATEX_DIR/$book/chapters"
+    local target_dir="$DOCS_DIR/$book"
 
-    log_info "Generating Markdown for Book ${book^^}..."
+    log_info "Generating Markdown for $(book_title "$book")..."
 
     mkdir -p "$target_dir"
 
@@ -122,8 +142,8 @@ generate_markdown() {
 # Clean build artifacts
 clean() {
     log_info "Cleaning build artifacts..."
-    for book in a b c; do
-        (cd "$LATEX_DIR/book-$book" && rm -f main.aux main.log main.toc main.out main.lof main.lot \
+    for book in $BOOKS; do
+        (cd "$LATEX_DIR/$book" && rm -f main.aux main.log main.toc main.out main.lof main.lot \
             main.idx main.ind main.ilg main.glo main.gls main.glg main.acn main.acr main.alg \
             main.ist main.bbl main.bcf main.blg main.run.xml main.fls main.fdb_latexmk main.glsdefs)
     done
@@ -138,7 +158,7 @@ build_all() {
     mkdir -p "$BUILD_DIR"
 
     local failed=0
-    for book in a b c; do
+    for book in $BOOKS; do
         compile_book "$book" || failed=1
     done
     [ "$failed" -eq 0 ] || { log_error "One or more books failed to build"; exit 1; }
@@ -168,7 +188,7 @@ generate_all_markdown() {
 
     mkdir -p "$DOCS_DIR"
 
-    for book in a b c; do
+    for book in $BOOKS; do
         generate_markdown "$book"
     done
 
@@ -183,16 +203,16 @@ usage() {
     echo ""
     echo "Commands:"
     echo "  all         Build all three books (default)"
-    echo "  book-a      Build only Book A (Governance & Risk)"
-    echo "  book-b      Build only Book B (Architecture & Strategy)"
-    echo "  book-c      Build only Book C (Implementation & Operations)"
+    echo "  governance      Build only Governance & Risk"
+    echo "  architecture    Build only Architecture & Strategy"
+    echo "  implementation  Build only Implementation & Operations"
     echo "  markdown    Generate Markdown from LaTeX sources"
     echo "  clean       Remove build artifacts"
     echo "  help        Show this help message"
     echo ""
     echo "Examples:"
     echo "  $0              # Build all books"
-    echo "  $0 book-a       # Build only Book A"
+    echo "  $0 governance   # Build only Governance & Risk"
     echo "  $0 markdown     # Generate Markdown for documentation"
 }
 
@@ -201,14 +221,8 @@ case "${1:-all}" in
     all)
         build_all
         ;;
-    book-a)
-        build_single "a"
-        ;;
-    book-b)
-        build_single "b"
-        ;;
-    book-c)
-        build_single "c"
+    governance|architecture|implementation)
+        build_single "$1"
         ;;
     markdown)
         generate_all_markdown
@@ -216,7 +230,7 @@ case "${1:-all}" in
     clean)
         clean
         rm -rf "$BUILD_DIR"/*.pdf
-        rm -f "$LATEX_DIR"/book-*/main.pdf
+        for book in $BOOKS; do rm -f "$LATEX_DIR/$book/main.pdf"; done
         rm -rf "$DOCS_DIR"
         log_info "Full clean complete"
         ;;

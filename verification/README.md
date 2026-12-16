@@ -5,7 +5,7 @@ Every chapter has a ledger file here that records what the chapter relies on and
 ```
 verification/
 ├── schema/ledger.schema.json   the format, as JSON Schema
-└── <volume>/<chapter>.yml      one file per chapter, e.g. uk/A4.yml
+└── <volume>/<chapter>.yml      one file per chapter, e.g. uk/GOV-4.yml
 ```
 
 If you want to verify a chapter, start with [CONTRIBUTING.md](../CONTRIBUTING.md#verify-a-chapter-against-primary-sources). The rules for when a chapter counts as verified are in [GOVERNANCE.md](../GOVERNANCE.md#how-a-chapter-becomes-verified).
@@ -13,8 +13,8 @@ If you want to verify a chapter, start with [CONTRIBUTING.md](../CONTRIBUTING.md
 ## File format
 
 ```yaml
-chapter: A4                     # must match the file name
-book: a                         # a, b or c; must match the chapter's first letter
+chapter: GOV-4                  # must match the file name
+book: governance                # governance, architecture or implementation; must match the chapter prefix (GOV, ARC, IMP)
 volume: uk                      # must match the directory and a volume in series.yml
 title: "Model Risk Management (SS1/23)"
 law_as_at: 2026-12-16           # the date the law was last checked for this chapter

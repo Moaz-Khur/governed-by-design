@@ -1,0 +1,49 @@
+chapter: GOV-6
+book: governance
+volume: uk
+title: "Outsourcing and Third-Party Risk (SS2/21)"
+law_as_at: 2026-12-16
+status: unverified
+sources:
+  - id: pra-ss2-21
+    title: "PRA SS2/21 Outsourcing and third party risk management"
+    url: https://www.bankofengland.co.uk/prudential-regulation/publication/2021/march/outsourcing-and-third-party-risk-management-ss
+    version: "March 2021, effective 31 March 2022; November 2024 current; March 2026 version effective 18 March 2027"
+  - id: pra-ps7-26
+    title: "PRA PS7/26 Operational resilience: Operational incident and third-party reporting"
+    url: https://www.bankofengland.co.uk/prudential-regulation/publication/2026/march/operational-incident-and-third-party-reporting-policy-statement
+    version: "18 March 2026"
+  - id: fca-ps26-2
+    title: "FCA PS26/2 Operational incident and third party reporting"
+    url: https://www.fca.org.uk/publications/policy-statements/ps26-2-operational-incident-third-party-reporting
+    version: "18 March 2026; applies 18 March 2027"
+  - id: pra-ps16-24
+    title: "PRA PS16/24 / FCA PS24/16 Operational resilience: Critical third parties to the UK financial sector"
+    url: https://www.bankofengland.co.uk/prudential-regulation/publication/2024/november/operational-resilience-critical-third-parties-to-the-uk-financial-sector-policy-statement
+    version: "12 November 2024; rules in force 1 January 2025"
+  - id: uksi-2026-777
+    title: "The Critical Third Parties (Designation) Regulations 2026, SI 2026/777"
+    url: https://www.legislation.gov.uk/uksi/2026/777/made
+    version: "Made 8 July 2026; in force 13 July 2026"
+  - id: hmt-ctp-second-cohort
+    title: "HM Treasury, Five further Critical Third Parties designated"
+    url: https://www.gov.uk/government/news/five-further-critical-third-parties-designated
+    version: "17 November 2026"
+  - id: fca-fg16-5
+    title: "FCA FG16/5 Guidance for firms outsourcing to the 'cloud' and other third party IT services"
+    url: https://www.fca.org.uk/publications/finalised-guidance/fg16-5-guidance-firms-outsourcing-cloud-and-other-third-party-it
+    version: "July 2016, since revised"
+  - id: fca-ai-good-practice-2026
+    title: "FCA, AI in financial services: good practice and areas for improvement"
+    url: https://www.fca.org.uk/publications/good-poor-practice/ai-financial-services
+    version: "19 October 2026"
+claims_to_check:
+  - "SS2/21 versions: original effective 31 March 2022; November 2024 version current; March 2026 version (PS7/26) effective 18 March 2027 with revised Chapter 5 on notifications"
+  - "First CTP designations (AWS EMEA SARL, Google Cloud EMEA Ltd, Microsoft Ireland Operations Ltd, Oracle Corporation UK Ltd) in force 13 July 2026 under SI 2026/777"
+  - "Second cohort (BlackRock Financial Management, Bloomberg, Bottomline Technologies, Broadridge Financial Solutions, Form3 UK) announced 17 November 2026; effective date and SI number not confirmed by the editor"
+  - "PS16/24 para 1.5: firms remain accountable and responsible for managing risks in their third-party arrangements after a CTP designation"
+  - "No stand-alone AI model developer had been designated as a CTP by December 2026"
+  - "Most LLM provider arrangements supporting customer-facing agents will be material under SS2/21 (practitioner judgement wanted)"
+  - "FG16/5 revision history (2016; later revisions including reflection of EBA 2019 outsourcing guidelines)"
+verified_by: []
+open_issues: [50]

@@ -1,0 +1,99 @@
+% Implementation & Operations
+% Governed by Design series, published by Esploro Group Press
+% Licence: CC BY-NC-SA 4.0 (see LICENSE). Build: make implementation
+
+\input{../common/preamble}
+
+% Book-specific settings
+\renewcommand{\booksubtitle}{Implementation \& Operations}
+\renewcommand{\booktarget}{For software engineers, ML engineers and platform engineers}
+\renewcommand{\otherbooks}{%
+\emph{Governance \& Risk}\\
+\emph{Architecture \& Strategy}}
+
+\input{../common/glossary}
+
+\begin{document}
+
+% Front matter
+\frontmatter
+
+% Title page and copyright/licence page
+\input{../common/frontmatter}
+
+% Table of contents
+\tableofcontents
+
+% Acknowledgements (generated from contributors.yml by scripts/credits.py)
+\input{../common/acknowledgements}
+
+% Preface
+\chapter*{Preface}
+\addcontentsline{toc}{chapter}{Preface}
+
+This book is written for the software engineers, ML engineers and platform engineers who build and operate AI agent platforms.
+
+Financial services AI has constraints that most software does not. Supervisors may examine the code and the evidence it produces. Systems must keep audit trails. Agents must fail safely. The working assumption in this book is to move deliberately and to be able to show what the system did and why.
+
+This book gives code patterns, deployment configurations and operational runbooks that illustrate the architecture in \emph{Architecture \& Strategy}. The examples are teaching material: they show one way to meet a requirement and are not a finished product. Review, test and adapt them before using them anywhere that matters. The accompanying source code is in the \texttt{code/implementation} directory of the source repository.
+
+\vspace{1em}
+\textbf{How to use this book:}
+\begin{itemize}
+\item Chapters 1--2 give the context and an architecture overview
+\item Chapters 3--5 cover the core platform implementation
+\item Chapters 6--10 address AI integration and safety
+\item Chapters 11--14 cover advanced integration patterns
+\item Chapters 15--20 focus on testing, deployment and operations
+\item Chapters 21--22 build two complete agents
+\item Chapter 23 draws the lessons together
+\end{itemize}
+
+For the governance requirements that drive these implementations, see \emph{Governance \& Risk}.
+
+For architectural context and design decisions, see \emph{Architecture \& Strategy}.
+
+% Main matter
+\mainmatter
+
+% Book introduction
+\chapter*{Introduction}
+\addcontentsline{toc}{chapter}{Introduction}
+\input{chapters/00-introduction}
+
+% Chapters
+\input{chapters/IMP-1}
+\input{chapters/IMP-2}
+\input{chapters/IMP-3}
+\input{chapters/IMP-4}
+\input{chapters/IMP-5}
+\input{chapters/IMP-6}
+\input{chapters/IMP-7}
+\input{chapters/IMP-8}
+\input{chapters/IMP-9}
+\input{chapters/IMP-10}
+\input{chapters/IMP-11}
+\input{chapters/IMP-12}
+\input{chapters/IMP-13}
+\input{chapters/IMP-14}
+\input{chapters/IMP-15}
+\input{chapters/IMP-16}
+\input{chapters/IMP-17}
+\input{chapters/IMP-18}
+\input{chapters/IMP-19}
+\input{chapters/IMP-20}
+\input{chapters/IMP-21}
+\input{chapters/IMP-22}
+\input{chapters/IMP-23}
+
+% Back matter
+\backmatter
+
+% Glossary
+\printglossary[type=\acronymtype,title=Acronyms]
+\printglossary[title=Glossary]
+
+% Index
+\printindex
+
+\end{document}

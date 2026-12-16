@@ -1,9 +1,14 @@
 # Governed by Design: series manifest.
 #
 # A volume is one jurisdiction edition (or "core"). Each jurisdiction volume
-# has its own governance book (the Book A equivalent). Books B and C are
-# largely jurisdiction-neutral; a jurisdiction adds an annex to them where its
-# rules bite on architecture or implementation. See SERIES.md.
+# has its own Governance & Risk book. Architecture & Strategy and
+# Implementation & Operations are largely jurisdiction-neutral; a jurisdiction
+# adds an annex to them where its rules bite on architecture or implementation.
+# See SERIES.md.
+#
+# Each book has an id (governance, architecture or implementation) and a
+# chapter-id prefix: GOV, ARC or IMP, so chapters are GOV-4, ARC-9, IMP-10.
+# A jurisdiction annex uses the parent prefix plus the volume id, e.g. ARC-EU.
 #
 # status: proposed | outline | draft | in-review | verified | published
 # jurisdiction_editor: a GitHub login, once someone takes the role.
@@ -19,9 +24,9 @@ volumes:
     status: draft
     jurisdiction_editor: null
     books:
-      - { id: a, slug: governance-risk, title: "Governance & Risk", latex: latex/book-a, chapters: 15 }
-      - { id: b, slug: architecture-strategy, title: "Architecture & Strategy", latex: latex/book-b, chapters: 19 }
-      - { id: c, slug: implementation-operations, title: "Implementation & Operations", latex: latex/book-c, chapters: 23 }
+      - { id: governance, slug: governance, prefix: GOV, title: "Governance & Risk", latex: latex/governance, chapters: 15 }
+      - { id: architecture, slug: architecture, prefix: ARC, title: "Architecture & Strategy", latex: latex/architecture, chapters: 19 }
+      - { id: implementation, slug: implementation, prefix: IMP, title: "Implementation & Operations", latex: latex/implementation, chapters: 23 }
 
   - id: eu
     title: "EU Financial Services"

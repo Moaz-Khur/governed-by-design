@@ -1,0 +1,15 @@
+chapter: ARC-13
+book: architecture
+volume: uk
+title: "Cost Management and Economics"
+law_as_at: 2026-12-16
+status: unverified
+sources: []
+claims_to_check:
+  - "Many model providers price cached input tokens below uncached input tokens"
+  - "Some providers offer discounted batch processing for non-urgent work"
+  - "Reasoning tokens are generally billed (usually as output tokens) even when not returned to the user"
+  - "The cost-per-interaction formula and illustrative arithmetic (0.0092 units) are correct and clearly labelled as hypothetical"
+  - "Each route in a model-routing scheme is a model needing validation under the firm's model risk framework (model risk practitioner view wanted)"
+verified_by: []
+open_issues: [72]

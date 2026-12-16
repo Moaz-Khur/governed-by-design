@@ -15,24 +15,27 @@
       "jurisdiction_editor": null,
       "books": [
         {
-          "id": "a",
-          "slug": "governance-risk",
+          "id": "governance",
+          "slug": "governance",
+          "prefix": "GOV",
           "title": "Governance & Risk",
-          "latex": "latex/book-a",
+          "latex": "latex/governance",
           "chapters": 15
         },
         {
-          "id": "b",
-          "slug": "architecture-strategy",
+          "id": "architecture",
+          "slug": "architecture",
+          "prefix": "ARC",
           "title": "Architecture & Strategy",
-          "latex": "latex/book-b",
+          "latex": "latex/architecture",
           "chapters": 19
         },
         {
-          "id": "c",
-          "slug": "implementation-operations",
+          "id": "implementation",
+          "slug": "implementation",
+          "prefix": "IMP",
           "title": "Implementation & Operations",
-          "latex": "latex/book-c",
+          "latex": "latex/implementation",
           "chapters": 23
         }
       ]

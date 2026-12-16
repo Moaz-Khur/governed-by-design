@@ -1,0 +1,330 @@
+\chapter{Privacy Implementation}\label{ch:9}
+
+\section{Privacy as a Design Principle}\label{privacy-as-a-design-principle}
+
+Privacy in AI systems has to be designed in from the start, not added afterwards. When customer messages pass through LLMs, you face fundamental questions: What personal data is sent to providers? What data is logged? What data persists in conversation history? Each decision has privacy implications.
+
+In the UK, the UK GDPR and the Data Protection Act 2018, as amended by the Data (Use and Access) Act 2025, set the core requirements: process only necessary data (minimisation), protect data appropriately (security), keep it no longer than needed (storage limitation), and enable individuals to exercise their rights (access, erasure, portability). This chapter covers implementation patterns that support these requirements. Where the rule differs between jurisdictions, such as retention periods or where data may be processed, the code reads it from a jurisdiction profile rather than hard-coding it; the UK profile in \texttt{code/implementation/config/jurisdictions/uk.yaml} is the worked example.
+
+\begin{keypoint}
+The safest personal data is data you never collect. Before implementing privacy controls, ask whether you need the data at all. If a feature works without personal data, do not collect it.
+\end{keypoint}
+
+\section{PII Tokenisation}\label{pii-tokenisation}
+
+Tokenisation replaces personal information with reversible tokens, enabling processing without exposing sensitive data. The LLM sees tokens like \texttt{[TOKEN:NAME:abc123]} instead of actual names. After processing, tokens are replaced with original values.
+
+\subsection{The Tokenisation Service}\label{the-tokenisation-service}
+
+\begin{verbatim}
+# Fragment: illustrative, not compiled.
+import redis
+import hashlib
+import secrets
+
+class PIITokeniser:
+    def __init__(self, redis_client: redis.Redis, ttl: int = 3600):
+        self.redis = redis_client
+        self.ttl = ttl
+
+    def tokenise(self, text: str, entities: list[PIIEntity]) -> str:
+        tokenised = text
+        token_map = {}
+
+        # Process entities in reverse order to preserve positions
+        for entity in sorted(entities, key=lambda e: e.start, reverse=True):
+            token = f"[TOKEN:{entity.type}:{secrets.token_hex(8)}]"
+
+            # Store mapping with hash verification
+            self.redis.setex(
+                f"pii:{token}",
+                self.ttl,
+                entity.text
+            )
+
+            token_map[token] = hashlib.sha256(
+                entity.text.encode()
+            ).hexdigest()
+
+            tokenised = (
+                tokenised[:entity.start] +
+                token +
+                tokenised[entity.end:]
+            )
+
+        return tokenised
+
+    def detokenise(self, text: str) -> str:
+        import re
+        pattern = r'\[TOKEN:[A-Z_]+:[a-f0-9]+\]'
+
+        def replace(match):
+            token = match.group(0)
+            original = self.redis.get(f"pii:{token}")
+            return original.decode() if original else token
+
+        return re.sub(pattern, replace, text)
+\end{verbatim}
+
+The service uses Redis for token storage with automatic expiry. Tokens expire after processing completes, ensuring personal data does not persist indefinitely.
+
+\subsection{Why Tokenisation Matters}\label{why-tokenisation-matters}
+
+When you send a prompt containing ``Please help John Smith with his account 12345678'', the LLM provider receives and potentially logs that personal data. With tokenisation, the provider sees ``Please help [TOKEN:PERSON:abc123] with his account [TOKEN:ACCOUNT:def456]''. The detected identifiers stay inside your infrastructure. Free text can still carry personal data that the detector missed, so tokenisation reduces what leaves your perimeter rather than guaranteeing that nothing does.
+
+This matters for several reasons:
+
+\textbf{Control}: Detected identifiers remain within your control, subject to your security measures and data retention policies.
+
+\textbf{Provider risk}: If an LLM provider experiences a breach, your customers' personal data is not exposed because it was never sent.
+
+\textbf{Audit simplicity}: You can show which identifier types are replaced before data leaves your perimeter.
+
+\begin{warning}
+Tokenised data is pseudonymised, not anonymised. While you hold the token map, the tokens are still personal data in your hands, and UK GDPR obligations continue to apply to them. Token expiry is intentional. If a token cannot be resolved, the response may contain unresolved tokens like \texttt{[TOKEN:NAME:abc123]}. This is preferable to storing personal data indefinitely. Design your TTL to exceed maximum processing time with margin.
+\end{warning}
+
+\section{Data Minimisation}\label{data-minimisation}
+
+Data minimisation ensures that only necessary information is included in LLM context. Different intents require different data. A balance query needs account information. A general inquiry about opening hours needs nothing personal at all.
+
+\subsection{Intent-Based Minimisation}\label{intent-based-minimisation}
+
+\begin{verbatim}
+# Fragment: illustrative, not compiled.
+class DataMinimiser:
+    def __init__(self):
+        self.intent_fields = {
+            "balance_query": ["masked_account_id", "balance"],
+            "payment_request": [
+                "masked_account_id", "balance", "recent_payees"
+            ],
+            "transaction_history": [
+                "masked_account_id", "recent_transactions"
+            ],
+            "general_inquiry": [],  # No customer data needed
+            "complaint": ["masked_customer_id", "account_tenure"]
+        }
+
+    def minimise(
+        self,
+        context: CustomerContext,
+        intent: str
+    ) -> MinimisedContext:
+        allowed_fields = self.intent_fields.get(intent, [])
+
+        minimised = {}
+        for field in allowed_fields:
+            if hasattr(context, field):
+                minimised[field] = getattr(context, field)
+
+        return MinimisedContext(**minimised)
+\end{verbatim}
+
+This approach ensures that a balance query cannot accidentally expose transaction history, and a general inquiry cannot expose any customer data at all.
+
+\begin{regulatoryref}
+UK GDPR Article 5(1)(c) requires that personal data be ``adequate, relevant and limited to what is necessary in relation to the purposes for which they are processed.'' Intent-based minimisation implements this principle by restricting data to what each specific intent requires.
+\end{regulatoryref}
+
+\subsection{Context Scoping}\label{context-scoping}
+
+Even within allowed fields, apply additional scoping:
+
+\textbf{Account masking}: Never include full account numbers. Use masked versions showing only the last four digits.
+
+\textbf{Time limiting}: For transaction history, include only recent transactions relevant to the query, not years of history.
+
+\textbf{Amount bucketing}: For some analyses, exact amounts are unnecessary. ``Recent transactions totalling over £1,000'' may suffice.
+
+\textbf{Aggregation}: Instead of individual transactions, provide aggregates: ``5 transactions this week averaging £45''.
+
+\begin{keypoint}
+Think about what the LLM actually needs to answer the question. If approximate information suffices, do not provide exact values. Every piece of personal data increases risk without necessarily improving response quality.
+\end{keypoint}
+
+\section{Logging Privacy}\label{logging-privacy}
+
+Logs are essential for debugging and audit but create privacy risks. A log entry containing ``Customer John Smith requested balance for account 12345678'' violates data minimisation and creates a data subject access request (DSAR) compliance burden.
+
+\subsection{Privacy-Aware Logging}\label{privacy-aware-logging}
+
+\begin{verbatim}
+# Fragment: illustrative, not compiled.
+class PrivacyAwareLogger:
+    def __init__(self, pii_detector: PIIDetector):
+        self.pii_detector = pii_detector
+        self.logger = structlog.get_logger()
+
+    def log(self, level: str, message: str, **kwargs):
+        # Mask PII in message
+        safe_message = self.pii_detector.mask(message)
+
+        # Mask PII in keyword arguments
+        safe_kwargs = {}
+        for key, value in kwargs.items():
+            if isinstance(value, str):
+                safe_kwargs[key] = self.pii_detector.mask(value)
+            else:
+                safe_kwargs[key] = value
+
+        getattr(self.logger, level)(safe_message, **safe_kwargs)
+\end{verbatim}
+
+With this wrapper, developers can log freely for debugging purposes. The privacy layer automatically redacts personal information before it reaches log storage.
+
+\subsection{What to Log}\label{what-to-log}
+
+Design your logging schema to capture operational data without personal data:
+
+\textbf{Safe to log}: Session IDs, trace IDs, timestamps, intent classifications, response times, token counts, error codes, policy decisions.
+
+\textbf{Requires masking}: Customer identifiers (mask to last 4 characters), account references, transaction details.
+
+\textbf{Never log}: Full names, addresses, full account numbers, message content containing PII.
+
+\begin{verbatim}
+# Fragment: illustrative, not compiled.
+# Good log entry
+{
+    "event": "payment_processed",
+    "session_id": "sess-abc123",
+    "customer_id": "****5678",
+    "amount_bucket": "100-500",
+    "latency_ms": 234,
+    "trace_id": "trace-xyz789"
+}
+
+# Bad log entry
+{
+    "event": "payment_processed",
+    "customer_name": "John Smith",
+    "account": "12345678",
+    "amount": 234.56,
+    "message": "Transfer £234.56 to Jane Doe"
+}
+\end{verbatim}
+
+\begin{warning}
+Error logs are particularly dangerous. When something fails, developers instinctively want to log everything. Implement safeguards that mask PII even in error paths: these are exactly the logs that get scrutinised during incidents.
+\end{warning}
+
+\section{Conversation History Privacy}\label{conversation-history-privacy}
+
+Conversation history enables context across multiple turns but creates a persistent store of personal information. Apply privacy principles to history management.
+
+\subsection{History Retention}\label{history-retention}
+
+Define retention periods appropriate for your use case:
+
+\textbf{Active session}: Full history retained for context during the conversation.
+
+\textbf{Session end}: PII-containing messages are tokenised or redacted. Metadata is retained for audit.
+
+\textbf{Retention period}: After a defined period, detailed history is deleted. Only aggregated metadata persists for analytics.
+
+Retention periods are not the same everywhere, and different records have different drivers. Some are set by law (for example, UK anti-money-laundering record-keeping), while the retention of raw conversation transcripts is usually a firm decision under the storage-limitation principle. Keep these values in configuration with their basis recorded next to them:
+
+\begin{verbatim}
+# Fragment; runnable version: code/implementation/config/jurisdictions/uk.yaml
+retention:
+  # Money Laundering Regulations 2017, regulation 40: five years
+  aml_records_years: 5
+  aml_records_basis: "regulation: MLR 2017 reg. 40"
+  agent_audit_log_years: 5            # example firm policy
+  agent_audit_log_basis: firm-policy
+  conversation_transcript_days: 90    # example firm policy
+  conversation_transcript_basis: firm-policy
+\end{verbatim}
+
+The 90-day transcript figure is an example for a fictional bank, not a regulatory requirement. Set your own, and record why. Records that fall under a legal retention duty, such as AML records, cannot simply be deleted on the transcript schedule.
+
+\begin{verbatim}
+# Fragment: illustrative, not compiled.
+class ConversationHistoryManager:
+    def __init__(self, redis_client, profile: JurisdictionProfile):
+        self.redis = redis_client
+        # From config/jurisdictions/<id>.yaml, never hard-coded
+        self.retention_days = profile.retention[
+            "conversation_transcript_days"]
+
+    def store_message(self, session_id: str, message: Message):
+        # Store with TTL for automatic expiry
+        self.redis.setex(
+            f"history:{session_id}:{message.id}",
+            self.retention_days * 86400,
+            self.serialise(message),
+        )
+
+    def archive_session(self, session_id: str):
+        messages = self.get_session_messages(session_id)
+
+        # Create privacy-safe archive
+        archive = SessionArchive(
+            session_id=session_id,
+            message_count=len(messages),
+            intents=self.extract_intents(messages),
+            start_time=messages[0].timestamp,
+            end_time=messages[-1].timestamp
+            # No message content
+        )
+
+        self.archive_store.save(archive)
+        self.delete_session(session_id)
+\end{verbatim}
+
+\subsection{Right to Erasure}\label{right-to-erasure}
+
+UK GDPR Article 17 gives individuals a right to erasure (``right to be forgotten'') in defined circumstances. It is not absolute: data you must keep to comply with a legal obligation, such as AML records, is exempt. Your system must support deleting a customer's conversation history when the right applies, while preserving records that are under a retention duty:
+
+\begin{verbatim}
+# Fragment: illustrative, not compiled.
+def erase_customer_data(self, customer_id: str):
+    # Find all sessions for this customer
+    sessions = self.session_store.find_by_customer(customer_id)
+
+    for session in sessions:
+        # Delete conversation history
+        self.history_manager.delete_session(session.id)
+
+        # Delete from archives
+        self.archive_store.delete_by_session(session.id)
+
+    # Log erasure (without PII)
+    self.audit_log.record(
+        event="data_erasure",
+        customer_hash=self.hash(customer_id),
+        sessions_deleted=len(sessions)
+    )
+\end{verbatim}
+
+\begin{actionitem}
+Build erasure capability before launch, not when you receive your first DSAR. Retrofitting erasure into a system not designed for it is expensive and error-prone. Include it in your initial architecture.
+\end{actionitem}
+
+\section{Third-Party Data Sharing}\label{third-party-data-sharing}
+
+When personal data leaves your organisation, whether to LLM providers, analytics services or other third parties, additional obligations apply.
+
+\textbf{Data processing agreements}: Ensure contracts with providers include the processor terms required by UK GDPR Article 28, covering processing instructions, security and breach notification.
+
+\textbf{Transfer mechanisms}: Where personal data goes outside the UK, a transfer mechanism under UK GDPR Chapter V is needed: UK adequacy regulations, or appropriate safeguards such as the ICO's International Data Transfer Agreement or the UK Addendum to the EU standard contractual clauses, supported by a transfer risk assessment. The Data (Use and Access) Act 2025 amended the Chapter V tests; check the ICO's current guidance.
+
+\textbf{Purpose limitation}: Data shared with providers should be limited to the specific purpose. Do not send customer data to analytics services if analytics can work with anonymised data.
+
+\begin{regulatoryref}
+UK GDPR does not require personal data to stay in the UK; it restricts transfers outside the UK unless a Chapter V mechanism applies. The ICO's guidance on international transfers is at \url{https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/international-transfers/}. Many firms nevertheless choose to keep processing in UK regions as a matter of policy, because it simplifies transfer assessments. Record that choice as firm policy in the jurisdiction profile, so that another jurisdiction, or a change of policy, is a configuration change:
+
+\begin{verbatim}
+# Fragment; runnable version: code/implementation/config/jurisdictions/uk.yaml
+data_residency:
+  basis: firm-policy
+  allowed_regions: [uksouth, ukwest, eu-west-2, europe-west2]
+  allow_model_inference_outside_region: false
+\end{verbatim}
+
+Tokenisation reduces transfer risk by keeping detected identifiers inside your chosen regions, even when the model itself runs elsewhere.
+\end{regulatoryref}
+
+\vspace{1em}
+\emph{Next: Chapter 10, Kill Switches and Circuit Breakers}

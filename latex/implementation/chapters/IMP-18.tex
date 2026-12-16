@@ -1,0 +1,412 @@
+\chapter{Kubernetes Deployment}\label{ch:18}
+
+\section{Why Kubernetes?}\label{why-kubernetes}
+
+Kubernetes provides the orchestration layer for running AI agents at scale. It handles container scheduling, scaling, networking, and recovery. For financial services, Kubernetes also provides the consistency and auditability that regulators expect.
+
+This chapter walks through Kubernetes manifests with security hardening suitable as a starting point for regulated environments. The listings are fragments; the runnable versions live in \texttt{code/implementation/kubernetes} and are checked with \texttt{kubeconform} in the companion repository's CI. They are a baseline to adapt, not a certified configuration.
+
+\begin{keypoint}
+Kubernetes is infrastructure as code. Manifests are versioned, reviewed, and audited like application code. This traceability is essential for demonstrating controlled deployment to regulators.
+\end{keypoint}
+
+\section{Base Deployment}\label{base-deployment}
+
+The deployment manifest defines how pods are created and managed:
+
+\begin{verbatim}
+# Fragment; runnable version: code/implementation/kubernetes/base/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: orchestrator
+  labels:
+    app: orchestrator
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: orchestrator
+  template:
+    metadata:
+      labels:
+        app: orchestrator
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8081"
+        prometheus.io/path: "/actuator/prometheus"
+    spec:
+      serviceAccountName: orchestrator
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: orchestrator
+          image: orchestrator:1.0.0   # pin a tag or digest, never :latest
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          ports:
+            - containerPort: 8080
+              name: http
+            - containerPort: 8081
+              name: management
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: kubernetes
+            - name: JAVA_TOOL_OPTIONS
+              value: "-XX:MaxRAMPercentage=75.0"
+          envFrom:
+            - configMapRef:
+                name: orchestrator-config
+            - secretRef:
+                name: orchestrator-secrets
+          resources:
+            requests:
+              memory: "1Gi"
+              cpu: "500m"
+            limits:
+              memory: "2Gi"
+              cpu: "2000m"
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: management
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: management
+            initialDelaySeconds: 60
+            periodSeconds: 30
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            - name: policies
+              mountPath: /config/policies
+              readOnly: true
+      volumes:
+        - name: tmp
+          emptyDir: {}
+        - name: policies
+          configMap:
+            name: policies
+\end{verbatim}
+
+Key security settings include running as non-root, read-only root filesystem, dropping all capabilities, and preventing privilege escalation. These settings follow the principle of least privilege.
+
+\begin{warning}
+The read-only root filesystem requires explicit writable mounts for directories like \texttt{/tmp}. Applications that write to unexpected locations will fail. Test thoroughly before enabling this setting.
+\end{warning}
+
+\section{Service Configuration}\label{service-configuration}
+
+Services provide stable networking for pods:
+
+\begin{verbatim}
+# Fragment; runnable version: code/implementation/kubernetes/base/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: orchestrator
+spec:
+  type: ClusterIP
+  selector:
+    app: orchestrator
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+    - name: management
+      port: 8081
+      targetPort: 8081
+\end{verbatim}
+
+ClusterIP services are accessible only within the cluster. External access comes through Ingress.
+
+\section{Horizontal Pod Autoscaler}\label{horizontal-pod-autoscaler}
+
+The HPA automatically scales replicas based on metrics:
+
+\begin{verbatim}
+# Fragment; runnable version: code/implementation/kubernetes/base/hpa.yaml
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: orchestrator
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: orchestrator
+  minReplicas: 3
+  maxReplicas: 20
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+    - type: Resource
+      resource:
+        name: memory
+        target:
+          type: Utilization
+          averageUtilization: 80
+  behavior:
+    scaleDown:
+      stabilizationWindowSeconds: 300
+      policies:
+        - type: Percent
+          value: 10
+          periodSeconds: 60
+    scaleUp:
+      stabilizationWindowSeconds: 0
+      policies:
+        - type: Percent
+          value: 100
+          periodSeconds: 15
+        - type: Pods
+          value: 4
+          periodSeconds: 15
+      selectPolicy: Max
+\end{verbatim}
+
+In this example scale-up is aggressive (double, or add 4 pods, every 15 seconds) and scale-down is conservative (10\% per minute after a 5-minute stabilisation window). These numbers are illustrative starting values; tune them against your own load tests. Note that LLM-backed services are often bound by upstream latency and provider rate limits rather than CPU, so CPU-based scaling alone may not track demand.
+
+\begin{keypoint}
+HPA behaviour settings prevent oscillation. Without stabilisation windows, the autoscaler might scale up, then immediately scale down when load decreases, then scale up again. The windows smooth these transitions.
+\end{keypoint}
+
+\section{Network Policy}\label{network-policy}
+
+Network policies implement zero-trust networking:
+
+\begin{verbatim}
+# Fragment; runnable version: code/implementation/kubernetes/base/networkpolicy.yaml
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: orchestrator
+spec:
+  podSelector:
+    matchLabels:
+      app: orchestrator
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ingress-nginx
+        - podSelector:
+            matchLabels:
+              app: api-gateway
+      ports:
+        - port: 8080
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: monitoring
+      ports:
+        - port: 8081
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app: postgres
+      ports:
+        - port: 5432
+    - to:
+        - podSelector:
+            matchLabels:
+              app: redis
+      ports:
+        - port: 6379
+    - to:
+        - podSelector:
+            matchLabels:
+              app: policy-engine
+      ports:
+        - port: 8181
+    - to:
+        - namespaceSelector: {}
+          podSelector:
+            matchLabels:
+              app: otel-collector
+      ports:
+        - port: 4317
+    - to:                       # DNS
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+      ports:
+        - port: 53
+          protocol: UDP
+        - port: 53
+          protocol: TCP
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 10.0.0.0/8
+              - 172.16.0.0/12
+              - 192.168.0.0/16
+      ports:
+        - port: 443
+\end{verbatim}
+
+The policy allows inbound traffic only from the ingress controller and monitoring. Outbound traffic is restricted to specific internal services, cluster DNS, and external HTTPS (for LLM APIs), excluding private IP ranges. The \texttt{kubernetes.io/metadata.name} label is set automatically on every namespace by current Kubernetes versions, so it is a safer selector than a hand-applied \texttt{name} label. NetworkPolicy is only enforced if the cluster's network plugin supports it. An \texttt{ipBlock} of \texttt{0.0.0.0/0} on port 443 still permits any public HTTPS destination; to restrict egress to named LLM endpoints you need an egress gateway or a CNI with FQDN-based policies.
+
+\begin{regulatoryref}
+The PRA and FCA operational resilience rules (PRA Supervisory Statement SS1/21 and FCA SYSC 15A) require firms to identify important business services, set impact tolerances and map the resources that support them; they do not prescribe specific network controls. Network policies are one way to evidence controlled access between the components you have mapped. Document your policy decisions and review them periodically. See \url{https://www.bankofengland.co.uk/prudential-regulation/publication/2021/march/operational-resilience-impact-tolerances-for-important-business-services-ss} and \url{https://www.handbook.fca.org.uk/handbook/SYSC/15A/}.
+\end{regulatoryref}
+
+\section{Pod Disruption Budget}\label{pod-disruption-budget}
+
+PDBs ensure availability during voluntary disruptions:
+
+\begin{verbatim}
+# Fragment; runnable version: code/implementation/kubernetes/base/pdb.yaml
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: orchestrator
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app: orchestrator
+\end{verbatim}
+
+With \texttt{minAvailable: 2}, Kubernetes will not voluntarily evict pods if doing so would leave fewer than 2 running. This protects against node drains taking down all replicas.
+
+\section{Secrets Management}\label{secrets-management}
+
+Use Sealed Secrets for encrypted secret storage in Git:
+
+\begin{verbatim}
+# Fragment: illustrative, not compiled. Ciphertext values are placeholders.
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: orchestrator-secrets
+spec:
+  encryptedData:
+    LLM_API_KEY: AgBx7j...encrypted...
+    DATABASE_PASSWORD: AgCk9m...encrypted...
+    JWT_SECRET: AgDp2n...encrypted...
+\end{verbatim}
+
+Sealed Secrets (the Bitnami \texttt{sealed-secrets} controller) encrypts values with a key held by the controller in the target cluster, so only that cluster can decrypt them. This allows secrets to be stored in Git without exposing their values. External secret stores (a cloud key management service or HashiCorp Vault, synchronised with the External Secrets Operator) are a common alternative and keep secrets out of Git entirely.
+
+\section{Resource Quotas}\label{resource-quotas}
+
+Quotas prevent resource exhaustion:
+
+\begin{verbatim}
+# Fragment: illustrative, not compiled. Size quotas from your own capacity plan.
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: agent-platform
+spec:
+  hard:
+    requests.cpu: "20"
+    requests.memory: "40Gi"
+    limits.cpu: "40"
+    limits.memory: "80Gi"
+    pods: "50"
+    services: "10"
+    secrets: "20"
+    configmaps: "20"
+\end{verbatim}
+
+Quotas bound the resources a namespace can consume, preventing runaway deployments from affecting other workloads.
+
+\section{Production Overlay}\label{production-overlay}
+
+Kustomize overlays customise base manifests for environments:
+
+\begin{verbatim}
+# Fragment: illustrative production overlay, not compiled.
+# Compare code/implementation/kubernetes/overlays/uk/kustomization.yaml
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: production
+
+resources:
+  - ../../base
+  - ingress.yaml
+
+patches:
+  - patch: |-
+      - op: replace
+        path: /spec/replicas
+        value: 5
+    target:
+      kind: Deployment
+      name: orchestrator
+
+configMapGenerator:
+  - name: orchestrator-config
+    behavior: merge
+    literals:
+      - LOG_LEVEL=WARN
+      - ENABLE_DEBUG=false
+
+images:
+  - name: orchestrator
+    newName: registry.example.com/orchestrator
+    newTag: v1.2.3
+\end{verbatim}
+
+Overlays keep environment-specific configuration separate from base definitions. Production might have more replicas, different log levels, and specific image tags. Use the \texttt{labels} field rather than the deprecated \texttt{commonLabels} when adding labels in a kustomization.
+
+\section{Jurisdiction Overlays}\label{jurisdiction-overlays}
+
+Some deployment settings depend on the jurisdiction the platform serves rather than on the environment: where data may be stored and processed, how long records are retained, and which actions need human review. Keep these values in a jurisdiction configuration file and inject them through an overlay, rather than hard-coding them into manifests or application code. The companion repository uses \texttt{code/implementation/config/jurisdictions/uk.yaml} as the example configuration and \texttt{code/implementation/kubernetes/overlays/uk} to apply it:
+
+\begin{verbatim}
+# Fragment; runnable version: code/implementation/kubernetes/overlays/uk/kustomization.yaml
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ../../base
+
+labels:
+  - pairs:
+      governance.example.com/jurisdiction: uk
+
+configMapGenerator:
+  - name: jurisdiction-config
+    files:
+      # kustomize will not read files outside the overlay, so uk.yaml is
+      # a copy of config/jurisdictions/uk.yaml; a test checks they match.
+      - uk.yaml
+\end{verbatim}
+
+To keep workloads in an approved region, combine the overlay with node affinity on the well-known \texttt{topology.kubernetes.io/region} label, using the region named in the jurisdiction configuration (for a UK deployment on a public cloud, typically a UK region such as London). Node placement alone does not guarantee data residency: managed databases, backups, logs, and the LLM provider's own processing location must be checked separately.
+
+\begin{warning}
+Data-residency choices are a legal and contractual question, not only an engineering one. UK GDPR does not require data to stay in the UK, but restricted transfers need a lawful transfer mechanism, and your outsourcing and contractual commitments may be stricter. Confirm the required region with your data protection officer before encoding it in configuration.
+\end{warning}
+
+\begin{actionitem}
+Review your Kubernetes security settings against the CIS Kubernetes Benchmark and the Kubernetes Pod Security Standards (\texttt{restricted} profile). Tools such as kube-bench automate much of this assessment. Address findings before production deployment and re-assess periodically.
+\end{actionitem}
+
+\vspace{1em}
+\emph{Next: Chapter 19, Monitoring Implementation}

@@ -7,8 +7,8 @@
   "additionalProperties": false,
   "required": ["chapter", "book", "volume", "title", "law_as_at", "status", "sources", "claims_to_check", "verified_by", "open_issues"],
   "properties": {
-    "chapter": { "type": "string", "pattern": "^[A-Z][A-Za-z0-9-]*[0-9]+$", "description": "Chapter id, e.g. A4 or C10. Must match the file name." },
-    "book": { "type": "string", "pattern": "^[a-z]$", "description": "Book id within the volume, e.g. a." },
+    "chapter": { "type": "string", "pattern": "^(GOV|ARC|IMP)(-[A-Z]{2,8})?-[0-9]+$", "description": "Chapter id, e.g. GOV-4, IMP-10 or, in a jurisdiction annex, ARC-EU-7. Must match the file name." },
+    "book": { "enum": ["governance", "architecture", "implementation"], "description": "Book id within the volume, as in series.yml." },
     "volume": { "type": "string", "pattern": "^[a-z]{2,8}$", "description": "Volume id from series.yml. Must match the directory name." },
     "title": { "type": "string", "minLength": 1 },
     "law_as_at": { "type": "string", "format": "date", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },

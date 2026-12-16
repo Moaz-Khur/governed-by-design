@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   books:
-    name: Build books A, B and C
+    name: Build the three books
     runs-on: ubuntu-latest
     timeout-minutes: 30
     container:
@@ -33,17 +33,17 @@ jobs:
 
       - name: Build the new-volume template
         run: |
-          for d in book-a annex; do
+          for d in governance annex; do
             (cd latex/_template/$d && latexmk -r ../../common/latexmkrc main.tex)
           done
 
       - name: Report LaTeX warnings
         if: always()
         run: |
-          for b in a b c; do
-            log="latex/book-$b/main.log"
+          for b in governance architecture implementation; do
+            log="latex/$b/main.log"
             [ -f "$log" ] || continue
-            echo "Book ${b^^}: $(grep -c 'LaTeX Warning' "$log" || true) LaTeX warnings, $(grep -c 'Overfull' "$log" || true) overfull boxes"
+            echo "$b: $(grep -c 'LaTeX Warning' "$log" || true) LaTeX warnings, $(grep -c 'Overfull' "$log" || true) overfull boxes"
           done
 
       - name: Upload PDFs

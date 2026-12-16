@@ -1,0 +1,31 @@
+chapter: IMP-10
+book: implementation
+volume: uk
+title: "Kill Switches and Circuit Breakers"
+law_as_at: 2026-12-16
+status: unverified
+sources:
+  - id: fca-ai-update
+    title: "FCA AI Update"
+    url: https://www.fca.org.uk/publication/corporate/ai-update.pdf
+    version: "April 2024"
+  - id: pra-ss1-23
+    title: "PRA SS1/23 Model risk management principles for banks"
+    url: https://www.bankofengland.co.uk/prudential-regulation/publication/2023/may/model-risk-management-principles-for-banks-ss
+    version: "May 2023, effective 17 May 2024"
+  - id: fca-ps21-3
+    title: "FCA PS21/3 Building operational resilience"
+    url: https://www.fca.org.uk/publications/policy-statements/ps21-3-building-operational-resilience
+    version: "March 2021"
+  - id: resilience4j-circuitbreaker
+    title: "Resilience4j CircuitBreaker documentation"
+    url: https://resilience4j.readme.io/docs/circuitbreaker
+    version: "accessed 2026-12-16"
+claims_to_check:
+  - "As at December 2026 no UK rule or FCA/PRA guidance specifically requires an AI 'kill switch'; the expectation derives from SYSC, SM&CR, operational resilience and SS1/23"
+  - "The FCA AI Update (April 2024) applies existing rules (Principles, SYSC, SM&CR, Consumer Duty) to AI rather than creating AI-specific rules"
+  - "SS1/23 expects model risk to be managed across the lifecycle including controls over model use, and applies to the firms named in its scope"
+  - "Resilience4j defaults: failureRateThreshold 50%, COUNT_BASED window of 100, waitDurationInOpenState 60s, 10 permitted calls in half-open"
+  - "The fallback message phone number is a placeholder (<SUPPORT_PHONE_NUMBER>) and not a real number"
+verified_by: []
+open_issues: [104]

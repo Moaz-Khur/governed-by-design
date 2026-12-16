@@ -1,0 +1,94 @@
+% Architecture & Strategy
+% Governed by Design series, published by Esploro Group Press
+% Licence: CC BY-NC-SA 4.0 (see LICENSE). Build: make architecture
+
+\input{../common/preamble}
+
+% Book-specific settings
+\renewcommand{\booksubtitle}{Architecture \& Strategy}
+\renewcommand{\booktarget}{For CTOs, CIOs and enterprise architects}
+\renewcommand{\otherbooks}{%
+\emph{Governance \& Risk}\\
+\emph{Implementation \& Operations}}
+
+\input{../common/glossary}
+
+\begin{document}
+
+% Front matter
+\frontmatter
+
+% Title page and copyright/licence page
+\input{../common/frontmatter}
+
+% Table of contents
+\tableofcontents
+
+% Acknowledgements (generated from contributors.yml by scripts/credits.py)
+\input{../common/acknowledgements}
+
+% Preface
+\chapter*{Preface}
+\addcontentsline{toc}{chapter}{Preface}
+
+This book is written for technical leaders responsible for AI platform strategy: CTOs, CIOs, enterprise architects and technical programme managers.
+
+Building AI agents for financial services means working where new technology, legacy systems, regulatory constraints and organisational change meet. Architectural decisions made early are hard to reverse, and they decide how easily a firm can later show a supervisor that its agents are under control.
+
+This book sets out architectural patterns for that setting and explains the reasoning behind them: the trade-offs, the constraints and the strategic considerations that shape a platform. The patterns are the authors' proposals, argued from the regulatory requirements and from engineering practice; they are not a description of any particular firm's systems.
+
+\vspace{1em}
+\textbf{How to use this book:}
+\begin{itemize}
+\item Chapters 1--3 cover strategic context and the business case
+\item Chapters 4--8 present the core architectural patterns
+\item Chapters 9--11 address integration and observability
+\item Chapters 12--15 cover deployment and operations
+\item Chapters 16--17 work through architectural case studies
+\item Chapters 18--19 offer lessons and a roadmap
+\end{itemize}
+
+For governance and regulatory detail, see \emph{Governance \& Risk}.
+
+For implementation code and operational procedures, see \emph{Implementation \& Operations}.
+
+% Main matter
+\mainmatter
+
+% Book introduction
+\chapter*{Introduction}
+\addcontentsline{toc}{chapter}{Introduction}
+\input{chapters/00-introduction}
+
+% Chapters
+\input{chapters/ARC-1}
+\input{chapters/ARC-2}
+\input{chapters/ARC-3}
+\input{chapters/ARC-4}
+\input{chapters/ARC-5}
+\input{chapters/ARC-6}
+\input{chapters/ARC-7}
+\input{chapters/ARC-8}
+\input{chapters/ARC-9}
+\input{chapters/ARC-10}
+\input{chapters/ARC-11}
+\input{chapters/ARC-12}
+\input{chapters/ARC-13}
+\input{chapters/ARC-14}
+\input{chapters/ARC-15}
+\input{chapters/ARC-16}
+\input{chapters/ARC-17}
+\input{chapters/ARC-18}
+\input{chapters/ARC-19}
+
+% Back matter
+\backmatter
+
+% Glossary
+\printglossary[type=\acronymtype,title=Acronyms]
+\printglossary[title=Glossary]
+
+% Index
+\printindex
+
+\end{document}

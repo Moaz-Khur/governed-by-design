@@ -1,0 +1,31 @@
+chapter: IMP-11
+book: implementation
+volume: uk
+title: "MCP and A2A Implementation"
+law_as_at: 2026-12-16
+status: unverified
+sources:
+  - id: mcp-spec
+    title: "Model Context Protocol specification"
+    url: https://modelcontextprotocol.io/specification
+    version: "accessed 2026-12-16"
+  - id: mcp-python-sdk
+    title: "MCP Python SDK documentation (v2) and migration guide"
+    url: https://py.sdk.modelcontextprotocol.io/migration/
+    version: "mcp 2.x"
+  - id: a2a-protocol
+    title: "Agent2Agent (A2A) protocol"
+    url: https://a2a-protocol.org
+    version: "accessed 2026-12-16"
+  - id: otel-java-api
+    title: "OpenTelemetry Java instrumentation API"
+    url: https://opentelemetry.io/docs/languages/java/api/
+    version: "accessed 2026-12-16"
+claims_to_check:
+  - "In MCP Python SDK v2 the high-level server is MCPServer (import from mcp.server / mcp.server.mcpserver); v1.x FastMCP import path mcp.server.fastmcp no longer exists"
+  - "MCP Python SDK v2 injects Context into tools via a parameter annotated with Context, and ToolError is in mcp.server.mcpserver.exceptions"
+  - "The MCP specification defines an OAuth-based authorisation framework for HTTP transports"
+  - "The A2A protocol is hosted by the Linux Foundation and uses agent cards for discovery"
+  - "Tool calls carrying customer identity as model-supplied arguments are vulnerable to prompt injection; identity must come from the authenticated session"
+verified_by: []
+open_issues: [105]

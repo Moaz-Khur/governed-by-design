@@ -22,7 +22,7 @@
         "items": { "enum": ["author", "series-editor", "jurisdiction-editor", "practitioner-reviewer", "technical-reviewer", "verifier", "code", "errata", "illustration", "translation"] }
       },
       "volumes": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
-      "chapters": { "type": "array", "items": { "type": "string", "pattern": "^[A-Z][A-Za-z0-9-]*[0-9]+$" }, "uniqueItems": true }
+      "chapters": { "type": "array", "items": { "type": "string", "pattern": "^(GOV|ARC|IMP)(-[A-Z]{2,8})?-[0-9]+$" }, "uniqueItems": true }
     }
   }
 }

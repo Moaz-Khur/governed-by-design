@@ -242,8 +242,8 @@ def main():
     else:
         files = list(path.glob('**/*.tex'))
 
-    # Skip already-cleaned files (A1, A2)
-    skip = {'A1.tex', 'A2.tex'}
+    # Skip already-cleaned files (GOV-1, GOV-2)
+    skip = {'GOV-1.tex', 'GOV-2.tex'}
 
     modified = 0
     for f in sorted(files):

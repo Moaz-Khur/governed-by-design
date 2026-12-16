@@ -1,0 +1,33 @@
+chapter: IMP-9
+book: implementation
+volume: uk
+title: "Privacy Implementation"
+law_as_at: 2026-12-16
+status: unverified
+sources:
+  - id: uk-gdpr
+    title: "UK GDPR"
+    url: https://www.legislation.gov.uk/eur/2016/679/contents
+    version: "as amended by the Data (Use and Access) Act 2025"
+  - id: duaa-2025
+    title: "Data (Use and Access) Act 2025"
+    url: https://www.legislation.gov.uk/ukpga/2025/18/contents
+    version: "Royal Assent 19 June 2025; commenced in stages"
+  - id: ico-international-transfers
+    title: "ICO guidance: International transfers"
+    url: https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/international-transfers/
+    version: "accessed 2026-12-16"
+  - id: mlr-2017-reg-40
+    title: "Money Laundering, Terrorist Financing and Transfer of Funds (Information on the Payer) Regulations 2017, regulation 40"
+    url: https://www.legislation.gov.uk/uksi/2017/692/regulation/40
+    version: "as amended"
+claims_to_check:
+  - "UK GDPR Article 5(1)(c) wording: personal data shall be adequate, relevant and limited to what is necessary in relation to the purposes for which they are processed"
+  - "Pseudonymised (tokenised) data remains personal data for a controller that holds the means to re-identify it"
+  - "UK GDPR does not require data localisation; it restricts transfers outside the UK unless a Chapter V mechanism applies"
+  - "DUAA 2025 amended the UK GDPR Chapter V transfer tests (the 'data protection test'); confirm commencement and current ICO guidance"
+  - "MLR 2017 regulation 40 requires CDD and transaction records to be kept for five years, and this is an exemption-relevant legal obligation for erasure requests (UK GDPR Article 17(3)(b))"
+  - "UK GDPR Article 28 sets the mandatory processor contract terms"
+  - "The 90-day conversation transcript retention in the UK example profile is firm policy, not a legal requirement"
+verified_by: []
+open_issues: [103]

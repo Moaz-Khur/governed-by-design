@@ -1,0 +1,19 @@
+chapter: ARC-16
+book: architecture
+volume: uk
+title: "Case Study: Payment Agent Architecture"
+law_as_at: 2026-12-16
+status: unverified
+sources:
+  - id: mcp-spec-2026-07-28
+    title: "Model Context Protocol specification, revision 2026-07-28"
+    url: https://modelcontextprotocol.io/specification/2026-07-28
+    version: "2026-07-28"
+claims_to_check:
+  - "PayAssist is presented as an illustrative composite, not a real deployment, and nothing in the chapter implies otherwise"
+  - "Confirmation of Payee and the bank's fraud controls apply in the new-payee flow that PayAssist deliberately excludes"
+  - "The agent can trigger but cannot complete strong customer authentication on the customer's behalf (payments architect view wanted)"
+  - "EU Instant Payments Regulation requires payee verification for credit transfers (pointer for EU volume; check date and scope)"
+  - "An MCP tool that creates a pending instruction, released only by the payment engine after customer confirmation, is a sound pattern"
+verified_by: []
+open_issues: [75]

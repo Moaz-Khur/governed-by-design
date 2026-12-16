@@ -1,0 +1,27 @@
+chapter: ARC-15
+book: architecture
+volume: uk
+title: "Monitoring and Alerting Architecture"
+law_as_at: 2026-12-16
+status: unverified
+sources:
+  - id: pra-ss2-21
+    title: "PRA SS2/21 Outsourcing and third party risk management (page listing PS7/26 update)"
+    url: https://www.bankofengland.co.uk/prudential-regulation/publication/2021/march/outsourcing-and-third-party-risk-management-ss
+    version: "March 2026 update effective 18 March 2027"
+  - id: otel-semconv-genai
+    title: "OpenTelemetry semantic conventions for generative AI"
+    url: https://github.com/open-telemetry/semantic-conventions-genai
+    version: "Development"
+  - id: fca-ps22-9
+    title: "FCA PS22/9 A new Consumer Duty"
+    url: https://www.fca.org.uk/publication/policy/ps22-9.pdf
+    version: "July 2022"
+claims_to_check:
+  - "PRA PS7/26 (March 2026) set rules on operational incident and third-party reporting; check its content and effective date"
+  - "Status of the FCA's equivalent rules following CP24/28 (operational incident and third party reporting) at December 2026"
+  - "UK GDPR personal data breach notification to the ICO is required within 72 hours where the threshold is met"
+  - "DORA sets classification criteria and timelines for reporting major ICT-related incidents"
+  - "Model-graded evaluation needs calibration against human judgement (evaluation practitioner view wanted)"
+verified_by: []
+open_issues: [74]

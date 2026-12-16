@@ -1,0 +1,36 @@
+chapter: IMP-7
+book: implementation
+volume: uk
+title: "Defending Against Adversarial Customers"
+law_as_at: 2026-12-16
+status: unverified
+sources:
+  - id: owasp-llm-top10
+    title: "OWASP Top 10 for LLM Applications"
+    url: https://genai.owasp.org/llm-top-10/
+    version: "2025 edition"
+  - id: fca-prin-2a
+    title: "FCA Handbook PRIN 2A Consumer Duty"
+    url: https://www.handbook.fca.org.uk/handbook/PRIN/2A/
+    version: "in force from 31 July 2023 (closed products 31 July 2024)"
+  - id: fca-ps26-2
+    title: "FCA PS26/2 Operational incident and third party reporting"
+    url: https://www.fca.org.uk/publications/policy-statements/ps26-2-operational-incident-third-party-reporting
+    version: "March 2026; applies from 18 March 2027"
+  - id: fca-sup-15
+    title: "FCA Handbook SUP 15 Notifications to the FCA"
+    url: https://www.handbook.fca.org.uk/handbook/SUP/15/
+    version: "accessed 2026-12-16"
+  - id: uk-gdpr
+    title: "UK GDPR (Regulation (EU) 2016/679 as retained and amended)"
+    url: https://www.legislation.gov.uk/eur/2016/679/contents
+    version: "as amended by the Data (Use and Access) Act 2025"
+claims_to_check:
+  - "The Consumer Duty includes a cross-cutting rule requiring firms to avoid causing foreseeable harm to retail customers (PRIN 2A.2)"
+  - "Prompt injection is the first entry (LLM01) in the current OWASP Top 10 for LLM Applications"
+  - "Principle 11 and SUP 15.3 require firms to notify the FCA of matters it would reasonably expect notice of, including significant operational or cyber incidents"
+  - "PS26/2 introduces operational incident reporting in SUP 15.18, applying from 18 March 2027, with an initial report within 24 hours of determining a threshold is met"
+  - "A personal data breach may need reporting to the ICO within 72 hours under UK GDPR Article 33"
+  - "Delimiting user content in prompts reduces but does not eliminate prompt-injection risk"
+verified_by: []
+open_issues: [101]

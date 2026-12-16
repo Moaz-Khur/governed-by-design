@@ -1,0 +1,27 @@
+chapter: ARC-12
+book: architecture
+volume: uk
+title: "Deployment Architecture"
+law_as_at: 2026-12-16
+status: unverified
+sources:
+  - id: k8s-1-35-inplace-resize
+    title: "Kubernetes 1.35: In-Place Pod Resize Graduates to Stable"
+    url: https://kubernetes.io/blog/2025/12/19/kubernetes-v1-35-in-place-pod-resize-ga/
+    version: "19 December 2025"
+  - id: k8s-gaie-intro
+    title: "Introducing Gateway API Inference Extension (Kubernetes blog)"
+    url: https://kubernetes.io/blog/2025/06/05/introducing-gateway-api-inference-extension/
+    version: "June 2025"
+  - id: pra-ss1-23
+    title: "PRA SS1/23 Model risk management principles for banks"
+    url: https://www.bankofengland.co.uk/prudential-regulation/publication/2023/may/model-risk-management-principles-for-banks-ss
+    version: "May 2023, effective 17 May 2024"
+claims_to_check:
+  - "In-place pod resize is stable (GA) from Kubernetes 1.35"
+  - "ValidatingAdmissionPolicy is generally available in Kubernetes (GA in 1.30)"
+  - "The Gateway API Inference Extension InferencePool API is at v1 (inference.networking.k8s.io/v1)"
+  - "SS1/23 expects model changes to go through the firm's model development, validation and approval processes"
+  - "Prompts, tool definitions, retrieval sources and provider model-version changes should be treated as changes under model change management (model risk practitioner view wanted)"
+verified_by: []
+open_issues: [71]

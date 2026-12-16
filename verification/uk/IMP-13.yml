@@ -1,0 +1,36 @@
+chapter: IMP-13
+book: implementation
+volume: uk
+title: "RAG Implementation"
+law_as_at: 2026-12-16
+status: unverified
+sources:
+  - id: langchain-postgres
+    title: "langchain-postgres README (PGVector deprecated in favour of PGVectorStore)"
+    url: https://github.com/langchain-ai/langchain-postgres
+    version: "v0.0.14 and later"
+  - id: langchain-classic-ensemble
+    title: "LangChain reference: langchain_classic.retrievers.ensemble"
+    url: https://reference.langchain.com/python/langchain-classic/retrievers/ensemble
+    version: "LangChain 1.x"
+  - id: langchain4j-pgvector
+    title: "LangChain4j PGVector embedding store"
+    url: https://docs.langchain4j.dev/integrations/embedding-stores/pgvector
+    version: "langchain4j-pgvector 1.x"
+  - id: langchain4j-ai-services
+    title: "LangChain4j AI Services tutorial"
+    url: https://docs.langchain4j.dev/tutorials/ai-services
+    version: "1.x"
+  - id: fca-prin-2a
+    title: "FCA Handbook PRIN 2A The Consumer Duty"
+    url: https://www.handbook.fca.org.uk/handbook/PRIN/2A/
+    version: "as at December 2026"
+claims_to_check:
+  - "PRIN 2A.5 is the consumer understanding outcome and is relevant to agents citing out-of-date product terms"
+  - "langchain-postgres PGVectorStore.create_sync / PGEngine.init_vectorstore_table usage in the listing is current"
+  - "PGVectorStore.similarity_search_with_relevance_scores returns normalised scores where higher is better"
+  - "EnsembleRetriever is imported from langchain_classic.retrievers in LangChain 1.x and uses weighted reciprocal rank fusion"
+  - "LangChain4j 1.x: PgVectorEmbeddingStore.datasourceBuilder(), EmbeddingStore.search(EmbeddingSearchRequest) and @V variables in @SystemMessage templates work as shown"
+  - "The Java listing matches code/implementation/java/src/main/java/com/bank/agent/rag/RAGService.java after the LangChain4j 1.x migration"
+verified_by: []
+open_issues: [107]

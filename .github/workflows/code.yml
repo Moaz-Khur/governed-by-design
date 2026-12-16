@@ -1,4 +1,4 @@
-# Basic checks for the example code in code/book-c. Nothing is published.
+# Basic checks for the example code in code/implementation. Nothing is published.
 name: Code checks
 
 on:
@@ -31,7 +31,7 @@ jobs:
       - name: Compile all Python sources
         run: python3 -m compileall -q code scripts
       - name: Lint and test
-        working-directory: code/book-c/python
+        working-directory: code/implementation/python
         run: |
           pip install -r requirements-dev.txt
           ruff check .
@@ -47,7 +47,7 @@ jobs:
         with:
           version: latest
       - name: Check and test policies against the UK profile
-        working-directory: code/book-c
+        working-directory: code/implementation
         run: |
           opa check --strict policies
           opa test policies config/jurisdictions/uk.yaml -v
@@ -64,7 +64,7 @@ jobs:
           java-version: "21"
       - uses: gradle/actions/setup-gradle@v6
       - name: Build and test
-        working-directory: code/book-c/java
+        working-directory: code/implementation/java
         run: ./gradlew build --no-daemon
 
   kubernetes:
@@ -74,7 +74,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Render the UK overlay and validate
-        working-directory: code/book-c
+        working-directory: code/implementation
         run: |
           kubectl kustomize kubernetes/overlays/uk > rendered.yaml
           docker run --rm -i ghcr.io/yannh/kubeconform:latest -strict -summary < rendered.yaml

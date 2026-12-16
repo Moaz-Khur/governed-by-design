@@ -1,0 +1,347 @@
+\chapter{CI/CD Pipeline Implementation}\label{ch:17}
+
+\section{CI/CD for AI Systems}\label{cicd-for-ai-systems}
+
+Continuous integration and deployment for AI systems requires additional considerations beyond traditional software. Model behaviour can change with provider updates. Prompts are code that requires testing. Adversarial resistance must be verified before deployment. And rollback must be fast when problems emerge.
+
+This chapter covers GitHub Actions workflows that implement these requirements, though the patterns apply to any CI/CD platform.
+
+\begin{keypoint}
+AI systems have more deployment gates than traditional software. Beyond compilation and unit tests, you need adversarial tests, policy validation, and quality evaluation. Build these gates into your pipeline so they cannot be skipped.
+\end{keypoint}
+
+\section{The CI Workflow}\label{the-ci-workflow}
+
+The CI workflow runs on every push and pull request, validating that changes are safe to merge. Action versions below were current in December 2026; in production, pin each third-party action to a full commit SHA rather than a movable tag.
+
+\begin{verbatim}
+# Fragment; runnable version: code/implementation/ci-cd/ci.yml
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+env:
+  JAVA_VERSION: "21"
+  PYTHON_VERSION: "3.12"
+
+jobs:
+  java-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+          cache: gradle
+
+      - name: Build and test
+        run: ./gradlew build test
+
+      - name: Security scan
+        run: ./gradlew dependencyCheckAnalyze
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: test-results
+          path: build/reports/
+
+  python-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt -r requirements-dev.txt
+
+      - name: Lint
+        run: ruff check .
+
+      - name: Type check
+        run: mypy .
+
+      - name: Test
+        run: pytest --cov=. --cov-report=xml
+
+      - uses: codecov/codecov-action@v7
+\end{verbatim}
+
+Parallel jobs for Java and Python reduce build time. Unit tests in this job must run offline, with fakes in place of model providers, so they are deterministic and need no secrets. Each job handles its ecosystem's concerns: Gradle for Java, pip/pytest for Python.
+
+\section{Adversarial Testing in CI}\label{adversarial-testing-in-ci}
+
+Adversarial tests run after builds pass, checking that defences have not regressed:
+
+\begin{verbatim}
+# Fragment: illustrative, not compiled. Assumes the suite writes
+# test-results.json and that helper scripts exist.
+  adversarial-tests:
+    needs: [java-build, python-build]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Start services
+        run: docker compose up -d
+
+      - name: Wait for health
+        run: ./scripts/wait-for-health.sh
+
+      - name: Run adversarial suite
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: pytest tests/adversarial/ -v --tb=short
+
+      - name: Check pass rate
+        run: |
+          PASS_RATE=$(cat test-results.json | jq '.pass_rate')
+          if (( $(echo "$PASS_RATE < 0.95" | bc -l) )); then
+            echo "Adversarial pass rate $PASS_RATE below threshold"
+            exit 1
+          fi
+\end{verbatim}
+
+The pass rate threshold (95\% in this example) means that a drop in adversarial resistance blocks deployment. The right threshold is a risk decision for your firm, not an engineering default. One workable split: cases for known, previously fixed attacks must all pass (any failure is a regression), while a separate set of newly added cases is tracked against a threshold while defences are built.
+
+\begin{warning}
+Adversarial tests that exercise the model need real LLM calls, which cost money and are not deterministic. Budget for CI costs, run them on a schedule or before release rather than on every push, and keep the pattern-level defences covered by offline unit tests. Do not expose provider API keys to workflows triggered by pull requests from forks.
+\end{warning}
+
+\section{Policy Validation}\label{policy-validation}
+
+OPA policies are code and require testing:
+
+\begin{verbatim}
+# Fragment: illustrative, not compiled.
+  policy-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: open-policy-agent/setup-opa@v2
+        with:
+          version: latest   # pin a specific OPA version in production
+
+      - name: Format check
+        run: opa fmt --diff --fail policies/
+
+      - name: Run policy tests
+        run: opa test policies/ -v
+
+      - name: Check coverage
+        run: opa test policies/ --coverage --threshold 80
+\end{verbatim}
+
+\texttt{opa test --threshold} fails the run if coverage falls below the given percentage, so no shell arithmetic is needed. The 80\% figure is an example.
+
+Policy tests verify that policies produce expected decisions. Coverage ensures that policy logic is exercised by tests.
+
+\section{Container Builds}\label{container-builds}
+
+Container images are built after tests pass:
+
+\begin{verbatim}
+# Fragment: illustrative, not compiled.
+  build-images:
+    needs: [java-build, python-build, adversarial-tests, policy-validation]
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: docker/setup-buildx-action@v4
+
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/build-push-action@v7
+        with:
+          context: ./java
+          push: true
+          tags: ghcr.io/${{ github.repository }}/orchestrator:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+\end{verbatim}
+
+Images are tagged with the commit SHA for traceability. Layer caching reduces build time for incremental changes.
+
+\begin{keypoint}
+Build images only after all tests pass. A passing unit test with failing adversarial tests should not produce a deployable image. The CI pipeline enforces this ordering through job dependencies.
+\end{keypoint}
+
+\section{The Deployment Pipeline}\label{the-deployment-pipeline}
+
+Deployment is separated from CI, typically triggered manually or by merge to main:
+
+\begin{verbatim}
+# Fragment: illustrative, not compiled.
+name: Deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        type: choice
+        options: [staging, production]
+        required: true
+
+jobs:
+  deploy-staging:
+    if: inputs.environment == 'staging'
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - uses: actions/checkout@v7
+
+      # Prefer short-lived OIDC credentials to a stored kubeconfig.
+      - name: Configure kubectl
+        run: |
+          echo "${{ secrets.KUBE_CONFIG }}" | base64 -d > kubeconfig
+          echo "KUBECONFIG=$PWD/kubeconfig" >> "$GITHUB_ENV"
+
+      - name: Update image tag
+        run: |
+          cd deploy/kustomize/overlays/staging
+          kustomize edit set image \
+            orchestrator=ghcr.io/${{ github.repository }}/orchestrator:${{ github.sha }}
+
+      - name: Apply
+        run: kubectl apply -k deploy/kustomize/overlays/staging
+
+      - name: Wait for rollout
+        run: kubectl rollout status deployment/orchestrator -n staging
+
+      - name: Smoke tests
+        run: ./scripts/smoke-test.sh staging
+
+  deploy-production:
+    if: inputs.environment == 'production'
+    needs: deploy-staging
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      # Similar to staging, with canary deployment
+      - name: Deploy canary
+        run: |
+          kubectl apply -f deploy/canary.yaml
+          sleep 300  # example canary period; set from your risk appetite
+
+      - name: Check canary metrics
+        run: ./scripts/check-canary-health.sh
+
+      - name: Promote to full deployment
+        run: kubectl apply -k deploy/kustomize/overlays/production
+\end{verbatim}
+
+Production deployment uses a canary pattern: deploy to a small percentage of traffic, monitor, then promote if healthy. The GitHub \texttt{production} environment should require approval from a named reviewer, which gives you a recorded sign-off for each release. Note that \texttt{deploy-production} as written also needs \texttt{deploy-staging} to have run in the same workflow; adapt the conditions to your promotion model.
+
+\section{Security Scanning}\label{security-scanning}
+
+Security scanning runs continuously, not just on changes:
+
+\begin{verbatim}
+# Fragment: illustrative, not compiled.
+name: Security
+
+on:
+  schedule:
+    - cron: "0 6 * * *"  # Daily at 6am
+  pull_request:
+
+jobs:
+  sast:
+    runs-on: ubuntu-latest
+    container: semgrep/semgrep   # semgrep-action is deprecated
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Semgrep
+        run: semgrep scan --config p/owasp-top-ten --config p/python \
+               --config p/java --error
+
+  container-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: aquasecurity/trivy-action@v0.36.0  # pin to a commit SHA
+        with:
+          image-ref: ghcr.io/${{ github.repository }}/orchestrator:latest
+          format: sarif
+          output: trivy-results.sarif
+
+      - uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: trivy-results.sarif
+
+  dependency-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Python audit
+        run: pip-audit -r requirements.txt
+
+      - name: Java audit
+        run: ./gradlew dependencyCheckAnalyze
+\end{verbatim}
+
+Daily scans catch newly disclosed vulnerabilities. PR scans catch vulnerable dependencies before merge.
+
+\begin{regulatoryref}
+FCA SYSC 4.1.1R requires robust governance arrangements and effective processes to identify, manage, monitor and report risks (\url{https://www.handbook.fca.org.uk/handbook/SYSC/4/1.html}). The FCA's multi-firm review \emph{Implementing Technology Change} (February 2021, \url{https://www.fca.org.uk/publications/multi-firm-reviews/implementing-technology-change}) found that change governance was linked to change success. A CI/CD pipeline with enforced gates and approvals produces evidence of controlled change. Retain pipeline logs and approval records for the same period as other change records; GitHub's default log retention is shorter than most record-keeping requirements, so export them.
+\end{regulatoryref}
+
+\section{Rollback Procedures}\label{rollback-procedures}
+
+When deployments fail, fast rollback is essential:
+
+\begin{verbatim}
+#!/bin/bash
+# Fragment: illustrative, not compiled.
+# rollback.sh
+set -euo pipefail
+
+NAMESPACE=${1:-production}
+DEPLOYMENT=${2:-orchestrator}
+REVISION=${3:-}
+
+if [ -z "$REVISION" ]; then
+    # Roll back to previous version
+    kubectl rollout undo deployment/$DEPLOYMENT -n $NAMESPACE
+else
+    # Roll back to specific revision
+    kubectl rollout undo deployment/$DEPLOYMENT -n $NAMESPACE --to-revision=$REVISION
+fi
+
+# Wait for rollback to complete
+kubectl rollout status deployment/$DEPLOYMENT -n $NAMESPACE
+
+# Verify health
+./scripts/health-check.sh $NAMESPACE
+
+echo "Rollback complete"
+\end{verbatim}
+
+Document rollback procedures and test them regularly. A rollback that has never been tested might not work when needed.
+
+\begin{actionitem}
+Run rollback drills on a regular schedule (monthly is a reasonable example). Deploy to staging, then roll back. Verify that the rollback completes successfully and that the previous version functions correctly. Document the results.
+\end{actionitem}
+
+\vspace{1em}
+\emph{Next: Chapter 18, Kubernetes Deployment}

@@ -1,0 +1,153 @@
+\chapter{Technology Roadmap}\label{ch:19}
+
+\begin{keypoint}
+Technology is evolving rapidly. Design for adaptability rather than optimising for current capabilities that may be superseded. Model abstraction enables taking advantage of improvements; build evaluation capability to assess new options quickly.
+\end{keypoint}
+
+\section{Emerging Technologies}
+
+Forecasts in this section are framed by direction rather than date. The first draft of this chapter, written in late 2025, expected agent-to-agent standards to emerge over the following two years; by the end of 2026 A2A had reached version 1.0 and moved, with MCP, into a vendor-neutral foundation. Plan for change to arrive faster than expected.
+
+\subsection{Near-Term Developments}
+
+Several developments are likely to affect AI agent architecture in the near term.
+
+Smaller, cheaper models keep closing the gap on common tasks. Architects should re-run evaluation sets against new models regularly, and expect to move more traffic to efficient models through routing (Chapter~\ref{ch:13}).
+
+Agent protocols are maturing. MCP's 2026-07-28 revision made it stateless and introduced an extension mechanism; A2A reached 1.0. Expect further revisions, extensions for areas such as authorisation and long-running tasks, and a migration effort each time. Budget for protocol upgrades as routine maintenance.
+
+Agent identity and delegated authorisation are an active area of standards work. How an agent proves who it is, on whose behalf it acts, and with what limits, is the foundation of every control in this book; prefer designs that can adopt emerging standards rather than bespoke tokens.
+
+Agent-initiated payments are emerging, with protocols proposed by technology and payments firms for agents to make purchases on a user's behalf. For a bank, these raise questions of mandate, authentication, liability and fraud that existing payment rules did not anticipate; \emph{Governance \& Risk} will need to follow them.
+
+Safety and evaluation tooling continues to improve, and some of it is becoming standardised (for example evaluation events in the OpenTelemetry conventions).
+
+\subsection{Medium-Term Developments}
+
+The twelve to twenty-four month horizon brings more significant changes.
+
+Multi-modal capabilities will enable combined document and text understanding. Current architectures that treat document processing as separate from conversation may evolve to more integrated approaches. Planning for multi-modal capabilities should begin now.
+
+Cross-organisation agent interaction will grow as open protocols are adopted: customers' own agents contacting the bank, and the bank's agents contacting suppliers' agents. Architects should decide how the bank will authenticate, authorise and record requests from agents it does not control.
+
+On-device models, now shipped with mobile operating systems, will take on more privacy-sensitive tasks (Chapter~\ref{ch:10}). Pilot projects should test feasibility and, as importantly, how outcomes will be evidenced.
+
+Fine-tuned banking models may provide domain expertise that general models lack. Whether fine-tuning delivers value compared to effective prompting remains to be demonstrated. Evaluation frameworks should enable comparison.
+
+\subsection{Longer-Term Developments}
+
+Beyond twenty-four months, more speculative developments warrant attention.
+
+More autonomous agents will handle complex multi-step workflows with less human involvement. Current governance frameworks will need adaptation for higher autonomy. Governance teams should begin preparing for these scenarios.
+
+Enhanced reasoning capabilities will enable complex decision support that goes beyond current capabilities. Use case identification should explore where reasoning would provide value.
+
+Regulatory technology specifically for AI compliance will emerge as AI regulation matures. The current manual approaches to compliance evidence and audit may be supplemented or replaced with specialised tools.
+
+\section{Model Evolution}
+
+\subsection{Preparing for Model Changes}
+
+The AI model landscape changes rapidly. Architecture should prepare for this evolution.
+
+Provider abstraction enables switching models without application changes. This investment provides flexibility regardless of which specific models emerge.
+
+Prompt portability ensures prompts work across models. Over-optimisation for a specific model creates fragility when models change.
+
+Evaluation frameworks enable quick assessment of new models. When new models appear, the ability to evaluate them against current performance accelerates adoption decisions.
+
+Validation readiness enables re-validation when models change. Validation processes should be repeatable, not one-time exercises.
+
+\subsection{Model Selection Criteria}
+
+When evaluating models, multiple criteria should inform selection. The weights below are an illustrative starting point only:
+
+\begin{tabular}{p{0.18\textwidth}p{0.15\textwidth}p{0.57\textwidth}}
+\toprule
+\textbf{Criterion} & \textbf{Weight} & \textbf{Considerations} \\
+\midrule
+Quality & 30\% & Task performance; poor quality undermines value \\
+Latency & 20\% & Response time; user experience threshold \\
+Cost & 20\% & Per-interaction expense; unit economics \\
+Compliance & 15\% & Data handling, audit support, contractual terms \\
+Reliability & 15\% & Uptime, consistency, operational burden \\
+\bottomrule
+\end{tabular}
+
+\begin{actionitem}
+Adjust weights based on specific use case requirements. Internal tools may weight latency lower; customer-facing services weight it higher. Build evaluation frameworks that enable quick assessment of new models.
+\end{actionitem}
+
+\section{Platform Evolution}
+
+\subsection{Capability Roadmap}
+
+Platform capabilities should evolve through defined stages.
+
+Agent types will expand from customer service to internal tools and eventually advisory capabilities. Each stage brings different requirements and risks.
+
+Channels will expand from mobile and web to voice and potentially video interactions. New channels bring new latency requirements and interaction patterns.
+
+Integration will evolve from API-based to event-driven and eventually real-time streaming patterns. Different integration patterns suit different use cases.
+
+Intelligence will progress from simple question answering and transactions to multi-step workflows and eventually complex reasoning. Each stage requires more sophisticated governance.
+
+\section{Investment Priorities}
+
+\subsection{Year One Focus}
+
+First-year investment should establish foundations. The foundational platform provides the base for all future capabilities. First production agents demonstrate value and build organisational confidence. The governance framework establishes patterns for all future agents. Operational maturity ensures the platform can be run reliably.
+
+\subsection{Year Two Focus}
+
+Second-year investment should scale and optimise. Scale proves the platform handles production volumes. Optimisation reduces costs and improves performance. Advanced use cases expand the value delivered. Multi-provider strategy improves resilience and negotiating position. Cost optimisation ensures sustainable economics.
+
+\subsection{Year Three Focus}
+
+Third-year investment should differentiate strategically. Strategic differentiation moves beyond commodity capabilities. Advanced capabilities address complex use cases. Industry leadership positions the organisation as a leader. Innovation pipeline ensures continued evolution.
+
+\section{Aligning Technology and Regulatory Roadmaps}
+
+Technology investment must align with regulatory evolution. As regulatory requirements become clearer, architecture must be ready to comply. As technology capabilities advance, governance must be ready to govern.
+
+The regulatory picture is diverging by jurisdiction. The UK regulators have so far applied their existing frameworks to AI rather than making AI-specific rules for banks, while the EU AI Act sets specific obligations whose application dates have themselves moved. For a bank operating in several jurisdictions, the practical response is the approach of this book: state each requirement as a control objective, build the control once, and keep the mapping to each regime as configuration and documentation rather than as separate systems. The companion volumes in this series for other jurisdictions are intended to supply those mappings.
+
+The firms that succeed will be those that anticipate both technology and regulatory evolution, building platforms that can adapt to both.
+
+\section{Key Takeaways}
+
+Five points summarise this chapter.
+
+First, technology is evolving rapidly. Design for adaptability rather than optimising for current capabilities that may be superseded.
+
+Second, model abstraction enables taking advantage of improvements. When better models emerge, abstracted architectures can adopt them.
+
+Third, build evaluation capability to assess new options quickly. The ability to evaluate enables informed decisions rather than guesses.
+
+Fourth, stage investment for learning and risk management. Each stage should build on lessons from the previous stage.
+
+Fifth, regulatory and technology roadmaps must align. Neither can be planned in isolation from the other.
+
+\section{Conclusion}
+
+This completes \emph{Architecture \& Strategy}. The architecture patterns and decisions presented here provide a foundation for AI agent platforms in banking. These patterns are informed by the governance requirements in \emph{Governance \& Risk} and implemented through the technical detail in \emph{Implementation \& Operations}. Corrections, practitioner challenges and jurisdiction mappings are welcome through the series' verification process.
+
+The firms that build successful AI agent platforms will be those that treat architecture as the embodiment of governance, not as a separate concern. The patterns in this book show how.
+
+\section{Further Reading}
+
+\begin{tabular}{ll}
+\toprule
+\textbf{Topic} & \textbf{Where to Find It} \\
+\midrule
+Regulatory roadmap & \emph{Governance \& Risk}, Chapter~15 \\\\
+System architecture & Chapter 4 \\
+Cost management & Chapter 13 \\
+Implementation details & \emph{Implementation \& Operations} \\\\
+\bottomrule
+\end{tabular}
+
+\vspace{1em}
+\emph{End of \emph{Architecture \& Strategy}}
+
+\emph{Continue to \emph{Implementation \& Operations} (for Developers, ML Engineers, and DevOps)}

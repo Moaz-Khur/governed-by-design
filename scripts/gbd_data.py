@@ -9,6 +9,7 @@ verification/schema/. Used by scripts/credits.py and scripts/verification.py.
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -29,6 +30,13 @@ VERIFICATION_DIR = ROOT / "verification"
 LEDGER_SCHEMA = VERIFICATION_DIR / "schema" / "ledger.schema.json"
 CONTRIBUTORS_SCHEMA = ROOT / "scripts" / "schema" / "contributors.schema.json"
 SERIES_SCHEMA = ROOT / "scripts" / "schema" / "series.schema.json"
+
+
+# Book ids and their chapter-id prefixes. Chapter ids are <prefix>-<n>
+# (GOV-4, ARC-9, IMP-10); a jurisdiction annex adds the volume id to its
+# parent's prefix (ARC-EU-7). Keep in step with series.yml and the schemas.
+BOOK_PREFIXES = {"governance": "GOV", "architecture": "ARC", "implementation": "IMP"}
+CHAPTER_ID = re.compile(r"^(?P<prefix>(?P<book>GOV|ARC|IMP)(?:-[A-Z]{2,8})?)-(?P<num>[0-9]+)$")
 
 
 class _StringDateLoader(yaml.SafeLoader):
@@ -104,9 +112,12 @@ def ledger_files() -> list[Path]:
 
 
 def chapter_sort_key(chapter: str):
-    head = chapter.rstrip("0123456789")
-    num = chapter[len(head):]
-    return (head, int(num) if num else 0)
+    """Sort GOV before ARC before IMP, then by chapter number (GOV-2 before GOV-10)."""
+    m = CHAPTER_ID.match(chapter)
+    if not m:
+        return (99, chapter, 0)
+    order = list(BOOK_PREFIXES.values()).index(m["book"])
+    return (order, m["prefix"], int(m["num"]))
 
 
 def load_ledgers(volume_ids: set[str]) -> tuple[list[tuple[Path, dict]], list[str]]:
@@ -129,8 +140,11 @@ def load_ledgers(volume_ids: set[str]) -> tuple[list[tuple[Path, dict]], list[st
             errors.append(f"{name}: volume '{data['volume']}' does not match directory '{path.parent.name}'")
         if data["volume"] not in volume_ids:
             errors.append(f"{name}: volume '{data['volume']}' is not in series.yml")
-        if data["chapter"][0].lower() != data["book"]:
+        m = CHAPTER_ID.match(data["chapter"])
+        if not m or BOOK_PREFIXES[data["book"]] != m["book"]:
             errors.append(f"{name}: chapter '{data['chapter']}' does not belong to book '{data['book']}'")
+        elif m["prefix"] != m["book"] and m["prefix"] != f"{m['book']}-{data['volume'].upper()}":
+            errors.append(f"{name}: annex chapter '{data['chapter']}' should use the prefix {m['book']}-{data['volume'].upper()}")
         ids = [s["id"] for s in data["sources"]]
         for dup in sorted({i for i in ids if ids.count(i) > 1}):
             errors.append(f"{name}: duplicate source id '{dup}'")

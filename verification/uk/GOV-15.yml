@@ -1,0 +1,53 @@
+chapter: GOV-15
+book: governance
+volume: uk
+title: "The Regulatory Road Ahead"
+law_as_at: 2026-12-16
+status: unverified
+sources:
+  - id: eu-reg-2026-1744
+    title: "Regulation (EU) 2026/1744 (Digital Omnibus on AI) amending Regulation (EU) 2024/1689"
+    url: https://eur-lex.europa.eu/eli/reg/2026/1744/oj
+    version: "8 July 2026; OJ L 24.7.2026; in force 27 July 2026 (text read from the OJ PDF)"
+  - id: eu-ai-act
+    title: "Regulation (EU) 2024/1689 (Artificial Intelligence Act)"
+    url: https://eur-lex.europa.eu/eli/reg/2024/1689/oj
+    version: "In force 1 August 2024, as amended"
+  - id: fca-ai-approach
+    title: "FCA, Our approach to AI"
+    url: https://www.fca.org.uk/firms/innovation/ai-approach
+    version: "Updated 1 December 2026"
+  - id: fca-ai-lab
+    title: "FCA AI Lab"
+    url: https://www.fca.org.uk/firms/innovation/ai-lab
+    version: "Updated 1 December 2026"
+  - id: fca-agentic-ai
+    title: "FCA, Our approach to agentic AI"
+    url: https://www.fca.org.uk/firms/innovation/ai-approach/agentic-ai
+    version: "24 November 2026"
+  - id: boe-fsif-ai-2025
+    title: "Bank of England, Financial Stability in Focus: Artificial intelligence in the financial system"
+    url: https://www.bankofengland.co.uk/financial-stability-in-focus/2025/april-2025
+    version: "9 April 2025"
+  - id: fsb-ai-2024
+    title: "FSB, The Financial Stability Implications of Artificial Intelligence"
+    url: https://www.fsb.org/2024/11/the-financial-stability-implications-of-artificial-intelligence/
+    version: "14 November 2024"
+  - id: ico-ai-biometrics-strategy-dec-2026
+    title: "ICO, AI and biometrics strategy update December 2026"
+    url: https://ico.org.uk/about-the-ico/our-information/our-strategies-and-plans/artificial-intelligence-and-biometrics-strategy/ai-and-biometrics-strategy-update-december-2026/
+    version: "December 2026"
+  - id: eiopa-dora
+    title: "EIOPA, Digital Operational Resilience Act (DORA)"
+    url: https://www.eiopa.europa.eu/digital-operational-resilience-act-dora_en
+    version: "Applies from 17 January 2025"
+claims_to_check:
+  - "EU AI Act dates after Regulation (EU) 2026/1744: prohibitions and AI literacy 2 February 2025; GPAI 2 August 2025; general application (incl. most of Article 50) 2 August 2026; Annex III high-risk 2 December 2027; Annex I high-risk 2 August 2028; Article 50(2) for legacy generative systems by 2 December 2026"
+  - "Article 4 AI literacy was replaced by a duty to take measures to support AI literacy"
+  - "Annex III point 5(b) excludes AI systems used for detecting financial fraud; creditworthiness of natural persons and life and health insurance pricing are high-risk"
+  - "FCA AI Live Testing second cohort began testing in 2026; FCA plans a good and poor practice publication from the 2026 AI Input Zone"
+  - "IOSCO published a 2025 consultation report on AI in capital markets; Basel Committee third-party risk work status (not verified by the editor)"
+  - "DRCF joint statement on the agentic economy exists and is linked from the FCA agentic AI page"
+  - "The list of 'expected UK developments' is complete as at December 2026 (e.g. whether HM Treasury or Parliament has announced further AI-related measures)"
+verified_by: []
+open_issues: [59]

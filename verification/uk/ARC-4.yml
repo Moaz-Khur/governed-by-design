@@ -1,0 +1,27 @@
+chapter: ARC-4
+book: architecture
+volume: uk
+title: "System Architecture Overview"
+law_as_at: 2026-12-16
+status: unverified
+sources:
+  - id: a2a-spec-v1
+    title: "Agent2Agent (A2A) Protocol Specification"
+    url: https://a2a-protocol.org/latest/specification/
+    version: "1.0.x (1.0.0 released March 2026)"
+  - id: mcp-registry
+    title: "Model Context Protocol Registry (GitHub)"
+    url: https://github.com/modelcontextprotocol/registry
+    version: "preview, API v0.1 frozen October 2025"
+  - id: k8s-v1-33-release
+    title: "Kubernetes v1.33: Octarine (release announcement)"
+    url: https://kubernetes.io/blog/2025/04/23/kubernetes-v1-33-release/
+    version: "April 2025"
+claims_to_check:
+  - "A2A v1.0 supports signed Agent Cards"
+  - "The public MCP Registry lists only public servers and was still in preview in December 2026"
+  - "Native sidecar containers (init containers with restartPolicy: Always) became stable in Kubernetes 1.33"
+  - "Retrieved documents and tool outputs should be treated as untrusted because of indirect prompt injection"
+  - "Restricting model-provider egress to the LLM gateway via NetworkPolicy or mesh egress controls is practical in bank Kubernetes estates (platform engineer review wanted)"
+verified_by: []
+open_issues: [63]

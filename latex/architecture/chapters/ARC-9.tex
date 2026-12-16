@@ -1,0 +1,175 @@
+\chapter{MCP and A2A Integration Patterns}\label{ch:9}
+
+\section{Key Decisions}
+
+This chapter addresses emerging integration patterns for AI agents. How should Model Context Protocol (MCP) be implemented for tool integration? How should agent-to-agent communication be enabled? And what security considerations apply to these patterns?
+
+\begin{keypoint}
+MCP standardises how AI agents access tools and data. A2A enables agents to collaborate on complex tasks. Both require careful security consideration: every tool call must go through policy enforcement, and every agent interaction must be traced.
+\end{keypoint}
+
+\section{Status at December 2026}
+
+Both protocols changed substantially after the first draft of this book, and both will change again. Design against the control objectives in this chapter and treat the protocol details as the current means of meeting them.
+
+\begin{tabular}{p{0.20\textwidth}p{0.35\textwidth}p{0.35\textwidth}}
+\toprule
+ & \textbf{MCP} & \textbf{A2A} \\
+\midrule
+Purpose & Connects an AI application to tools, data and prompts & Lets independent agents discover each other and delegate tasks \\
+Current version & Specification revision 2026-07-28 & Specification 1.0.x (1.0.0 released March 2026) \\
+Governance & Agentic AI Foundation, a directed fund of the Linux Foundation, since December 2025 & Linux Foundation project since June 2025; announced joining the Agentic AI Foundation in August 2026 \\
+Typical use in a bank & Agent to internal systems, through a gateway & Agent to agent across a trust boundary \\
+\bottomrule
+\end{tabular}
+
+\vspace{1em}
+
+Sources: the MCP specification and changelog at \url{https://modelcontextprotocol.io/specification/2026-07-28}; the A2A specification at \url{https://a2a-protocol.org/latest/specification/}.
+
+\section{Model Context Protocol (MCP)}
+
+\subsection{What MCP Provides}
+
+Model Context Protocol standardises how AI applications access external tools and data. It provides a common interface that works across different model providers and agent frameworks.
+
+MCP servers offer three primary capabilities. Tools define callable functions that agents can invoke to perform actions or retrieve information. Resources expose data sources to agents in a structured way. Prompts provide reusable templates. The 2026-07-28 revision deprecated three client-side features (roots, sampling and logging), so new implementations should not depend on them.
+
+The value of MCP lies in standardisation. Rather than building custom integrations for each tool, organisations can implement MCP servers once and have them work with any MCP client.
+
+\subsection{What Changed in the 2026-07-28 Revision}
+
+The 2026-07-28 revision made MCP stateless, which matters for bank architecture:
+
+\begin{itemize}
+\item There is no longer an initialisation handshake or protocol-level session. Every request carries its protocol version and the client's capabilities, and servers advertise theirs through a mandatory \texttt{server/discover} method.
+\item Servers that need state across calls return explicit handles as ordinary tool arguments. State is therefore visible in the request and can be logged and audited, rather than hidden in a connection.
+\item Remote servers can sit behind ordinary load balancers without session affinity, and scale like any stateless HTTP service.
+\item Where a server needs more input from the user mid-call (for example a confirmation), it returns an ``input required'' result and the client retries with the answer, instead of the server sending requests to the client.
+\item Long-running work is handled by an official tasks extension.
+\item The specification documents how to carry W3C trace context (\texttt{traceparent}) in request metadata, so MCP calls join the platform's distributed traces (Chapter~\ref{ch:11}).
+\end{itemize}
+
+Implementations of earlier, handshake-based revisions (2025-11-25 and before) remain common. A gateway in front of MCP servers can bridge versions during migration.
+
+\subsection{Transports}
+
+MCP defines two standard transports. The stdio transport runs a server as a local subprocess and suits developer tools on a workstation. The Streamable HTTP transport serves remote servers over HTTP and is the one a bank platform should use; the older HTTP+SSE transport is deprecated. In production, treat stdio servers as software running inside the agent's process boundary, subject to the same supply-chain controls as any other dependency.
+
+\subsection{Authorisation}
+
+Authorisation is optional in the MCP specification, but any remote MCP server in a bank must use it. For HTTP transports the specification builds on OAuth 2.1:
+
+\begin{itemize}
+\item The MCP server acts as an OAuth resource server and must publish OAuth 2.0 Protected Resource Metadata (RFC 9728), which tells clients which authorisation server to use.
+\item Clients must send a resource indicator (RFC 8707) naming the specific MCP server in authorisation and token requests, and servers must reject tokens not issued for them as audience.
+\item Servers must not accept or pass through any other token. An MCP server that calls a downstream API obtains its own token for that API; it does not forward the client's (the ``confused deputy'' problem).
+\item Clients obtain a client identifier by pre-registration, by Client ID Metadata Documents (the preferred mechanism in 2026-07-28), or by Dynamic Client Registration, which that revision deprecated.
+\item Servers can demand additional scopes at run time (step-up authorisation), which suits actions that need more privilege than browsing.
+\end{itemize}
+
+In a bank, the authorisation server is the enterprise identity provider, clients are pre-registered or registered through a controlled process, and scopes map to the entitlements model the bank already uses. The authorisation token establishes \emph{who may call the server}; whether a particular tool call with particular arguments is permitted is still a policy decision at enforcement point 2 (Chapter~\ref{ch:5}).
+
+\subsection{MCP Architecture for Banking}
+
+In a banking context, agents do not connect to MCP servers directly. They connect to an \emph{MCP gateway}, which in turn connects to the approved MCP servers. Each server provides access to one banking capability.
+
+A payments server provides tools for payment operations, including balance enquiries, payment initiation, and payment status checks. An accounts server provides tools for account operations, including account details, transaction history, and statement generation. A knowledge server provides access to vector stores containing product information, policy documents, and FAQs.
+
+The gateway is where the controls live: authentication of the calling agent and the customer it acts for, the policy check on each tool call, credential handling towards servers, rate limiting, and logging of every call with its arguments and result. The gateway reads from an internal registry that lists only reviewed servers and pins each one to an approved version. The public MCP Registry (\url{https://registry.modelcontextprotocol.io}) is useful for discovery, but it was still described as a preview in late 2026, lists only public servers, and listing implies no security review.
+
+\subsection{Tool Definition}
+
+Tools are defined with structured schemas that specify their name, description, input schema and, optionally, an output schema. A well-defined tool includes a clear name that describes its function, a description that explains what the tool does and when to use it, and input and output schemas (JSON Schema) with types and validation rules.
+
+For example, a \texttt{get\_account\_balance} tool would specify that it retrieves the current balance for a customer's account, requires an \texttt{account\_id} parameter of type string, and returns the balance with currency information as structured output.
+
+Tool annotations, such as a hint that a tool is read-only or destructive, help clients present tools sensibly. They are hints supplied by the server, not controls: the policy engine must hold its own classification of each tool.
+
+\subsection{Security Considerations}
+
+MCP integration introduces specific security considerations that must be addressed.
+
+\textbf{Tool authorisation.} Not all tools are available to all agents or all customers. The policy engine validates each tool call against authorisation rules before execution.
+
+\textbf{Data access controls.} Tools can only access data the customer is authorised to see. A customer requesting their own balance should succeed; a request for another customer's balance must be blocked by the tool server and the policy engine, not by the model's good behaviour.
+
+\textbf{Tool poisoning and definition changes.} A tool's description is text the model reads, so a malicious or compromised server can use it to inject instructions. A server can also change a tool's definition after it was approved. Review tool definitions as part of onboarding, record a hash of each approved definition, and have the gateway block a server whose definitions change until they are re-approved.
+
+\textbf{Untrusted results.} Tool results are untrusted input (Chapter~\ref{ch:4}). An agent that can read untrusted content, access private data and communicate externally in the same session can be manipulated into exfiltrating that data. Break that combination by policy, for example by blocking outbound-communication tools in sessions that have read untrusted content.
+
+\textbf{Audit.} All tool calls are logged with full context: which agent, on behalf of whom, which tool and version, with what arguments, what result, and which policy decision allowed it.
+
+\textbf{Rate limiting.} Limits apply per tool, per agent and per customer, to prevent abuse or runaway costs.
+
+\section{Agent-to-Agent (A2A) Communication}
+
+\subsection{Use Cases}
+
+Agent-to-agent communication enables workflows where multiple specialised agents collaborate.
+
+Delegation occurs when one agent hands off a task to another with specific expertise. For example, a payment agent might delegate KYC verification to a specialised KYC agent.
+
+Consultation occurs when one agent queries another for information without transferring control. For example, a customer service agent might consult a product agent for current rates without the product agent taking over the conversation.
+
+Orchestration occurs when a coordinator agent routes requests to appropriate specialist agents based on the nature of the query. The coordinator maintains the customer conversation while specialists handle specific aspects.
+
+\subsection{When to Use A2A}
+
+Not every multi-agent design needs a protocol. Agents built in the same framework and deployed in the same platform can be coordinated by the framework's own orchestration, with the platform's policy and tracing applied. A2A earns its place at trust boundaries: between platforms owned by different business units, between a bank and a supplier's agent, or between agents built on different frameworks. The A2A specification describes agents as \emph{opaque}: a calling agent sees the remote agent's declared skills and its task results, not its internal tools, memory or reasoning. That is the right model for crossing a trust boundary, and it is also why the caller must not rely on anything it cannot verify.
+
+\subsection{A2A Architecture}
+
+Each agent exposed over A2A publishes an \emph{Agent Card}: a description of its identity, skills, service endpoint, supported protocol bindings, and the security schemes a client must use (for example OAuth 2.0, OpenID Connect or mutual TLS). In A2A 1.0, Agent Cards can be signed, so a client can verify who published the card. A client discovers the card, authenticates as the card requires, and sends a message. Work is tracked as a \emph{task} with a defined lifecycle (submitted, working, input required, authentication required, and terminal states for completed, failed, cancelled and rejected). Version 1.0 defines JSON-RPC, gRPC and HTTP+JSON bindings, streaming, and push notifications for long tasks.
+
+In a bank, customer requests arrive at a coordinator agent that determines which specialist agents are needed. The coordinator may route requests to a payment agent, an account agent or a product agent, in sequence or in parallel, and synthesises the results.
+
+\subsection{Controls for A2A}
+
+\textbf{Identity and discovery.} Agents are discovered from the internal registry (Chapter~\ref{ch:4}), not from arbitrary URLs. Accept only signed Agent Cards from approved publishers.
+
+\textbf{Delegated authority.} Context passing must carry the customer's identity and the calling agent's identity separately (Chapter~\ref{ch:2}), and the receiving agent must enforce its own authorisation. A request from another agent never carries more authority than the customer behind it.
+
+\textbf{Policy.} A2A calls are actions, so enforcement point 2 applies to them as it does to tool calls.
+
+\textbf{Tracing.} Trace context propagates across every agent hop, so the whole chain can be reconstructed (Chapter~\ref{ch:11}).
+
+\textbf{Failure and cancellation.} The coordinator handles specialist agents that fail, time out, or ask for more input, and the kill switch can cancel open tasks (Chapter~\ref{ch:8}).
+
+\begin{regulatoryref}
+\textbf{Control objective:} when an agent relies on another organisation's agent, the firm manages that dependency as it would any other third-party service, and can show what the external agent was asked and what it returned.
+
+\textbf{UK mapping:} using an external agent to perform part of a regulated activity is likely to be an outsourcing or other third-party arrangement within PRA SS2/21 and, where it supports an important business service, part of the operational resilience mapping (Chapter~\ref{ch:8}).
+
+\textbf{Jurisdiction note:} in the EU, such an arrangement is likely to be an ICT third-party arrangement for the register required under DORA. Other jurisdictions' outsourcing rules may require notification to the supervisor before a material arrangement begins; check the relevant volume.
+\end{regulatoryref}
+
+\section{Key Takeaways}
+
+Five points summarise this chapter.
+
+First, MCP provides standardised tool and resource access. Its 2026-07-28 revision is stateless, which makes MCP servers easier to scale and their state easier to audit.
+
+Second, agents reach MCP servers only through a gateway backed by an internal registry. MCP's OAuth-based authorisation decides who may call a server; the policy engine decides whether each call is permitted.
+
+Third, tool descriptions and tool results are untrusted text. Pin approved tool definitions and treat results as data, never as instructions.
+
+Fourth, A2A is for crossing trust boundaries between agents. Accept only signed Agent Cards from approved publishers, and never let delegation add authority.
+
+Fifth, all inter-agent and tool communication must be traced and logged. The complete chain must be reconstructible for audit purposes.
+
+\section{Further Reading}
+
+\begin{tabular}{ll}
+\toprule
+\textbf{Topic} & \textbf{Where to Find It} \\
+\midrule
+System architecture & Chapter 4 \\
+Policy enforcement & Chapter 5 \\
+Observability & Chapter 11 \\
+Implementation details & \emph{Implementation \& Operations} \\\\
+\bottomrule
+\end{tabular}
+
+\vspace{1em}
+\emph{Next: Chapter 10 --- Client-Side and Edge Architecture}

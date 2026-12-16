@@ -1,0 +1,313 @@
+\chapter{Case Study: Governing a KYC Agent}\label{ch:13}
+
+\section{Executive Summary}
+
+\begin{quote}
+\textbf{In 60 seconds:} This is an illustrative, fictional case study. ``KYC Assist'' and the bank are invented, and all figures and results are constructed for illustration; they are not data from a real deployment. The case follows KYC Assist, an AI agent supporting Know Your Customer processes at a challenger bank. Unlike the payment agent in Chapter 12, KYC Assist operates primarily as an internal tool, assisting analysts rather than directly serving customers. This creates different governance considerations: AML regulatory requirements, MLRO involvement, and the balance between automation and human judgment in financial crime decisions. The case illustrates how AI agents in high-stakes compliance functions require enhanced governance: more rigorous validation, stronger human oversight, and careful calibration of how much AI recommendation influences human decisions.
+\end{quote}
+
+\begin{keypoint}
+AML-sensitive AI requires MLRO engagement from day one. Despite being advisory only, KYC Assist was classified as Tier 1 because the consequences of missed high-risk cases (potential money laundering, regulatory sanction, criminal prosecution) demanded maximum governance intensity.
+\end{keypoint}
+
+\section{The Business Context}
+
+\subsection{The Proposal}
+
+The proposal was for KYC Assist, an AI-powered KYC review assistant. The business owner was the Head of Financial Crime Operations.
+
+The proposed capabilities included extracting and verifying information from identity documents, cross-referencing customer data against internal and external sources, generating risk scores and flagging potential concerns, drafting KYC reports for analyst review, and identifying discrepancies and inconsistencies.
+
+The business case centred on efficiency and scalability. Average KYC review time was 45 minutes, with a target of 20 minutes. Analyst capacity was constraining customer onboarding. The proposal promised consistency improvement in risk assessment, a projected 50\% reduction in review time, and the ability to scale without proportional headcount increase.
+
+\subsection{Initial Risk Assessment}
+
+\begin{tabular}{p{0.35\textwidth}p{0.55\textwidth}}
+\toprule
+\textbf{Risk Category} & \textbf{Initial Assessment} \\
+\midrule
+Customer impact & Indirect (affects onboarding decisions) \\
+Regulatory sensitivity & Very High (AML, KYC regulations) \\
+Decision consequence & Customer rejection, SAR filing, criminal prosecution \\
+Autonomy level & Advisory (analyst makes final decision) \\
+Volume & 2,000+ reviews per month \\
+\bottomrule
+\end{tabular}
+
+\vspace{1em}
+
+The initial tier assessment was Tier 1 (High). Despite the advisory role, the AML sensitivity demanded the highest governance intensity.
+
+\section{Governance Pathway}
+
+\subsection{Stage 1: MLRO Engagement}
+
+In Week 1, unlike the payment agent case, KYC Assist required early MLRO engagement. The MLRO raised fundamental concerns: ``How do we ensure AI doesn't become a crutch that analysts blindly follow? Can we demonstrate to regulators that decisions remain human decisions? How do we validate accuracy for AML purposes? What happens if AI misses something material?''
+
+The MLRO established non-negotiable requirements. Analysts must document independent judgment on every case. AI recommendations cannot be the sole basis for approval or rejection. Discrepancy detection must be conservative, preferring false positives to false negatives. Complete audit trails must support regulatory examination. And the MLRO must conduct regular review of AI-influenced decisions.
+
+\subsection{Stage 2: AI Governance Forum Review}
+
+In Week 3, the proposal was submitted to the AI Governance Forum. The discussion revealed the key tensions:
+
+\emph{Risk Representative:} ``This is Tier 1 given AML implications, but the advisory nature is important. How do we prevent rubber-stamping?''
+
+\emph{MLRO:} ``I want to see that analyst review time remains meaningful. If analysts are spending 2 minutes on a `green' AI recommendation, that's not meaningful review.''
+
+\emph{Compliance:} ``We need to track outcomes: are AI-influenced decisions better or worse than pure human decisions?''
+
+\emph{Legal:} ``If a SAR should have been filed and wasn't, we need to be able to show human judgment was applied, not just AI acceptance.''
+
+The Forum confirmed the Tier 1 classification. Additional requirements included MLRO sign-off on design, independent validation before go-live, human judgment documentation in process, and a six-month pilot with enhanced monitoring.
+
+\subsection{Stage 3: Regulatory Sensitivity Assessment}
+
+During Weeks 4-5, Compliance mapped the regulatory requirements.
+
+\begin{tabular}{p{0.28\textwidth}p{0.64\textwidth}}
+\toprule
+\textbf{Requirement} & \textbf{Application to KYC Assist} \\
+\midrule
+Money Laundering Regulations 2017 (as amended) & Customer due diligence must be adequate and risk-based; the firm remains responsible whatever tools it uses \\
+JMLSG Guidance (HM Treasury-approved) & Risk-based approach; supports how the firm evidences CDD decisions \\
+FCA Financial Crime Guide (FCG) and SYSC 6.3 & Systems and controls must be effective; the firm must be able to explain them to the FCA \\
+SM\&CR & MLRO (SMF17) and the senior manager responsible for financial crime oversight are accountable \\
+UK GDPR Articles 22A--22D & If any onboarding refusal were solely automated, Article 22C safeguards would apply \\
+\bottomrule
+\end{tabular}
+
+\vspace{1em}
+
+The bank's compliance team drew the following positions from these sources. They are the bank's policy choices, not rules stated by any regulator: AI can support KYC but will not make final decisions autonomously. Firms must be able to explain decisions to regulators. Audit trails must support regulatory examination. Human oversight must be meaningful, not nominal.
+
+Given the sensitivity, the team considered whether to discuss the AI approach with the supervisor proactively. It assessed whether the change was something the FCA would reasonably expect notice of under Principle 11 (and, for the PRA, Fundamental Rule 7), concluded that an advisory tool in a pilot did not meet that bar on its own, and prepared briefing materials for its next routine supervisory meeting. Another firm, on other facts, could reasonably reach a different conclusion.
+
+\subsection{Stage 4: Risk Assessment}
+
+During Weeks 5-7, detailed risk assessment was completed.
+
+\begin{tabular}{p{0.19\textwidth}p{0.11\textwidth}p{0.10\textwidth}p{0.10\textwidth}p{0.29\textwidth}}
+\toprule
+\textbf{Risk} & \textbf{Likelihood} & \textbf{Impact} & \textbf{Rating} & \textbf{Mitigant} \\
+\midrule
+AI misses high-risk indicator & Medium & Very High & Critical & Conservative flagging; human review; validation \\
+Analyst over-relies on AI & High & High & Critical & Process design; time requirements; audit sampling \\
+AI recommendation biased & Medium & High & High & Bias testing; outcome monitoring \\
+Document forgery not detected & Medium & Very High & Critical & Specialist fraud detection; human verification \\
+Regulatory criticism of AI use & Medium & High & High & Documentation; explainability; human primacy \\
+\bottomrule
+\end{tabular}
+
+\vspace{1em}
+
+The residual risk assessment was High but manageable with controls. The risk appetite decision was that the proposal was within appetite given AML criticality, subject to enhanced controls and monitoring.
+
+\section{MLRO-Specific Requirements}
+
+\subsection{Human Judgment Documentation}
+
+The MLRO required that every analyst decision include documented independent judgment.
+
+\begin{tabular}{p{0.30\textwidth}p{0.62\textwidth}}
+\toprule
+\textbf{Element} & \textbf{Requirement} \\
+\midrule
+AI recommendation view & Analyst must review AI summary \\
+Independent check & Analyst must perform at least 3 independent verifications \\
+Judgment documentation & Analyst must document: ``I have independently verified [X] and conclude [Y]'' \\
+Disagreement documentation & If disagreeing with AI, must document reasoning \\
+Agreement documentation & If agreeing with AI, must document independent basis \\
+\bottomrule
+\end{tabular}
+
+\subsection{Anti-Rubber-Stamping Controls}
+
+The MLRO's central concern was that analysts might simply accept AI recommendations without genuine review. Multiple controls addressed this risk.
+
+\begin{tabular}{p{0.35\textwidth}p{0.57\textwidth}}
+\toprule
+\textbf{Control} & \textbf{Purpose} \\
+\midrule
+Minimum review time & Alerts if decision made in less than 5 minutes \\
+Verification checklist & Analyst must confirm specific checks completed \\
+Sampling for quality & 10\% of decisions reviewed by senior analyst \\
+AI-vs-analyst tracking & Track how often analyst agrees or disagrees \\
+Agreement rate alerts & Alert if analyst agreement rate exceeds 95\% \\
+Periodic blind testing & Test analysts with cases where AI is deliberately wrong \\
+\bottomrule
+\end{tabular}
+
+\subsection{SAR Filing Considerations}
+
+The AI must not inhibit SAR filing. The decision to make a suspicious activity report rests with the firm's nominated officer, and staff must be able to make internal reports whatever the AI's assessment. Safeguards included conservative flagging where AI flags more cases than strictly necessary, prohibition on AI blocking SAR filing so analysts can always file regardless of AI assessment, exclusion of SAR filing decisions from AI training data, and MLRO review of cases where AI assessed as green but a SAR was filed.
+
+\section{Control Specification}
+
+\subsection{Document Processing Controls}
+
+Document authenticity controls required AI to flag potential forgery indicators while humans always verify. Data extraction validation required extracted data to be presented for human confirmation. Multi-document consistency checks required AI to identify discrepancies between documents. Source verification required AI to indicate confidence and source for each data point.
+
+\subsection{Risk Scoring Controls}
+
+Score explainability required every risk factor contributing to the score to be visible. Score override capability allowed analysts to adjust scores with documented reasoning. Score calibration required regular calibration against actual outcomes. Bias monitoring required scores to be analysed for demographic bias.
+
+\subsection{Process Controls}
+
+Workflow enforcement prevented analysts from approving or rejecting without completing required steps. Time logging recorded time spent on each case. Documentation requirements ensured required fields were completed. Four-eyes review required senior review for high-risk cases.
+
+\subsection{Audit Trail}
+
+The audit trail captured AI recommendations with full output stored, analyst actions with all actions timestamped, analyst judgment with free-text documentation, final decisions with basis recorded, and time tracking from AI recommendation to decision.
+
+\section{Validation}
+
+\subsection{Stage 5: Independent Validation}
+
+Weeks 8-14 saw extended validation due to AML sensitivity.
+
+\begin{tabular}{p{0.35\textwidth}p{0.57\textwidth}}
+\toprule
+\textbf{Phase} & \textbf{Focus} \\
+\midrule
+Historical testing & Run AI on historical cases; compare to actual decisions \\
+Accuracy testing & Verify data extraction accuracy \\
+Risk scoring testing & Validate risk scores against known outcomes \\
+Red team testing & Test with deliberately difficult cases \\
+Bias testing & Test for demographic bias in recommendations \\
+Process testing & Test full workflow with analysts \\
+\bottomrule
+\end{tabular}
+
+\vspace{1em}
+
+Key validation findings included document extraction accuracy at 94\%, which required human verification for low-confidence extractions. Risk scores correlated with historical SARs, validating the risk model approach. Two percent of high-risk cases were scored medium by AI, requiring threshold adjustment and additional high-risk triggers. Analysts averaged only 4 minutes review on AI-green cases, requiring minimum time requirements. No significant demographic bias was detected.
+
+Validation outcome: conditionally approved, subject to threshold adjustments for high-risk detection, minimum review time implementation, and enhanced monitoring during pilot.
+
+\subsection{Stage 6: MLRO Sign-Off}
+
+In Week 15, the MLRO conducted review and sign-off, covering validation results, the control framework, human judgment requirements, audit trail adequacy, and regulatory defensibility.
+
+The MLRO's conditions for sign-off included monthly MLRO review of AI-influenced decisions during pilot, immediate escalation of any missed high-risk case, quarterly bias review, and the right to suspend if concerns emerged.
+
+MLRO decision: approved for pilot with conditions.
+
+\section{Pilot and Monitoring}
+
+\subsection{Stage 7: Pilot Design}
+
+The pilot was structured for six months duration, covering 30\% of KYC reviews, with comparison between AI-assisted and non-AI-assisted outcomes and enhanced monitoring throughout.
+
+\begin{tabular}{lll}
+\toprule
+\textbf{Metric} & \textbf{AI-Assisted Target} & \textbf{Comparison} \\
+\midrule
+Review time & <25 minutes & vs current 45 min \\
+High-risk detection & $\geq$100\% of manual & Critical: must not miss \\
+Analyst override rate & 10-25\% & Too low = rubber-stamping \\
+Decision consistency & Improved & Compare similar cases \\
+Customer experience & No degradation & Onboarding time \\
+\bottomrule
+\end{tabular}
+
+\subsection{Stage 8: Pilot Results (Illustrative)}
+
+Six-month pilot outcomes exceeded expectations. ``High-risk detection'' was measured against a manual-review benchmark, so a figure above 100\% means the assisted process flagged slightly more confirmed high-risk cases than the benchmark.
+
+\begin{tabular}{lll}
+\toprule
+\textbf{Metric} & \textbf{Result} & \textbf{Assessment} \\
+\midrule
+Average review time & 22 minutes & Target achieved \\
+High-risk detection & 102\% of manual & Slight improvement \\
+Analyst override rate & 18\% & Healthy disagreement \\
+Decision consistency & 15\% improvement & More consistent \\
+Customer onboarding time & 12\% faster & Positive impact \\
+Missed high-risk cases & 0 & Critical target met \\
+Regulatory queries & 0 & No concerns raised \\
+\bottomrule
+\end{tabular}
+
+\vspace{1em}
+
+Issues identified during pilot included two cases where AI scored medium but the analyst upgraded to high, addressed by adding enhanced triggers. Review time dropped below 5 minutes for some analysts, addressed by strengthening minimum time enforcement. One document forgery was missed by AI but caught by the analyst, addressed by adding additional forgery detection.
+
+MLRO assessment: satisfied with pilot performance; approved for full rollout.
+
+\subsection{Stage 9: Full Deployment}
+
+From Month 7 onwards, full deployment commenced. Ongoing governance included monthly MLRO review continuing, quarterly validation review, annual full revalidation, and continuous outcome monitoring.
+
+\section{Governance Lessons}
+
+\subsection{What Made KYC Different from Payments}
+
+\begin{tabular}{p{0.25\textwidth}p{0.32\textwidth}p{0.35\textwidth}}
+\toprule
+\textbf{Dimension} & \textbf{Payment Agent} & \textbf{KYC Agent} \\
+\midrule
+Customer interaction & Direct & Indirect \\
+Decision autonomy & Can execute within limits & Advisory only \\
+Regulatory regime & Consumer Duty primary & AML primary \\
+Key stakeholder & Business + Compliance & MLRO \\
+Validation focus & Customer outcomes & Decision quality \\
+Key risk & Customer harm & Missed financial crime \\
+Human role & Escalation/override & Every decision \\
+\bottomrule
+\end{tabular}
+
+\subsection{Key Success Factors}
+
+Early MLRO engagement shaped design to meet AML requirements from the start. Human primacy design where AI advises and humans decide created a defensible position. Anti-rubber-stamping controls maintained meaningful human review. Conservative flagging preferred false positives to missed risk. Extensive validation built confidence in AI reliability. The long pilot provided time to observe outcomes and build evidence.
+
+\subsection{Key Risks That Were Managed}
+
+Regulatory criticism risk was managed by preserving human decision-making and maintaining complete audit trails. Analyst over-reliance risk was managed through minimum time requirements, documentation requirements, and sampling. Risk of missing high-risk cases was managed through conservative thresholds, validation, and monitoring. Bias risk was managed through bias testing, outcome monitoring, and override tracking.
+
+\section{Key Takeaways}
+
+Seven lessons emerge from this case study.
+
+\begin{enumerate}
+\item AML-sensitive AI requires MLRO engagement from day one: their requirements will shape the entire design.
+\item Advisory AI still needs Tier 1 governance if decisions have high consequences: the advisory nature does not reduce risk.
+\item Human-in-the-loop must be meaningful: design against rubber-stamping through minimum time requirements, documentation, and sampling.
+\item Conservative flagging is appropriate when consequences of misses are severe: prefer false positives to missed risk.
+\item Extended validation and pilot periods are appropriate for high-stakes applications: six months is not excessive.
+\item Audit trails must support regulatory examination: assume they will be reviewed and design accordingly.
+\item Track AI-vs-human agreement rates: very high agreement may indicate over-reliance rather than AI accuracy.
+\end{enumerate}
+
+\section{Questions for Reflection}
+
+\subsection{For Your MLRO}
+
+How would AI in KYC affect your ability to defend decisions to regulators? What controls would you require to prevent analyst over-reliance? How would you validate AI effectiveness in financial crime detection?
+
+\subsection{For Your Board}
+
+Are we comfortable using AI in AML-sensitive processes? Do we understand the regulatory risks? Is our governance proportionate to the stakes?
+
+\subsection{For Your Risk Function}
+
+How do we assess risk when AI is advisory but influential? What metrics would indicate analyst over-reliance? How do we validate AI in processes where outcomes take years to materialise?
+
+\subsection{For Your Compliance Function}
+
+Can we explain our AI use to the FCA if asked? Is our audit trail adequate for regulatory examination? Are we monitoring for bias in AI-influenced decisions?
+
+\section{Further Reading}
+
+\begin{tabular}{ll}
+\toprule
+\textbf{Topic} & \textbf{Where to Find It} \\
+\midrule
+Payment agent case study & Chapter 12 \\
+Model risk validation & Chapter 4 \\
+Control framework & Chapter 9 \\
+Technical implementation & \emph{Implementation \& Operations} \\\\
+\bottomrule
+\end{tabular}
+
+\vspace{1em}
+\emph{Next: Chapter 14 -- Lessons for Governance Teams}

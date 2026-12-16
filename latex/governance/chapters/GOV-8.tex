@@ -1,0 +1,249 @@
+\chapter{Consumer Duty Implementation}\label{ch:8}
+
+\section{Executive Summary}
+
+\begin{quote}
+\textbf{In 60 seconds:} The Consumer Duty requires firms to deliver good outcomes for retail customers. AI agents interacting with customers must be designed, monitored, and controlled to achieve these outcomes. The four outcomes (products and services, price and value, consumer understanding, and consumer support) each have specific implications for AI agents. Crucially, firms must avoid causing foreseeable harm, and AI agent failures at scale are foreseeable. Vulnerable customers require particular attention: AI agents must detect vulnerability indicators and respond appropriately, including routing to humans when needed. Consumer Duty is outcomes-focused: regulators will judge your AI agents by the outcomes they deliver for customers, not by the technology itself.
+\end{quote}
+
+\begin{keypoint}
+Consumer Duty is technology-neutral. Regulators do not regulate AI; they regulate outcomes. If an AI agent causes poor outcomes, the firm is accountable regardless of the technological sophistication involved. The question is simple: are customers better or worse off?
+\end{keypoint}
+
+\section{The Consumer Duty Framework}
+
+\subsection{What Consumer Duty Requires}
+
+The Consumer Duty was introduced by FCA PS22/9 with finalised guidance FG22/5, both published on 27 July 2022 (\url{https://www.fca.org.uk/publications/policy-statements/ps22-9-new-consumer-duty}). The rules sit in Principle 12 and PRIN 2A of the FCA Handbook. They applied from 31 July 2023 to products and services open to sale or renewal, and from 31 July 2024 to closed products and services. Both deadlines have passed, so the Duty now applies to the whole retail book.
+
+The Duty has three parts. The Consumer Principle requires a firm to act to deliver good outcomes for retail customers. Three cross-cutting rules require firms to act in good faith towards retail customers, to avoid causing foreseeable harm, and to enable and support retail customers to pursue their financial objectives. Four outcomes cover products and services, price and value, consumer understanding, and consumer support (\url{https://www.fca.org.uk/firms/consumer-duty/about}). The Duty sets a higher standard than the previous ``treating customers fairly'' expectations.
+
+The Duty applies to firms whose activities can determine or materially influence retail customer outcomes, including along distribution chains.
+
+\subsection{Why AI Agents Are Directly In Scope}
+
+AI agents interacting with retail customers fall directly within Consumer Duty scope. The good faith requirement means AI agents must act honestly and in customers' interests, not merely process transactions efficiently. The requirement to avoid foreseeable harm means AI agent failures and errors that harm customers are foreseeable risks that must be managed. The requirement to enable and support means AI agents must actually help customers achieve their objectives, not create obstacles.
+
+The key insight is that Consumer Duty is technology-neutral. Regulators do not regulate AI; they regulate outcomes. If an AI agent causes poor outcomes, the firm is accountable regardless of the technological sophistication involved.
+
+\subsection{Changes Since 2025}
+
+The FCA has been reviewing the Duty's requirements since 2025 (feedback statement FS25/2, March 2025, and a requirements review update in September 2025, \url{https://www.fca.org.uk/firms/consumer-duty/requirements-review-update}). The work includes clarifying how the Duty applies along distribution chains, and proposals to take business with non-UK customers out of its scope. The FCA has said it has no immediate plans to update its vulnerable customer guidance (FG21/1). In February 2025 the FCA also dropped its expectation that firms appoint a Consumer Duty board champion. None of these changes alters the core obligations described in this chapter, but firms should check the current status of the distribution-chain and non-UK changes before relying on detail.
+
+For AI specifically, the FCA's agentic AI page (November 2026, \url{https://www.fca.org.uk/firms/innovation/ai-approach/agentic-ai}) applies the Duty directly: firms deploying AI agents should avoid foreseeable harm, make sure consumers get the information they need, and help them pursue their financial objectives, with governance, outcome monitoring and redress to match.
+
+\section{The Four Consumer Outcomes}
+
+\subsection{Outcome 1: Products and Services}
+
+The first outcome requires that products and services be designed to meet the needs of customers in the target market and perform as expected.
+
+For AI agents, this means the agent must be designed for the customers it will actually serve, with their characteristics and needs in mind. The agent must be designed to avoid causing harm, with potential harms identified and controlled during development. Ongoing review must ensure the agent continues to meet customer needs as circumstances change. And the AI channel must be appropriate for these customers: not all customer groups may be well-served by AI interaction.
+
+Common risks in this outcome include AI agents recommending products without conducting appropriate suitability assessment, AI agents failing to identify when they cannot help and should escalate to humans, and AI agents treating all customers identically when differentiation based on circumstances is needed.
+
+\subsection{Outcome 2: Price and Value}
+
+The second outcome requires that products and services provide fair value to customers.
+
+Where AI agents affect pricing or value, specific considerations apply. If AI agents influence pricing decisions, those prices must be fair. AI agents should not benefit some customers at the expense of others through inappropriate cross-subsidies. Any fees related to AI services must be transparent.
+
+AI agents affect value in several ways. Cost reductions from AI should ultimately benefit customers through better pricing or service. Quality of AI-assisted service must be appropriate for the price customers pay. And if AI enables differential pricing or service levels, the differentiation must be fair and justified.
+
+\subsection{Outcome 3: Consumer Understanding}
+
+The third outcome requires that communications support and enable customers to make informed decisions.
+
+For AI agents, clear communication is essential: responses must be understandable, not filled with jargon or unnecessarily complex language. Communication must be appropriate for the audience, adapting to customer characteristics where possible. Relevant information must be provided when needed, not buried in lengthy responses. And customers should understand they are interacting with AI rather than human staff.
+
+The FCA's 2026 good-practice review of AI in financial services lists overstating AI accuracy or reliability, and assuming outputs are clear without testing them, as areas for improvement (\url{https://www.fca.org.uk/publications/good-poor-practice/ai-financial-services}).
+
+Common risks include AI agents using technical language customers do not understand, AI agents burying important information in verbose responses, AI agents failing to check whether customers have understood critical information, and customers not realising they are interacting with AI at all.
+
+\subsection{Outcome 4: Consumer Support}
+
+The fourth outcome requires that customers be able to obtain support that meets their needs.
+
+For AI agents, this means providing an effective support channel that actually resolves customer issues. AI must not create unnecessary friction or barriers to getting help. Escalation to human agents must be easy and available when needed. And the quality of AI support must match other channels: customers should not receive worse outcomes because they used the AI channel.
+
+Common risks include AI agents trapping customers in loops without resolution, making human escalation difficult to find or access, AI agents handling complaints without appropriate care and empathy, and AI agent failures leaving customers without any support.
+
+\section{Avoiding Foreseeable Harm}
+
+\subsection{What Makes AI Agent Harm Foreseeable}
+
+Under Consumer Duty, firms must avoid causing foreseeable harm. For AI agents, many potential harms are clearly foreseeable based on the technology's known characteristics.
+
+Incorrect information is foreseeable because LLMs can hallucinate, generating confident-sounding but incorrect responses. Any AI agent will sometimes be wrong, and this is a known characteristic of the technology.
+
+Scale of impact is foreseeable because when AI fails, it fails for many customers simultaneously. A defective AI agent does not make isolated errors; it makes the same error for every customer until the problem is detected and corrected.
+
+Unsuitable advice is foreseeable because without proper controls, AI may provide guidance inappropriate for individual customer circumstances.
+
+Inaccessibility is foreseeable because AI channels may not work well for all customer groups, particularly those with certain disabilities or limited digital skills.
+
+Friction and frustration are foreseeable because AI agents can create poor experiences through misunderstanding, repetition, or inability to handle complex situations.
+
+Failure to escalate is foreseeable because AI may not recognise when human intervention is needed, leaving customers without appropriate support.
+
+Bias and discrimination are foreseeable because AI can systematically disadvantage certain groups based on patterns in training data or interaction design.
+
+\subsection{Designing to Avoid Harm}
+
+Avoiding foreseeable harm requires action across the AI agent lifecycle.
+
+During design, potential harms for the target customer group must be identified. Controls must be designed to prevent each identified harm. Testing must include diverse customer scenarios and edge cases. Customer research may be appropriate to validate that the design meets needs.
+
+In operation, clear boundaries must define what the AI agent can and cannot do. Human escalation must always be available and accessible. Automatic detection must identify potential harm scenarios. Circuit breakers must be able to suspend operation if quality degrades.
+
+Monitoring must track actual customer outcomes, not just AI agent technical metrics. Systematic issues must be identified through pattern analysis. Complaints and feedback must be analysed for harm signals. Outcomes must be compared across customer groups to identify disparities.
+
+Response capability must enable rapid action on emerging harms. The ability to suspend AI agents causing harm must exist and be tested. Customer remediation must be available where harm has occurred. Root cause analysis must drive improvement.
+
+\section{Vulnerable Customers}
+
+\subsection{Consumer Duty and Vulnerability}
+
+Consumer Duty requires particular attention to vulnerable customers. The FCA's guidance FG21/1 (February 2021, \url{https://www.fca.org.uk/publications/finalised-guidance/guidance-firms-fair-treatment-vulnerable-customers}) defines a vulnerable customer as ``someone who, due to their personal circumstances, is especially susceptible to harm, particularly when a firm is not acting with appropriate levels of care''. It identifies four drivers of vulnerability: health, life events, resilience and capability.
+
+Health-related vulnerability includes physical disability, mental health conditions, and cognitive impairment. Life events such as bereavement, job loss, or relationship breakdown can create temporary vulnerability. Low resilience, including limited financial resilience or financial difficulty, creates vulnerability to adverse outcomes. And capability limitations including low literacy, limited English proficiency, or lack of digital skills can create vulnerability in interactions with AI agents.
+
+Vulnerability is not binary; it exists on a spectrum and can be temporary or permanent, obvious or hidden. The same customer may be vulnerable in some contexts but not others.
+
+\subsection{AI Agent Requirements for Vulnerable Customers}
+
+AI agents must address vulnerable customer needs through several mechanisms.
+
+Detection requires that AI agents identify potential vulnerability indicators through customer statements, language patterns, behaviour patterns, and context. Explicit statements such as ``I'm finding this difficult because of my illness'' should be recognised. Language patterns indicating confusion, distress, or unusual phrasing may signal vulnerability. Behaviour patterns such as repeated questions or apparent difficulty understanding may indicate need for additional support. And context such as known financial difficulty or recent bereavement may inform the interaction.
+
+Adaptation requires that AI agents adjust their behaviour appropriately when vulnerability is indicated. This might include simpler language, slower pace, additional confirmation, or proactive offers of alternative support.
+
+Escalation requires that AI agents route to humans when vulnerability indicators suggest this is appropriate. Not all vulnerable customers need human support, but the option must be readily available.
+
+No disadvantage requires ensuring vulnerable customers do not receive worse outcomes from AI interaction than other customers or than they would receive through other channels.
+
+Appropriate safeguards require extra protections for vulnerable customers, which might include additional confirmation steps, cooling-off periods, or mandatory human review for certain decisions.
+
+Critically, vulnerability detection should trigger supportive response, not denial of service. The FCA's 2026 AI good-practice review names as an area for improvement excluding vulnerable consumers from AI journeys by default without an alternative route to support. Processing of vulnerability data must also comply with data protection law. The joint FCA and ICO statement of March 2026 confirms that data protection law does not prevent firms from supporting vulnerable customers, but that health and similar data is special category data needing both an Article 6 lawful basis and an Article 9 condition (\url{https://www.fca.org.uk/publications/corporate-documents/joint-fca-and-ico-statement-regulatory-expectations-regarding-firms}).
+
+\subsection{Appropriate Response to Vulnerability}
+
+Response should be calibrated to the severity of vulnerability indicators.
+
+For mild indicators suggesting some difficulty, the response should adapt communication through simpler language and extra confirmation while continuing the AI interaction.
+
+For moderate indicators suggesting significant vulnerability, the response should proactively offer human support, making it easy for the customer to transition to a human agent.
+
+For strong indicators suggesting serious vulnerability, the response should directly route to specialist vulnerable customer teams who have specific training and authority.
+
+For crisis indicators suggesting immediate risk, the response should be immediate human escalation with appropriate safeguarding protocols.
+
+\section{Evidence and Monitoring}
+
+\subsection{What Evidence Is Required}
+
+Consumer Duty requires firms to demonstrate good outcomes, not merely assert them. For AI agents, evidence must span multiple categories.
+
+Outcome data should include resolution rates, customer satisfaction scores, and complaint volumes. Quality metrics should include accuracy of responses and appropriateness of recommendations. Comparative data should compare AI outcomes to human-assisted outcomes and outcomes across different customer groups. Harm indicators should track complaints, errors, and cases of customer detriment. Vulnerability data should include detection rates and escalation effectiveness.
+
+\subsection{Monitoring Framework}
+
+Effective monitoring requires tracking multiple metrics at appropriate frequencies.
+
+Customer satisfaction should be tracked in real-time or daily to identify emerging issues. First-contact resolution rates indicate whether AI support is effective. Escalation rates show what proportion of customers need human support. Complaint rates indicate customer dissatisfaction. Error rates indicate quality of AI responses. Outcome equity comparisons across customer groups should be conducted weekly or monthly. And vulnerable customer outcome analysis should occur weekly.
+
+\subsection{Outcome Testing}
+
+Active testing complements passive monitoring. Mystery shopping tests the AI agent as a customer would actually experience it. Case sampling selects and reviews actual AI agent interactions for quality. Outcome tracking follows up on what happened after AI interactions. Comparative analysis compares AI and human outcomes systematically. And equity analysis checks for systematic outcome differences across customer groups.
+
+\section{Board Reporting}
+
+\subsection{Consumer Duty Board Requirements}
+
+Consumer Duty requires board engagement on customer outcomes. For AI agents, board reporting should include an overview of deployed AI agents and their purposes, a summary of key outcome metrics, comparison between AI agent outcomes and other channels, specific attention to AI agent performance for vulnerable customers, issues identified and remediation actions taken, and forward-looking assessment of planned AI developments and associated risks.
+
+\subsection{Annual Consumer Duty Review}
+
+The Duty requires the firm's board (or equivalent) to review and approve, at least annually, an assessment of whether the firm is delivering good outcomes for retail customers (see PRIN 2A and FG22/5 for the detail). The annual Consumer Duty board review should specifically address AI agents. The review should examine how AI agents serve customer needs under products and services, whether AI agents affect value delivered under price and value, whether AI communications are effective under consumer understanding, whether AI support meets customer needs under consumer support, how AI agents serve vulnerable customers specifically, and whether AI agent governance is delivering good outcomes.
+
+\section{Common Consumer Duty Challenges}
+
+\subsection{Consistency versus Personalisation}
+
+A tension exists between Consumer Duty's requirement to adapt to individual needs and AI agents' tendency to provide consistent responses. Resolution requires building adaptation capability into AI agents, recognising when standard responses are insufficient, routing complex or sensitive cases to humans, and monitoring for systematic gaps in personalisation.
+
+\subsection{Efficiency versus Quality}
+
+A tension exists between deploying AI agents for efficiency and Consumer Duty's requirement for quality outcomes. Resolution requires defining minimum quality standards that cannot be compromised, not sacrificing quality for throughput, monitoring quality metrics alongside volume metrics, and ensuring human capacity exists for complex cases.
+
+\subsection{Scale versus Care}
+
+A tension exists between AI's ability to operate at scale and Consumer Duty's requirement to care for individual customers. Resolution requires designing AI agents to demonstrate care rather than merely process transactions, ensuring vulnerable customer routing works effectively, monitoring customer sentiment alongside resolution metrics, and maintaining human touchpoints where personal attention is needed.
+
+\subsection{Innovation versus Safety}
+
+A tension exists between rapid AI capability advancement and Consumer Duty's requirement for safety. Resolution requires thorough testing before deployment, starting with lower-risk use cases, expanding gradually based on evidence of good outcomes, and maintaining the ability to suspend operation if problems emerge.
+
+\section{Key Takeaways}
+
+Seven conclusions emerge from this chapter.
+
+\begin{enumerate}
+\item Consumer Duty has applied to open products since 31 July 2023 and to closed products since 31 July 2024; it applies fully to AI agents, and the FCA's 2026 agentic AI material says so directly.
+\item AI agents must deliver good outcomes across all four Consumer Duty outcomes: products and services, price and value, consumer understanding, and consumer support.
+\item Foreseeable harms from AI agents must be identified during design and prevented through appropriate controls.
+\item Vulnerable customers require detection of vulnerability indicators, adaptation of AI behaviour, and appropriate escalation to human support.
+\item Evidence of good outcomes must be collected through monitoring and actively tested through sampling and mystery shopping.
+\item Board reporting should include AI agent outcomes and Consumer Duty compliance as part of the annual review.
+\item Balancing efficiency and quality is essential: firms must not sacrifice customer outcomes for operational volume.
+\end{enumerate}
+
+\section{Questions for Challenge}
+
+\subsection{For the Board}
+
+Are we confident AI agents are delivering good outcomes for customers? How do AI agent outcomes compare to human-assisted outcomes? Are vulnerable customers well-served by our AI agents? What happens if an AI agent causes widespread customer harm?
+
+\subsection{For the Accountable Senior Manager}
+
+Have we assessed AI agents against all four outcomes? What foreseeable harms have we identified and how are they controlled? Is our evidence base sufficient to demonstrate good outcomes? What are the main Consumer Duty risks from our AI agents?
+
+\subsection{For Customer Operations}
+
+Can customers easily reach a human when the AI agent cannot help? Are we monitoring customer satisfaction and complaints from AI interactions? How do we ensure AI agents detect and respond to vulnerability? What is our escalation rate and is it appropriate?
+
+\subsection{For Compliance}
+
+Is our outcome monitoring sufficient to satisfy regulatory expectations? Are privacy notices accurate about AI interaction? Do we have evidence we could show the FCA demonstrating good outcomes? How are we addressing any systematic gaps in outcomes?
+
+\section{Further Reading}
+
+\begin{tabular}{ll}
+\toprule
+\textbf{Topic} & \textbf{Where to Find It} \\
+\midrule
+Governance framework & Chapter 3 \\
+Privacy and data protection & Chapter 7 \\
+Control framework & Chapter 9 \\
+Monitoring for outcomes & Chapter 11 \\
+Vulnerable customer handling implementation & \emph{Implementation \& Operations} \\\\
+\bottomrule
+\end{tabular}
+
+\section{Regulatory Source Documents}
+
+\begin{tabular}{p{0.55\textwidth}p{0.37\textwidth}}
+\toprule
+\textbf{Document} & \textbf{Reference} \\
+\midrule
+FG22/5 Final non-Handbook Guidance for firms on the Consumer Duty & FCA, July 2022 \\
+PS22/9 A new Consumer Duty & FCA, July 2022 \\
+FS25/2 and requirements review update & FCA, March and September 2025 \\
+FG21/1 Guidance for firms on the fair treatment of vulnerable customers & FCA, February 2021 \\
+Joint FCA and ICO statement on vulnerability-related data & March 2026 \\
+Our approach to agentic AI & FCA, November 2026 \\
+\bottomrule
+\end{tabular}
+
+\vspace{1em}
+\emph{Next: Chapter 9 -- Control Framework for AI Agents}

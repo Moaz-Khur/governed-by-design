@@ -1,0 +1,339 @@
+\chapter{RAG Implementation}\label{ch:13}
+
+\section{Why RAG Matters}\label{why-rag-matters}
+
+Large language models have knowledge cutoffs. They do not know your bank's current policies, your product terms, or regulatory guidance published after their training. Retrieval Augmented Generation (RAG) bridges this gap by retrieving relevant information and including it in the prompt.
+
+RAG also provides grounding. When an LLM generates a response from its training data, you cannot easily verify the source. When it generates a response based on retrieved documents, you can cite those documents and audit the reasoning.
+
+For financial services, RAG is particularly valuable. Product terms change. Regulatory guidance evolves. Internal policies update. RAG ensures the agent has access to current, authoritative information rather than relying on potentially outdated training data.
+
+\begin{keypoint}
+RAG is not just about adding knowledge; it is about adding \textit{verifiable} knowledge. Responses grounded in retrieved documents can be audited and traced to sources. This auditability supports the record-keeping and explainability that regulators expect.
+\end{keypoint}
+
+\section{Vector Storage with pgvector}\label{vector-storage-with-pgvector}
+
+Vector databases store document embeddings and enable similarity search. While specialised vector databases exist, pgvector provides vector storage within PostgreSQL. This approach has significant advantages for enterprise deployments.
+
+\textbf{Operational simplicity}: You already run PostgreSQL for other data. Adding pgvector avoids introducing another database to operate, backup, and secure.
+
+\textbf{ACID compliance}: Vector operations participate in transactions. You can update documents and embeddings atomically.
+
+\textbf{Familiar tooling}: PostgreSQL backup, monitoring, and management tools work with pgvector data.
+
+\textbf{Query integration}: You can join vector similarity results with relational data in a single query.
+
+\subsection{Python Implementation}\label{python-implementation}
+
+\begin{verbatim}
+# Fragment: illustrative, not compiled.
+# langchain-postgres: PGVector is deprecated in favour of PGVectorStore.
+from langchain_core.documents import Document
+from langchain_openai import OpenAIEmbeddings
+from langchain_postgres import PGEngine, PGVectorStore
+
+class KnowledgeBase:
+    def __init__(self, connection_string: str):
+        # e.g. "postgresql+psycopg://user:pass@host:5432/db"
+        self.embeddings = OpenAIEmbeddings(
+            model="text-embedding-3-small"  # 1536 dimensions
+        )
+        engine = PGEngine.from_connection_string(url=connection_string)
+        engine.init_vectorstore_table(
+            table_name="knowledge", vector_size=1536
+        )  # run once, e.g. in a migration
+        self.vector_store = PGVectorStore.create_sync(
+            engine=engine,
+            table_name="knowledge",
+            embedding_service=self.embeddings,
+        )
+
+    def add_documents(self, documents: list[Document]) -> None:
+        self.vector_store.add_documents(documents)
+
+    def search(
+        self,
+        query: str,
+        k: int = 5,
+        filter: dict | None = None
+    ) -> list[Document]:
+        return self.vector_store.similarity_search(
+            query=query,
+            k=k,
+            filter=filter
+        )
+
+    def search_with_relevance(
+        self,
+        query: str,
+        k: int = 5
+    ) -> list[tuple[Document, float]]:
+        # Relevance scores are normalised so that higher is better.
+        # similarity_search_with_score may return a distance instead
+        # (lower is better), depending on the store and metric.
+        return self.vector_store.similarity_search_with_relevance_scores(
+            query, k=k
+        )
+\end{verbatim}
+
+Metadata filters let you restrict retrieval to documents from a specific category, date range, or compliance status. Check how your store version represents metadata (a JSON column or dedicated metadata columns) before relying on a filter in a control.
+
+\begin{warning}
+Know whether a store returns a \emph{distance} (lower is better) or a \emph{similarity} (higher is better). Applying a ``score $\geq$ 0.7'' threshold to a distance silently inverts your relevance filter. The runnable version in \texttt{code/implementation/python/rag/retriever.py} uses ChromaDB and converts explicitly.
+\end{warning}
+
+\begin{warning}
+Embedding model choice affects retrieval quality significantly. Test different models against your actual document corpus. A model that works well for general text may not work well for financial documents with specific terminology.
+\end{warning}
+
+\section{Document Ingestion}\label{document-ingestion}
+
+Raw documents must be processed into chunks suitable for embedding and retrieval. Chunking strategy significantly affects retrieval quality.
+
+\subsection{Chunking Strategy}\label{chunking-strategy}
+
+\begin{verbatim}
+# Fragment; runnable version: code/implementation/python/rag/retriever.py
+from langchain_text_splitters import RecursiveCharacterTextSplitter
+
+class DocumentIngester:
+    def __init__(self, knowledge_base: KnowledgeBase):
+        self.kb = knowledge_base
+        self.splitter = RecursiveCharacterTextSplitter(
+            chunk_size=1000,
+            chunk_overlap=200,
+            separators=["\n\n", "\n", ". ", " ", ""]
+        )
+
+    def ingest_pdf(self, path: str, metadata: dict) -> int:
+        from langchain_community.document_loaders import PyPDFLoader
+
+        loader = PyPDFLoader(path)
+        pages = loader.load()
+
+        # Add metadata to each page
+        for page in pages:
+            page.metadata.update(metadata)
+
+        chunks = self.splitter.split_documents(pages)
+        self.kb.add_documents(chunks)
+
+        return len(chunks)
+\end{verbatim}
+
+The recursive splitter tries to split at natural boundaries (paragraphs, sentences) before resorting to character-level splits. Chunk overlap ensures that information spanning chunk boundaries is not lost.
+
+\textbf{Chunk size} affects retrieval precision. Smaller chunks are more precise but may lack context. Larger chunks provide more context but may include irrelevant information. A range of roughly 500--1500 characters is a common starting point; tune it against your own retrieval test set.
+
+\textbf{Chunk overlap} ensures continuity. A 20\% overlap means that the end of one chunk overlaps with the beginning of the next, capturing information that spans boundaries.
+
+\begin{keypoint}
+Document metadata is crucial for filtering and attribution. Include source document name, page number, document type, effective date, and any compliance classification. This metadata enables both filtering at query time and citation in responses.
+\end{keypoint}
+
+\section{Context Assembly}\label{context-assembly}
+
+Retrieved documents must be assembled into prompt context. This involves filtering for relevance, formatting for the LLM, and managing context window limits.
+
+\begin{verbatim}
+# Fragment: illustrative, not compiled.
+class ContextAssembler:
+    def __init__(
+        self,
+        knowledge_base: KnowledgeBase,
+        relevance_threshold: float = 0.7
+    ):
+        self.kb = knowledge_base
+        self.threshold = relevance_threshold
+
+    def assemble(
+        self,
+        query: str,
+        customer_context: dict,
+        max_docs: int = 5
+    ) -> str:
+        # Retrieve with scores
+        results = self.kb.search_with_relevance(query, k=max_docs * 2)
+
+        # Filter by relevance
+        relevant = [
+            (doc, score) for doc, score in results
+            if score >= self.threshold
+        ][:max_docs]
+
+        # Format context
+        context_parts = []
+
+        # Add only the customer context the task needs
+        # (data minimisation): no full names or account numbers.
+        if customer_context:
+            context_parts.append(
+                f"Customer segment: {customer_context['segment']}"
+            )
+            context_parts.append(
+                f"Account: ****{customer_context['account'][-4:]}"
+            )
+
+        # Add retrieved knowledge
+        context_parts.append("\nRelevant information:")
+        for doc, score in relevant:
+            source = doc.metadata.get("source", "unknown")
+            context_parts.append(
+                f"\n[Source: {source}, Relevance: {score:.2f}]"
+            )
+            context_parts.append(doc.page_content)
+
+        return "\n".join(context_parts)
+\end{verbatim}
+
+Including source names and relevance scores in the context lets the model cite its sources and lets reviewers see why a passage was used. Do not rely on the model to weigh scores correctly; the threshold filter above is the control.
+
+\section{Java Implementation}\label{java-implementation}
+
+LangChain4j provides equivalent capabilities for Java applications. The listing uses the LangChain4j 1.x API (\texttt{EmbeddingStore.search} with an \texttt{EmbeddingSearchRequest}; the older \texttt{findRelevant} method should not be used in new code):
+
+\begin{verbatim}
+// Fragment; runnable version:
+// code/implementation/java/src/main/java/com/bank/agent/rag/RAGService.java
+@Service
+public class RAGService {
+    private final EmbeddingModel embeddingModel;
+    private final EmbeddingStore<TextSegment> embeddingStore;
+
+    public RAGService(
+        @Value("${llm.openai.api-key:}") String apiKey,
+        DataSource dataSource
+    ) {
+        // Use OpenAI or fall back to local model
+        if (apiKey != null && !apiKey.isEmpty()) {
+            this.embeddingModel = OpenAiEmbeddingModel.builder()
+                .apiKey(apiKey)
+                .modelName("text-embedding-3-small")
+                .build();
+        } else {
+            this.embeddingModel = new AllMiniLmL6V2EmbeddingModel();
+        }
+
+        this.embeddingStore = PgVectorEmbeddingStore.datasourceBuilder()
+            .datasource(dataSource)
+            .table("embeddings")
+            .dimension(embeddingModel.dimension())
+            .build();
+    }
+
+    public void addDocument(String content, Metadata metadata) {
+        List<TextSegment> segments = DocumentSplitters
+            .recursive(1000, 200)
+            .split(Document.from(content, metadata));
+
+        List<Embedding> embeddings =
+            embeddingModel.embedAll(segments).content();
+
+        embeddingStore.addAll(embeddings, segments);
+    }
+
+    public List<TextSegment> search(String query, int maxResults) {
+        Embedding queryEmbedding = embeddingModel.embed(query).content();
+
+        EmbeddingSearchRequest request = EmbeddingSearchRequest.builder()
+            .queryEmbedding(queryEmbedding)
+            .maxResults(maxResults)
+            .minScore(0.7)   // example threshold; tune on your corpus
+            .build();
+
+        return embeddingStore.search(request).matches().stream()
+            .map(EmbeddingMatch::embedded)
+            .toList();
+    }
+}
+\end{verbatim}
+
+The local \texttt{AllMiniLmL6V2} model enables development and testing without API dependencies. For production, choose the embedding model by measuring retrieval quality on your own corpus, and consider where the embedding provider processes data (see your jurisdiction's data-residency configuration).
+
+\section{Hybrid Search}\label{hybrid-search}
+
+Vector similarity search excels at semantic matching but can miss keyword matches. Hybrid search combines vector similarity with traditional keyword search (BM25) for improved recall.
+
+\begin{verbatim}
+# Fragment: illustrative, not compiled.
+# LangChain 1.x moved EnsembleRetriever to the langchain-classic package.
+# A dependency-free reciprocal_rank_fusion() is in
+# code/implementation/python/rag/retriever.py.
+from langchain_classic.retrievers import EnsembleRetriever
+from langchain_community.retrievers import BM25Retriever  # needs rank_bm25
+
+class HybridRetriever:
+    def __init__(self, kb: KnowledgeBase, documents: list[Document]):
+        # Vector retriever
+        self.vector_retriever = kb.vector_store.as_retriever(
+            search_kwargs={"k": 10}
+        )
+
+        # Keyword retriever
+        self.bm25_retriever = BM25Retriever.from_documents(documents)
+
+        # Ensemble with weights
+        self.ensemble = EnsembleRetriever(
+            retrievers=[self.vector_retriever, self.bm25_retriever],
+            weights=[0.7, 0.3]  # Favour semantic over keyword
+        )
+
+    def retrieve(self, query: str, k: int = 5) -> list[Document]:
+        # get_relevant_documents() is deprecated; retrievers are Runnables.
+        return self.ensemble.invoke(query)[:k]
+\end{verbatim}
+
+\texttt{EnsembleRetriever} merges the lists with weighted reciprocal rank fusion. The weights control the balance between semantic and keyword matching. For financial documents with specific terminology, keyword matching may warrant higher weight.
+
+\begin{regulatoryref}
+When AI agents cite policy documents, product terms or regulatory guidance, those citations must be accurate. Under the FCA's Consumer Duty consumer understanding outcome (PRIN 2A.5), communications must equip retail customers to make decisions, which an out-of-date product term would undermine. RAG with source attribution enables verification. Store an effective date and a superseded flag in metadata, and filter superseded documents out at query time.
+\end{regulatoryref}
+
+\section{RAG with AI Agents}\label{rag-with-ai-agents}
+
+LangChain4j AI Services can incorporate retrieved context directly through parameter injection:
+
+\begin{verbatim}
+// Fragment: illustrative, not compiled.
+@AiService
+public interface PolicyAgent {
+
+    @SystemMessage("""
+        You are a policy assistant. Answer questions about bank
+        policies using only the context below. Always cite sources.
+        If the context does not contain relevant information, say so.
+
+        Context:
+        {{context}}
+        """)
+    String answer(
+        @MemoryId String sessionId,
+        @V("context") String retrievedContext,
+        @UserMessage String question
+    );
+}
+\end{verbatim}
+
+The \texttt{@V("context")} parameter fills the \texttt{\{\{context\}\}} template variable with the retrieved documents. The service that calls this agent retrieves relevant documents first, then passes them as context. LangChain4j can also do this automatically when a \texttt{ContentRetriever} is configured on the AI Service; the explicit form makes the retrieved context easy to log for audit.
+
+\begin{actionitem}
+Test your RAG system against real customer queries, not just contrived examples. Real queries reveal gaps in your document coverage and weaknesses in your retrieval strategy. Build a test set from actual support tickets or chat logs.
+\end{actionitem}
+
+\section{Technology Summary}\label{technology-summary-c13}
+
+\begin{tabular}{p{0.22\textwidth}p{0.38\textwidth}p{0.35\textwidth}}
+\toprule
+\textbf{Feature} & \textbf{Python (LangChain)} & \textbf{Java (LangChain4j)} \\
+\midrule
+Vector Store & PGVectorStore via langchain-postgres & PgVectorEmbeddingStore \\
+Embeddings & OpenAIEmbeddings, HuggingFace & OpenAI, AllMiniLmL6V2 local \\
+Document Splitting & RecursiveCharacterTextSplitter & DocumentSplitters.recursive() \\
+Hybrid Search & EnsembleRetriever (langchain-classic) with BM25 & pgvector hybrid search mode, or custom fusion \\
+Metadata Filtering & Store-dependent filter support & Metadata and Filter classes \\
+\bottomrule
+\end{tabular}
+
+\vspace{1em}
+\emph{Next: Chapter 14, Client-Side Implementation}

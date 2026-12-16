@@ -46,8 +46,8 @@ def expected_chapters(series: dict) -> dict[str, list[str]]:
     for vol in series["volumes"]:
         chapters = []
         for book in vol.get("books") or []:
-            prefix = book.get("prefix") or book["id"].upper()
-            chapters += [f"{prefix}{n}" for n in range(1, book["chapters"] + 1)]
+            prefix = book["prefix"]
+            chapters += [f"{prefix}-{n}" for n in range(1, book["chapters"] + 1)]
         out[vol["id"]] = chapters
     return out
 

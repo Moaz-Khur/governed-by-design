@@ -1,0 +1,31 @@
+chapter: IMP-20
+book: implementation
+volume: uk
+title: "Operational Runbooks"
+law_as_at: 2026-12-16
+status: unverified
+sources:
+  - id: fca-ps21-3
+    title: "FCA PS21/3 Building operational resilience"
+    url: https://www.fca.org.uk/publications/policy-statements/ps21-3-building-operational-resilience
+    version: "March 2021"
+  - id: fca-sysc-15a
+    title: "FCA Handbook SYSC 15A Operational resilience"
+    url: https://www.handbook.fca.org.uk/handbook/SYSC/15A/
+    version: "Handbook as at December 2026"
+  - id: fca-sup-15-3
+    title: "FCA Handbook SUP 15.3 General notification requirements"
+    url: https://www.handbook.fca.org.uk/handbook/SUP/15/3.html
+    version: "Handbook as at December 2026"
+  - id: pra-ss1-21
+    title: "PRA SS1/21 Operational resilience: Impact tolerances for important business services"
+    url: https://www.bankofengland.co.uk/prudential-regulation/publication/2021/march/operational-resilience-impact-tolerances-for-important-business-services-ss
+    version: "March 2021, as updated"
+claims_to_check:
+  - "FCA Principle 11 and SUP 15 notification rules, and PRA Fundamental Rule 7, require notifying the regulator of matters it would reasonably expect notice of"
+  - "PRA PS6/21 is the PRA policy statement accompanying SS1/21 on operational resilience"
+  - "Whether the FCA's operational incident and third-party reporting rules (consulted on in CP24/28) are in force by December 2026 and change the runbook's notification step"
+  - "Operational resilience rules expect firms to learn from incidents and scenario testing (locate the specific SYSC 15A provision)"
+  - "The kill-switch endpoint shape in the runbook matches code/implementation/java/.../controller/KillSwitchController.java"
+verified_by: []
+open_issues: [114]
