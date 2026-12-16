@@ -1,0 +1,290 @@
+chapter: IMP-23
+book: implementation
+exercises:
+  - id: imp-23-ex1
+    type: matching
+    title: "Which lesson was ignored?"
+    level: foundation
+    minutes: 10
+    prompt: |
+      The chapter lists ten lessons: (1) defence in depth, (2) never trust LLM output for
+      security, (3) audit everything, log carefully, (4) fail closed, (5) rate limiting is a
+      safety control, (6) test adversarially from day one, (7) circuit breakers, (8)
+      observability, (9) documentation is code, (10) human oversight is a feature.
+
+      Match each incident to the lesson it most directly breaks.
+
+      a. The agent asks the model "Is this payment within the customer's limits? Answer yes or
+         no" and executes the payment on "yes".
+      b. When the policy engine times out, the code logs a warning and lets the tool call run.
+      c. Full chat transcripts, including account numbers, are written to the application log,
+         which 200 engineers can search.
+      d. A looping agent session makes 9,000 balance lookups in ten minutes before anyone notices.
+      e. The model provider has an outage; every request waits 30 seconds for a timeout and the
+         thread pool is exhausted, taking down unrelated endpoints.
+      f. An auditor asks who owns the payment limits policy and when it was last reviewed; nobody
+         can say.
+      g. Customers in a failed conversation have no way to reach a person.
+    answer: |
+      | Incident | Lesson |
+      |----------|--------|
+      | a | 2: the model was used to make a security decision; a deterministic policy engine should decide. |
+      | b | 4: fail open; the safe default when policy evaluation fails is deny. |
+      | c | 3: mask before logging; keep detailed audit trails separate, with access controls. |
+      | d | 5: per-customer and per-agent rate limits bound the blast radius (8 also applies: nobody noticed). |
+      | e | 7: a circuit breaker with a fallback would have failed fast and protected other endpoints. |
+      | f | 9: ownership and review dates belong next to the rule, for example as OPA METADATA annotations. |
+      | g | 10: always provide an escalation path to human support. |
+
+      Lesson 1 sits behind all of them: each incident is a single layer failing with nothing
+      behind it.
+    references:
+      - "IMP-23 §Lesson 2: Never Trust LLM Output for Security"
+      - "IMP-23 §Lesson 4: Fail Closed, Not Open"
+      - "IMP-23 §Lesson 5: Rate Limiting is a Safety Control"
+      - "IMP-23 §Lesson 7: Circuit Breakers Save Systems"
+
+  - id: imp-23-ex2
+    type: lab
+    title: "Find the gap in a fail-closed policy client"
+    level: practitioner
+    minutes: 30
+    prompt: |
+      The companion `OpaToolPolicy` (in `code/implementation/python/governance/tool_policy.py`)
+      asks OPA for a decision and is meant to fail closed. Its existing tests cover a connection
+      error and an empty response. The end of `evaluate` reads:
+
+      ```python
+      try:
+          response = self.client.post(self.url, json=payload)
+          response.raise_for_status()
+          result = response.json().get("result")
+      except Exception as exc:  # noqa: BLE001 - any failure must deny
+          return PolicyDecision(Effect.DENY, (f"policy engine unavailable: {type(exc).__name__}",), policy_id="opa")
+      if not isinstance(result, dict) or "effect" not in result:
+          return PolicyDecision(Effect.DENY, ("policy engine returned no decision",), policy_id="opa")
+      return PolicyDecision(
+          Effect(result["effect"]),
+          tuple(result.get("reasons", [])),
+          tuple(result.get("obligations", [])),
+          policy_id="opa",
+      )
+      ```
+
+      `Effect` is a `StrEnum` with values `allow`, `deny` and `escalate`.
+
+      1. In `code/implementation/python/tests/test_tool_policy.py`, add a parametrised test
+         `test_opa_client_unrecognised_effect_denies` in which OPA returns
+         `{"result": {"effect": X}}` for X in `"approve"`, `"ALLOW"` and `None`, and assert the
+         decision is `DENY`. Use `httpx.MockTransport` as the existing OPA tests do.
+      2. Run the test file and read the failures.
+      3. Change `evaluate` so these cases deny, with a reason that says what happened. Run the
+         whole Python suite and `ruff check .`.
+      4. In two or three sentences: was the original behaviour "fail open"? What does the fix
+         add, given that an exception also stops the tool from running?
+    hints:
+      - "Effect(\"approve\") raises ValueError."
+      - "Look at test_opa_client_empty_result_denies for the MockTransport pattern."
+    answer: |
+      **Step 1**:
+
+      ```python
+      @pytest.mark.parametrize("result", [
+          {"effect": "approve"},
+          {"effect": "ALLOW"},
+          {"effect": None},
+      ])
+      def test_opa_client_unrecognised_effect_denies(ctx, result):
+          opa = OpaToolPolicy("http://opa:8181", client=httpx.Client(
+              transport=httpx.MockTransport(lambda r: httpx.Response(200, json={"result": result}))))
+          d = opa.evaluate("transfer_funds", transfer(10), ctx)
+          assert d.effect is Effect.DENY
+      ```
+
+      **Step 2**: `3 failed, 15 passed`, each with `ValueError: 'approve' is not a valid Effect`
+      (and similarly for `'ALLOW'` and `None`). The validation of the effect happens outside the
+      `try` block.
+
+      **Step 3**: replace the final `return` with:
+
+      ```python
+      try:
+          effect = Effect(result["effect"])
+      except ValueError:
+          return PolicyDecision(Effect.DENY, ("policy engine returned an unknown effect",), policy_id="opa")
+      return PolicyDecision(
+          effect,
+          tuple(result.get("reasons", [])),
+          tuple(result.get("obligations", [])),
+          policy_id="opa",
+      )
+      ```
+
+      The full suite passes and `ruff check .` reports `All checks passed!`.
+
+      **Step 4**: not strictly fail open, because the exception propagates and the tool call
+      does not run. But it is not a *decision*: the HTTP endpoint returns a 500, the agent loop
+      crashes rather than telling the customer the action was refused, and no deny is logged or
+      counted, so the audit trail and the policy-decision metrics miss it. The fix turns an
+      unexpected answer from the policy engine into an explicit, recorded deny, which is what
+      lesson 4 asks for: allow only when you are certain the checks have passed.
+    references:
+      - "IMP-23 §Lesson 4: Fail Closed, Not Open"
+      - "IMP-23 §Lesson 2: Never Trust LLM Output for Security"
+    lab:
+      path: code/implementation/python/governance/tool_policy.py
+      run: "cd code/implementation/python && pytest -q tests/test_tool_policy.py"
+      goal: "The new parametrised test fails three times with ValueError on the shipped code and passes after evaluate() maps unknown effects to an explicit deny."
+      requires: [python]
+
+  - id: imp-23-ex3
+    type: lab
+    title: "Put ownership and review dates in the policy"
+    level: foundation
+    minutes: 15
+    prompt: |
+      Lesson 9 recommends OPA `METADATA` comment blocks so that ownership and review dates live
+      next to the rule. OPA parses them into structured annotations.
+
+      1. From the repository root, run:
+
+         ```bash
+         cd code/implementation && docker run --rm -v "$PWD":/w -w /w openpolicyagent/opa:latest \
+           inspect -a policies/payment/limits.rego
+         ```
+
+         Note what is shown.
+      2. Directly above `package payment.limits` in
+         `code/implementation/policies/payment/limits.rego`, add a `METADATA` block with a
+         title, a description, one author, and `custom` fields `policy_id` and `last_review`.
+      3. Run the command again, then, still in `code/implementation`, run the policy tests to
+         check nothing else changed:
+         `docker run --rm -v "$PWD":/w -w /w openpolicyagent/opa:latest test policies config/jurisdictions/uk.yaml`.
+      4. The description should not cite a regulation for the limits. Why not?
+    hints:
+      - "The block is a run of comment lines starting with '# METADATA', in YAML, immediately before the package line."
+    answer: |
+      Step 1: only a `NAMESPACES` table showing `data.payment.limits` and the file.
+
+      Step 2:
+
+      ```rego
+      # METADATA
+      # title: Payment limits by customer segment
+      # description: Single-payment and daily limits, human review and obligations; values from data.jurisdiction
+      # authors:
+      # - Payments risk team <payments-risk@example.com>
+      # custom:
+      #   policy_id: payment-limits-v1
+      #   last_review: "2026-12-01"
+      package payment.limits
+      ```
+
+      Step 3: `inspect -a` now also prints an `ANNOTATIONS` section with the title, the
+      description, `Scope: package`, the author, and the custom fields `last_review` and
+      `policy_id`. The policy tests still report `PASS: 17/17`.
+
+      Step 4: the limits are a firm's own risk-appetite choices; no UK rule sets them. Citing a
+      regulation would tell an auditor the number is legally required when it is not. Link the
+      policy to the internal decision that set it (for example the board-approved risk appetite)
+      and cite a regulation only where it genuinely sets the rule.
+
+      Tip: a misspelt key (for example `author:` instead of `authors:`) was not reported by
+      `opa check --strict` in OPA 1.23.2, so check the `inspect -a` output, or add a CI check that
+      required annotation fields are present.
+    references:
+      - "IMP-23 §Lesson 9: Documentation is Code"
+    lab:
+      path: code/implementation/policies/payment/limits.rego
+      run: "cd code/implementation && docker run --rm -v \"$PWD\":/w -w /w openpolicyagent/opa:latest inspect -a policies/payment/limits.rego"
+      goal: "After the METADATA block is added, opa inspect -a shows an ANNOTATIONS section with the title, author and custom fields, and the policy tests still pass."
+      requires: [opa, docker]
+
+  - id: imp-23-ex4
+    type: calculation
+    title: "Which circuit breakers open, and what is the fallback?"
+    level: practitioner
+    minutes: 15
+    prompt: |
+      A platform uses these illustrative circuit-breaker settings (from the chapter's table):
+
+      | Dependency | Failure-rate threshold | Wait before trying again |
+      |------------|------------------------|--------------------------|
+      | LLM provider | 50% | 60 seconds |
+      | Payment service | 20% | 30 seconds |
+      | Policy engine | 10% | 15 seconds |
+
+      Each breaker looks at its last 20 calls, and the minimum number of calls has been reached.
+      A breaker opens when the failure rate in its window reaches the threshold. In the last 20
+      calls:
+
+      - the LLM provider failed 7 times;
+      - the payment service failed 5 times;
+      - the policy engine failed 3 times.
+
+      1. Compute each failure rate and say which breakers are open.
+      2. For each dependency, describe the fallback that should apply while its breaker is open.
+      3. Why might the policy engine sensibly have the lowest threshold of the three?
+    answer: |
+      1. LLM provider 7/20 = 35% (< 50%, **closed**). Payment service 5/20 = 25% (>= 20%,
+         **open**). Policy engine 3/20 = 15% (>= 10%, **open**).
+      2. Fallbacks:
+         - **LLM provider**: a fallback model, or a clear "temporarily unavailable" message with
+           a route to a human. Not applicable now, but needed when it opens.
+         - **Payment service**: do not retry blindly (risk of duplicate payments); tell the
+           customer the payment cannot be made now and nothing has been sent, and offer
+           alternatives. Any queued retry must be idempotent.
+         - **Policy engine**: **deny** every action that needs a decision (fail closed), and alert.
+           There is no safe "allow" fallback.
+      3. Every governed action depends on it, and its fallback is to refuse everything, so even
+         a modest failure rate means customers are being refused. Opening early fails fast,
+         stops piling load onto a struggling service, and pages someone sooner. The numbers are
+         illustrative; derive your own from observed failure behaviour.
+    references:
+      - "IMP-23 §Lesson 7: Circuit Breakers Save Systems"
+      - "IMP-23 §Lesson 4: Fail Closed, Not Open"
+
+  - id: imp-23-ex5
+    type: reflection
+    title: "Run the summary checklist against your own platform"
+    level: advanced
+    minutes: 45
+    prompt: |
+      The chapter ends with a pre-production checklist:
+
+      1. Defence in depth across input, policy, output, and audit layers
+      2. Policy decisions made by deterministic code, not the LLM
+      3. Audit logging with appropriate PII handling
+      4. Fail-closed behaviour for all security controls
+      5. Rate limits at customer, agent, and system levels
+      6. Adversarial test suite passing in CI
+      7. Circuit breakers protecting all external dependencies
+      8. Observability dashboards and alerts configured
+      9. Kill switches tested and accessible
+      10. Human escalation paths defined and tested
+
+      For an agent platform you know (or the companion code if you do not have one), mark each
+      item as **evidenced**, **claimed but not evidenced**, or **missing**. For each item that is
+      not evidenced, write the single test, drill or artefact that would move it to evidenced,
+      and who would own it.
+    answer: |
+      A strong answer covers:
+
+      - **An honest distinction between "we do this" and "we can show it"**: for example, a
+        kill switch that exists but has never been activated across all replicas in a drill is
+        claimed, not evidenced.
+      - **Concrete evidence per item**, such as: a test that the policy client denies on every
+        failure mode (item 4); a CI run log showing the adversarial suite as a required check
+        (item 6); `promtool test rules` results and alert routing to on-call (item 8); a dated
+        kill-switch drill record with approver and approval reference (item 9); a log sample
+        showing masked identifiers and an access-control list for the log store (item 3).
+      - **Named owners**, split sensibly between engineering, operations, security and the risk
+        or compliance function, with review dates.
+      - If using the companion code: recognising its documented limits, for example in-memory
+        kill-switch state, unauthenticated kill-switch endpoints, no cost metrics, and rate
+        limiting that is partial (a Resilience4j limiter on the Java LLM gateway, and an input
+        policy whose per-minute limit relies on the caller supplying the request count).
+      - **Prioritisation**: items that protect customers' money and data (2, 4, 9) before
+        convenience items.
+    references:
+      - "IMP-23 §Summary Checklist"

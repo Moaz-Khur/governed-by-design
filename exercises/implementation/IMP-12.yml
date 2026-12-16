@@ -1,0 +1,201 @@
+chapter: IMP-12
+book: implementation
+exercises:
+  - id: imp-12-ex1
+    type: calculation
+    title: "Route queries by hand"
+    level: foundation
+    minutes: 15
+    prompt: |
+      The companion router (`python/routing/router.py`) chooses a tier as follows:
+
+      1. If the whole query, lower-cased and trimmed, matches a routine pattern, it is **simple**. The patterns are "what's my balance?" or "what is my balance?" (question mark optional), "show transactions", "show my transactions", "show recent transactions" or "show my recent transactions" (question mark optional), and a lone greeting or acknowledgement such as "hi", "thanks" or "help".
+      2. Otherwise it adds the weights of the keywords and phrases found (whole words only): explain 0.3, compare 0.4, analyse 0.5, multiple 0.3, detailed 0.3, why 0.2, how does 0.3, what if 0.4, difference between 0.4, step by step 0.3, calculate 0.3, summarise 0.2.
+      3. It adds 0.3 if there are more than 5 retrieved documents, and 0.2 if the conversation history has more than 5 messages. (Very long queries add a little more. None of the queries below is long enough.)
+      4. A score of 0.6 or more is **complex**. A score of 0.3 or more is **medium**. Anything lower is **simple**.
+
+      Give the score and tier for each query (no documents or history unless stated):
+
+      a. "What's my balance?"
+      b. "Please compare my two savings accounts"
+      c. "Explain why my payment failed"
+      d. "Compare the difference between fixed and tracker mortgages"
+      e. "why?" with 6 retrieved documents and 6 history messages
+      f. "What if I calculate the interest step by step?"
+      g. "Summarise my spending"
+      h. "Is it worth it?"
+    hints:
+      - "Rule 1 is checked first; if it matches, no score is calculated."
+    answer: |
+      | Query | Score | Tier |
+      |---|---|---|
+      | a | routine pattern | simple |
+      | b | compare 0.4 | medium |
+      | c | explain 0.3 + why 0.2 = 0.5 | medium |
+      | d | compare 0.4 + difference between 0.4 = 0.8 | complex |
+      | e | why 0.2 + documents 0.3 + history 0.2 = 0.7 | complex |
+      | f | what if 0.4 + calculate 0.3 + step by step 0.3 = 1.0 | complex |
+      | g | summarise 0.2 | simple |
+      | h | 0 | simple |
+
+      Cases a to e are checked by the lab in this chapter. You can confirm f to h with `ModelRouter().route(query)["complexity"]` in the companion code.
+
+      Case h shows the weakness the chapter warns about: "Is it worth it?" is short and has no keywords, but after a long discussion of, say, remortgaging, it may need careful reasoning. With history of more than 5 messages the score would be only 0.2, still simple. This is why a quality gate sits behind the router.
+    references:
+      - "IMP-12 §Query Classification"
+      - "IMP-12 §Implementing Classification"
+
+  - id: imp-12-ex2
+    type: lab
+    title: "Pin the router's tiers and close a quality-gate gap"
+    level: practitioner
+    minutes: 35
+    prompt: |
+      The companion `QualityGate` in `code/implementation/python/routing/router.py` scores a response by adding the weights of the checks it passes:
+
+      | Check | Passes when | Weight |
+      |---|---|---|
+      | `not_empty` | more than 10 non-space characters | 0.3 |
+      | `not_unknown` | does not contain "i don't know" | 0.2 |
+      | `not_refused` | does not contain "i cannot" | 0.2 |
+      | `completed` | `finish_reason` is `stop` | 0.2 |
+      | `adequate_length` | at least 50 characters | 0.1 |
+
+      A response passes if its score is at least 0.7 (the default threshold). `should_upgrade` returns true when a non-complex tier's response does not pass.
+
+      1. Append to `code/implementation/python/tests/test_routing.py` (it has a `router` fixture):
+         - a parametrised test that checks the tier for these five queries: "What's my balance?" (simple), "Can I see the balance on my joint account please" (simple), "Please compare my two savings accounts" (medium), "Explain why my payment failed" (medium), "Compare the difference between fixed and tracker mortgages" (complex);
+         - a parametrised test that the replies "I cannot help with that." and "I don't know", each with `finish_reason` `stop`, score 0.7 and cause an upgrade from the simple tier.
+      2. Run the file and explain, using the table, why the second test fails.
+      3. Change `assess_quality` so that a refusal or an "I don't know" always fails the gate, whatever the score. Run the file again and confirm that every existing test still passes.
+      4. Give one reason why sending every refusal to a bigger model might *not* be what you want.
+    hints:
+      - "Work out 'I cannot help with that.' by hand: which checks pass?"
+      - "`checks[name][0]` is the pass or fail flag for each check."
+    answer: |
+      Tests, appended to `tests/test_routing.py`:
+
+      ```python
+      # --- IMP-12 lab: tier selection and a refusal that slips through ----------
+      @pytest.mark.parametrize("query,expected", [
+          ("What's my balance?", "simple"),
+          ("Can I see the balance on my joint account please", "simple"),
+          ("Please compare my two savings accounts", "medium"),
+          ("Explain why my payment failed", "medium"),
+          ("Compare the difference between fixed and tracker mortgages", "complex"),
+      ])
+      def test_tier_selection(router, query, expected):
+          assert router.route(query)["complexity"] == expected
+
+
+      @pytest.mark.parametrize("content", ["I cannot help with that.", "I don't know"])
+      def test_refusal_or_unknown_from_small_model_is_upgraded(content):
+          gate = QualityGate()
+          answer = {"content": content, "finish_reason": "stop"}
+          assert gate.assess_quality(answer)["score"] == pytest.approx(0.7)   # meets the 0.7 threshold
+          assert gate.should_upgrade(answer, "simple")
+      ```
+
+      Before the fix: `2 failed, 14 passed`. The tier tests pass, and both upgrade cases fail. "I cannot help with that." passes `not_empty` (0.3), `not_unknown` (0.2) and `completed` (0.2), so it scores 0.7. It fails only `not_refused` and `adequate_length`. 0.7 meets the 0.7 threshold, so the gate passes a refusal. "I don't know" scores 0.7 the same way.
+
+      Fix, in `assess_quality`:
+
+      ```python
+              score = round(sum(w for ok, w in checks.values() if ok), 4)
+              hard_fail = not (checks["not_refused"][0] and checks["not_unknown"][0])
+              return {
+                  "score": score,
+                  "passed": score >= self.threshold and not hard_fail,
+      ```
+
+      After the fix: `16 passed`, including the existing `test_quality_gate_upgrades_poor_answer`.
+
+      Why you might not want this: some refusals are *correct*. "I cannot give investment advice" or a refusal of an out-of-scope or manipulative request should not be retried on a more capable (and more expensive) model, which might be talked into answering. A refinement is to send refusals on in-scope intents for upgrade, and leave refusals of out-of-scope or blocked intents alone. Track escalation rates either way.
+
+      Note: the chapter's listing escalates a failed response straight to the complex tier and uses different heuristics. The companion code moves up one tier (simple to medium, medium to complex). This exercise follows the code.
+    references:
+      - "IMP-12 §Quality Gates"
+      - "IMP-12 §Implementing Classification"
+    lab:
+      path: code/implementation/python/routing/router.py
+      run: "cd code/implementation/python && pytest -q tests/test_routing.py"
+      goal: "The tier tests pass, the refusal tests fail because 0.7 meets the threshold, and they pass once refusals are made a hard fail (16 passed)."
+      requires: [python]
+
+  - id: imp-12-ex3
+    type: calculation
+    title: "Does routing pay for itself?"
+    level: practitioner
+    minutes: 15
+    prompt: |
+      Use these illustrative figures:
+
+      - 100,000 queries a day;
+      - routing mix: 60% simple, 30% medium, 10% complex;
+      - average cost per query: simple £0.0004, medium £0.002, complex £0.01;
+      - baseline: every query sent to the complex model.
+
+      The quality gate upgrades 8% of simple-tier responses to medium and 8% of medium-tier responses to complex. An upgraded query is paid for twice: the original call and the upgraded call.
+
+      1. What is the baseline daily cost?
+      2. What is the routed daily cost before upgrades, and the extra cost of upgrades?
+      3. What is the total, the saving against the baseline, and the saving as a percentage?
+      4. Name two metrics from the chapter that you would watch to check that the saving is not being bought with poorer answers.
+    hints:
+      - "Upgrade cost = number upgraded × cost of the tier they are upgraded to."
+    answer: |
+      1. Baseline: 100,000 × £0.01 = **£1,000.00** a day.
+      2. Routed, before upgrades:
+         - simple 60,000 × £0.0004 = £24.00;
+         - medium 30,000 × £0.002 = £60.00;
+         - complex 10,000 × £0.01 = £100.00;
+         - total **£184.00**.
+
+         Upgrades:
+         - simple to medium: 4,800 × £0.002 = £9.60;
+         - medium to complex: 2,400 × £0.01 = £24.00;
+         - total **£33.60**.
+      3. Total = **£217.60** a day. Saving = £1,000.00 − £217.60 = **£782.40**, which is **78.24%**.
+      4. Any two of:
+         - escalation rate (a sustained rise suggests misclassification);
+         - routing distribution;
+         - cost per query by tier;
+         - customer satisfaction or feedback broken down by routed tier. Poor satisfaction for simple-tier queries points to classification errors.
+
+         The chapter also says to set the baseline before routing, by measuring with the best model first, so the saving can be shown and not just assumed.
+    references:
+      - "IMP-12 §Cost-Quality Tradeoffs"
+      - "IMP-12 §Monitoring Routing Effectiveness"
+
+  - id: imp-12-ex4
+    type: scenario
+    title: "Routing a vulnerable customer to the small model"
+    level: advanced
+    minutes: 20
+    prompt: |
+      A review of routed conversations finds this exchange. It was routed to the simple tier, because the message is short with no keywords, and the quality gate passed the reply:
+
+      > Customer: "Can I stop paying my loan for a bit?"
+      > Agent: "Yes, you can pause payments. Go to Loans > Manage in the app."
+
+      The bank's loans do not have a self-service payment pause. Arrears support is handled by a specialist team.
+
+      1. Explain how the routing heuristics and the quality gate both let this through.
+      2. Propose at least three changes, covering routing, the quality gate, and the wider pipeline, that would have produced a better outcome.
+      3. What evidence would you keep to show that your routing thresholds are adequate for the customer journeys they apply to?
+    hints:
+      - "Which signal did the router not use?"
+      - "Does the quality gate check whether an answer is correct?"
+    answer: |
+      1. The router uses length and keywords only. "Can I stop paying my loan for a bit?" is short and has no complexity keywords, so it is simple. The quality gate checks the *form* of a reply (not empty, not a refusal, finished, long enough), not whether it is *correct* or grounded. A fluent, wrong answer passes.
+      2. Changes:
+         - **Intent-aware routing**: the chapter lists intent type as a complexity signal. Route intents such as financial difficulty, arrears, complaints and bereavement to the complex tier, or straight to a person, whatever their length.
+         - **Vulnerability detection before routing**: phrases such as "stop paying" or "can't afford" should trigger human hand-off (IMP-8), not a model at all.
+         - **Grounding**: product answers must come from retrieved, approved content (RAG). Add a check that the answer is supported by the retrieved sources, and a fallback when there are none.
+         - **Quality gate**: add a groundedness or policy check for product claims, not just form heuristics.
+         - **Testing**: add this conversation to the evaluation set as a regression case.
+      3. Evidence: the routing rules and thresholds under version control with their rationale; evaluation results per tier on representative customer journeys (including vulnerable-customer journeys), with pass criteria; production monitoring of routing distribution, escalation rates and customer outcomes by tier; and records of reviews like this one and the changes that followed. The chapter's point is to record why the thresholds are adequate and to test them on the journeys they apply to.
+    references:
+      - "IMP-12 §Query Classification"
+      - "IMP-12 §Quality Gates"
+      - "IMP-12 §Cost-Quality Tradeoffs"

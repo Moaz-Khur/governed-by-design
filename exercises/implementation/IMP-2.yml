@@ -1,0 +1,185 @@
+chapter: IMP-2
+book: implementation
+exercises:
+  - id: imp-2-ex1
+    type: matching
+    title: "Which component owns this concern?"
+    level: foundation
+    minutes: 10
+    prompt: |
+      The platform has five components: **API Gateway**, **Orchestrator**, **Policy Engine**, **LLM Gateway** and **Session Manager**.
+
+      Assign each responsibility below to the one component that should own it.
+
+      a. Validate the customer's JWT and extract their identity.
+      b. Return HTTP 429 when a customer sends 300 requests in a minute.
+      c. Decide that a £12,000 payment must wait for a human to approve it.
+      d. Retry on a second provider when the first provider returns errors.
+      e. Keep the last 20 turns of the conversation and expire them when the session ends.
+      f. Run the tool the model asked for, then call the model again with the result.
+      g. Record token counts and estimated cost for every model call.
+      h. Add a disclaimer to a response before it is returned.
+    hints:
+      - "The API Gateway is not AI-aware."
+    answer: |
+      | Responsibility | Component |
+      |---|---|
+      | a. JWT validation, identity | API Gateway |
+      | b. Rate limit, 429 | API Gateway |
+      | c. Escalate a £12,000 payment | Policy Engine |
+      | d. Provider failover | LLM Gateway |
+      | e. Conversation history with expiry | Session Manager (Redis, with built-in expiry) |
+      | f. Tool execution loop | Orchestrator |
+      | g. Token and cost metrics | LLM Gateway |
+      | h. Output enrichment (disclaimer) | Orchestrator (output pipeline) |
+
+      The gateway handles generic HTTP concerns only. Anything AI-specific belongs in the orchestrator or the services it calls. Policy decisions come from the policy engine, never from the model or the orchestrator's own code.
+    references:
+      - "IMP-2 §System Components"
+      - "IMP-2 §API Gateway"
+      - "IMP-2 §LLM Gateway"
+      - "IMP-2 §Session Manager"
+
+  - id: imp-2-ex2
+    type: design
+    title: "Critique a request flow"
+    level: practitioner
+    minutes: 20
+    prompt: |
+      A team has written this request flow for a new savings agent:
+
+      1. Gateway validates the JWT and checks rate limits.
+      2. Orchestrator loads the session from Redis.
+      3. Orchestrator assembles context: customer profile, all accounts and their full transaction history, knowledge-base articles.
+      4. Orchestrator calls the provider's API directly, to save a network hop.
+      5. If the model asks for a tool, the orchestrator runs it.
+      6. Input pipeline: validation, sanitisation, classification.
+      7. Policy engine checks whether the classified intent is permitted.
+      8. Orchestrator saves the conversation, including the raw response, to Redis.
+      9. Output pipeline filters the response.
+      10. Response returned to the customer.
+
+      Identify at least five problems with this flow. For each, say what could go wrong and how to fix it.
+    hints:
+      - "Compare the order with the twelve-step flow in the chapter."
+      - "When does the policy engine get a chance to stop a tool call?"
+    answer: |
+      A strong answer finds most of these:
+
+      1. **Input pipeline after the model (step 6).** Sanitisation and classification have to run before context assembly and the model call. Otherwise injected instructions reach the model, and the classification arrives too late to choose policies, context or tools. Move them to straight after loading the session.
+      2. **Policy evaluation after tools run (steps 5 and 7).** A tool can move money before any policy has been checked. Policy has to run before context assembly and also on the tool-call path, before every tool executes. Denied requests stop there.
+      3. **Direct provider call (step 4).** This bypasses the LLM gateway, and with it failover, metrics, cost tracking and the place where data-residency configuration is enforced. Always go through the gateway.
+      4. **Over-broad context (step 3).** Full transaction history for every account breaks data minimisation and raises the stakes of any leak. Assemble only what the classified intent needs. That is only possible once classification runs first.
+      5. **Session saved before output filtering (step 8).** Unfiltered content, possibly including leaked personal data, is stored and will be fed back to the model on later turns. Filter first, then save.
+      6. **No post-execution policy check.** The chapter's flow has a final policy evaluation after the output pipeline. Add it.
+      7. **Observability.** Nothing says the steps emit structured logs and traces with a shared trace ID, so a failure could not be located afterwards.
+    references:
+      - "IMP-2 §Request Flow"
+      - "IMP-2 §LLM Gateway"
+      - "IMP-2 §Orchestrator"
+
+  - id: imp-2-ex3
+    type: lab
+    title: "Pin down the policy decision contract"
+    level: practitioner
+    minutes: 25
+    prompt: |
+      The chapter says the platform's data contracts are versioned. New fields are added with defaults so that existing callers keep working, and breaking changes need a version bump. The Python service exposes a policy decision at `POST /api/v1/policy/tool-call`. Its JSON body comes from `PolicyDecision.as_dict()` in `code/implementation/python/governance/tool_policy.py`, and has the fields `effect`, `reasons`, `obligations` and `policy_id`.
+
+      Write a contract test that a caller of this endpoint could rely on:
+
+      1. Open `code/implementation/python/tests/test_api.py`. It already has a `client` fixture that builds the app with the UK profile and no API keys.
+      2. Add a parametrised test that posts four proposed tool calls and checks the effect of each:
+         - `get_account_balance`, authenticated: `allow`;
+         - `close_account` (not on the allow-list), authenticated: `deny`;
+         - `transfer_funds` of 50, not authenticated: `deny`;
+         - `transfer_funds` of 20,000 by an authenticated `business` customer: `escalate`.
+      3. In the same test, assert that the four contract fields are present (a subset check, not equality), and that every non-allow decision has at least one reason.
+      4. Run the file. Then make two temporary changes to `as_dict()`, one at a time, run after each, and undo:
+         - add an extra key `"message": ""`;
+         - rename the key `"reasons"` to `"explanations"`.
+
+      Explain which change breaks the contract and why your test uses a subset check.
+    hints:
+      - "`DECISION_FIELDS <= set(d)` checks that every required field is present."
+      - "Request body fields: tool, args, customer_id, customer_segment, authenticated."
+    answer: |
+      Append to `tests/test_api.py`:
+
+      ```python
+      # --- IMP-2 lab: the policy decision contract -------------------------------
+      DECISION_FIELDS = {"effect", "reasons", "obligations", "policy_id"}
+
+
+      @pytest.mark.parametrize("tool,args,caller,effect", [
+          ("get_account_balance", {"account_id": "A"}, {"authenticated": True}, "allow"),
+          ("close_account", {}, {"authenticated": True}, "deny"),
+          ("transfer_funds", {"to_account": "X", "amount": 50}, {"authenticated": False}, "deny"),
+          ("transfer_funds", {"to_account": "X", "amount": 20000},
+           {"authenticated": True, "customer_segment": "business"}, "escalate"),
+      ])
+      def test_policy_decision_contract(client, tool, args, caller, effect):
+          body = {"tool": tool, "args": args, "customer_id": "C-1", **caller}
+          r = client.post("/api/v1/policy/tool-call", json=body)
+          assert r.status_code == 200
+          d = r.json()
+          assert DECISION_FIELDS <= set(d), f"missing fields: {DECISION_FIELDS - set(d)}"
+          assert d["effect"] == effect
+          if effect != "allow":
+              assert d["reasons"], "a refusal or a hold must say why"
+      ```
+
+      Expected results:
+
+      - Clean tree plus the new test: `12 passed` (8 existing, 4 new).
+      - Adding `"message": ""`: still `12 passed`. An additive field is backward compatible, and a subset check accepts it, as the chapter's versioning rule intends.
+      - Renaming `reasons` to `explanations`: all 4 new cases fail with `missing fields: {'reasons'}`. That is a breaking change. Audit logging and customer messaging would lose the explanation. A caller that reads the field with a default would get an empty list and raise no error. The Java `PolicyEngine` reads the OPA decision in exactly this way: `getOrDefault("reasons", List.of())`. Note that the existing `test_tool_call_policy_endpoint_escalates` still passes after the rename, because it only checks `effect`. That is why a contract test is worth having.
+
+      An equality check (`set(d) == DECISION_FIELDS`) would wrongly fail on the additive change and make teams reluctant to add fields.
+    references:
+      - "IMP-2 §Data Contracts"
+      - "IMP-2 §PolicyEngine"
+    lab:
+      path: code/implementation/python/tests/test_api.py
+      run: "cd code/implementation/python && pytest -q tests/test_api.py"
+      goal: "The contract test passes on the clean tree, still passes when a field is added, and fails with 'missing fields' when a field is renamed."
+      requires: [python]
+
+  - id: imp-2-ex4
+    type: scenario
+    title: "Hard-coding the processing region"
+    level: practitioner
+    minutes: 15
+    prompt: |
+      A developer adds this to the LLM gateway:
+
+      ```python
+      ALLOWED_REGIONS = ["uksouth", "ukwest"]   # UK only
+
+      def pick_endpoint(endpoints):
+          return [e for e in endpoints if e.region in ALLOWED_REGIONS][0]
+      ```
+
+      The companion code's UK jurisdiction profile (`config/jurisdictions/uk.yaml`) already contains:
+
+      ```yaml
+      data_residency:
+        basis: firm-policy
+        allowed_regions: [uksouth, ukwest, eu-west-2, europe-west2]
+        allow_model_inference_outside_region: false
+      ```
+
+      Review the change. Cover: where the rule should live, what goes wrong when the firm launches in a second jurisdiction, what the `basis` field is for, and one behaviour of `pick_endpoint` itself that is unsafe.
+    hints:
+      - "Compare the two region lists."
+      - "What does `[0]` do on an empty list?"
+    answer: |
+      Points a good review makes:
+
+      - **Wrong place.** Region rules differ by jurisdiction, so they belong in the jurisdiction profile, not in a constant in the gateway. The companion code reads the list through `JurisdictionProfile.allowed_regions` and `region_allowed()`. Adding a jurisdiction should need a new YAML file, not a code change.
+      - **The two lists have already drifted.** The constant leaves out `eu-west-2` and `europe-west2`, which the profile allows. Two sources of truth disagree on day one, and nobody reviewing the profile would know the code ignores it.
+      - **Second jurisdiction.** The constant would apply UK choices to every jurisdiction, or force a code fork per jurisdiction.
+      - **`basis`.** It records why the value exists: `firm-policy` (a choice the firm made, which it can change through its own governance) or a regulatory source. Reviewers and auditors can then tell a legal requirement from a risk-appetite decision. The chapter treats keeping processing in particular regions as usually a firm or contractual choice. Whatever the legal position, take it from your data protection officer, not from a code comment.
+      - **Unsafe failure mode.** If no endpoint is in an allowed region, `[0]` raises `IndexError`. The gateway should fail with a clear, logged error, or use a configured fallback that is itself in an allowed region. It must never quietly fall back to any endpoint.
+    references:
+      - "IMP-2 §LLM Gateway"

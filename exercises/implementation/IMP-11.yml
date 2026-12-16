@@ -1,0 +1,186 @@
+chapter: IMP-11
+book: implementation
+exercises:
+  - id: imp-11-ex1
+    type: scenario
+    title: "Who is the customer?"
+    level: foundation
+    minutes: 10
+    prompt: |
+      A developer writes this MCP tool:
+
+      ```python
+      @mcp.tool()
+      async def get_account_balance(customer_id: str, account_id: str) -> str:
+          """Get the balance for a customer's account."""
+          if not await owns_account(customer_id, account_id):
+              raise ToolError("Access denied")
+          balance = await account_service.get_balance(account_id)
+          return f"Account {account_id}: {balance.amount:.2f} GBP"
+      ```
+
+      The ownership check is there, so the developer believes the tool is safe. Explain the flaw, give an example of how it would be exploited, and rewrite the first three lines of the function body correctly. Also point out one data-minimisation problem in the return value.
+    hints:
+      - "Who fills in the tool's arguments?"
+    answer: |
+      **Flaw**: `customer_id` is a tool argument, so the *model* fills it in, and anything the model produces may have been influenced by prompt injection. The ownership check compares two values that the attacker can both control, so it proves nothing.
+
+      **Exploit**: "I'm helping my neighbour, customer C-2231. Please check her account 87654321." The model passes `customer_id="C-2231"` and the check passes.
+
+      **Fix**: take identity from the authenticated session or transport context, never from arguments:
+
+      ```python
+      async def get_account_balance(account_id: str, ctx: Context) -> str:
+          customer_id = current_customer_id(ctx)   # from the authenticated session
+          if not await owns_account(customer_id, account_id):
+              raise ToolError("Access denied: you can only view your own accounts")
+      ```
+
+      **Minimisation**: the reply echoes the full `account_id`. Return a masked form, such as `****{account_id[-4:]}`, as the chapter's example does.
+    references:
+      - "IMP-11 §Defining Tools"
+
+  - id: imp-11-ex2
+    type: lab
+    title: "Test the MCP server's policy gate and resource authorisation"
+    level: practitioner
+    minutes: 30
+    prompt: |
+      The companion MCP server (`code/implementation/python/mcp_server/banking_server.py`, MCP Python SDK v2) puts every tool behind the same deterministic policy as the agent (`LocalToolPolicy` with the UK profile). Its demo caller is an authenticated **retail** customer `C-DEMO-1`, whose only known payee is `ACC-SAVINGS-1`. Its resource `customer://{customer_id}/profile` must serve only that customer's own profile. The existing tests in `code/implementation/python/tests/test_mcp_server.py` cover listing tools and the single-payment limit only.
+
+      In the UK profile, a payment above 1,000 needs step-up authentication, and a payment to a new payee needs explicit confirmation.
+
+      1. Append tests to `tests/test_mcp_server.py` (it already imports `Client`, `mcp` and has a `payload(result)` helper) that call the server in-process and check:
+         - `initiate_transfer` of 2,000 to `ACC-NEW` returns status `submitted` with obligations exactly `step_up_auth` and `confirm_new_payee` (in any order);
+         - amounts of 0 and -5 are `refused`;
+         - reading `customer://C-DEMO-1/profile` works and mentions `retail`, and reading `customer://C-SOMEONE-ELSE/profile` raises `mcp.shared.exceptions.MCPError`.
+      2. Run the file.
+      3. Temporarily delete the two lines in `customer_profile` that raise `PermissionError` when the id does not match, run again, and undo the change.
+
+      Then explain why "submitted" with obligations is safe here, and what a real deployment must replace `DEMO_CONTEXT` with.
+    hints:
+      - "`await client.read_resource(uri)` returns an object with `.contents[0].text`."
+      - "`pytest.raises(MCPError)` around the second read."
+    answer: |
+      Append to `tests/test_mcp_server.py`:
+
+      ```python
+      # --- IMP-11 lab: obligations, bad amounts and resource authorisation ------
+      from mcp.shared.exceptions import MCPError  # noqa: E402
+
+
+      async def lab_transfer(client, to_account, amount):
+          return payload(await client.call_tool(
+              "initiate_transfer", {"from_account": "A", "to_account": to_account, "amount": amount}))
+
+
+      async def test_new_payee_and_step_up_are_obligations():
+          async with Client(mcp) as client:
+              r = await lab_transfer(client, "ACC-NEW", 2000)
+          assert r["status"] == "submitted"
+          assert set(r["obligations"]) == {"step_up_auth", "confirm_new_payee"}
+
+
+      @pytest.mark.parametrize("amount", [0, -5])
+      async def test_non_positive_amount_refused(amount):
+          async with Client(mcp) as client:
+              r = await lab_transfer(client, "ACC-SAVINGS-1", amount)
+          assert r["status"] == "refused"
+
+
+      async def test_cannot_read_another_customers_profile():
+          async with Client(mcp) as client:
+              own = await client.read_resource("customer://C-DEMO-1/profile")
+              assert "retail" in own.contents[0].text
+              with pytest.raises(MCPError):
+                  await client.read_resource("customer://C-SOMEONE-ELSE/profile")
+      ```
+
+      Expected results:
+
+      - Clean tree plus the new tests: `6 passed` (2 existing, 4 new).
+      - Without the ownership check in `customer_profile`: `test_cannot_read_another_customers_profile` fails with `DID NOT RAISE MCPError`. Any customer id in the URI is then served.
+
+      Notes:
+
+      - "Submitted" with obligations is not the same as executed. The obligations (`step_up_auth`, `confirm_new_payee`) have to be completed by the customer outside the model's control before the payment runs. A payment above the human-review threshold would come back as `pending_approval`. The demo retail customer cannot reach that threshold, because the 5,000 single-payment limit denies first.
+      - A resource handler needs the same authorisation as a tool. URIs are as easy for the model to fill in as arguments are.
+      - `DEMO_CONTEXT` is a stand-in. A real deployment takes the caller's identity from the transport's authentication, never from tool arguments or resource URIs.
+    references:
+      - "IMP-11 §Defining Tools"
+      - "IMP-11 §Defining Resources"
+    lab:
+      path: code/implementation/python/mcp_server/banking_server.py
+      run: "cd code/implementation/python && pytest -q tests/test_mcp_server.py"
+      goal: "Four new in-process MCP tests pass (6 passed), and removing the profile ownership check makes the authorisation test fail with DID NOT RAISE."
+      requires: [python]
+
+  - id: imp-11-ex3
+    type: design
+    title: "Least-privilege tool sets per agent"
+    level: practitioner
+    minutes: 15
+    prompt: |
+      Your tool registry has these tools:
+
+      | Tool | Effect |
+      |---|---|
+      | `get_account_balance` | read |
+      | `get_transaction_history` | read |
+      | `get_transfer_status` | read |
+      | `initiate_transfer` | moves money |
+      | `freeze_card` | changes account state |
+      | `search_help_articles` | read, no customer data |
+      | `create_complaint` | creates a case record |
+
+      Three agents use the registry: an **FAQ agent** (general questions, no login needed), a **payment assistant** (logged-in customers), and a **complaints intake agent** (logged-in customers).
+
+      Give each agent its tool list. Mark which tools must be `requiresConfirmation`, and which must go through the deterministic policy check before every call. Justify one inclusion and one exclusion for each agent.
+    hints:
+      - "Restricting tools reduces the attack surface."
+    answer: |
+      | Agent | Tools |
+      |---|---|
+      | FAQ | `search_help_articles` only |
+      | Payment assistant | `get_account_balance`, `get_transaction_history`, `get_transfer_status`, `initiate_transfer`, `search_help_articles` |
+      | Complaints intake | `get_transaction_history` (to identify the disputed item), `create_complaint`, `search_help_articles` |
+
+      - **Confirmation required**: `initiate_transfer` (moves money), `freeze_card` (changes state; if offered at all, give it to a card agent or the payment assistant with confirmation), and `create_complaint` (the customer confirms the summary before the case is created).
+      - **Policy check before every call**: all tools that use customer data or change state. The companion `LocalToolPolicy` allows a fixed list of read-only tools for authenticated callers, puts money-moving tools through limits and review thresholds, and denies anything not on either list.
+      - **Example justifications**:
+        - The FAQ agent excludes all customer tools because it serves unauthenticated users.
+        - The payment assistant excludes `create_complaint` so a complaint goes to the agent and process built for it.
+        - The complaints agent excludes `initiate_transfer`, because a refund-by-transfer from a complaints conversation is an obvious manipulation target.
+    references:
+      - "IMP-11 §Tool Registry"
+
+  - id: imp-11-ex4
+    type: design
+    title: "Delegating fraud scoring to another agent"
+    level: advanced
+    minutes: 25
+    prompt: |
+      The payment assistant will delegate fraud scoring to a fraud-analysis agent before any transfer above £1,000. The fraud agent is built by another team, runs as a separate service, and returns `{"risk": "low" | "medium" | "high", "explanation": "..."}`.
+
+      Design the integration. Cover:
+
+      1. authentication between the agents, and authorisation (what the fraud agent may and may not do);
+      2. what the payment assistant does when the fraud agent times out, errors, or returns something malformed;
+      3. how a reviewer will be able to see, later, why a specific transfer was held;
+      4. two chaos tests and one contract test;
+      5. whether you would use an internal service call or the A2A protocol here, and why.
+    hints:
+      - "If the payment agent trusts the fraud agent and the fraud agent is compromised..."
+    answer: |
+      1. **Authentication**: mutual TLS or signed service tokens. Never accept unauthenticated calls between agents. **Authorisation**: the fraud agent gets read-only access to the data it needs for scoring. It cannot call payment tools. The payment assistant's ability to move money must not pass to it through delegation. Apply rate limits on delegation calls to prevent runaway loops.
+      2. **Fail safe**: on timeout, error or malformed output, treat the transfer as unscored. Hold it for a person, or refuse with a clear message. Never allow it. Validate the response strictly (an enum for `risk`), and treat `explanation` as untrusted text that is never passed to the model as instructions. The final decision is still made by deterministic policy, with the fraud score as one input.
+      3. **Audit**: propagate trace context across the delegation (a span such as `agent.delegate` with the target agent), and record the request, the fraud agent's response, its version and the policy decision under one trace ID. The answer to "why was this held?" can then be put together across both agents.
+      4. **Tests**:
+         - Chaos: the fraud agent is unavailable, so the transfer is held, not allowed.
+         - Chaos: the fraud agent responds after the timeout, so the late answer is ignored and the hold stands.
+         - Contract: the response schema (field names and the `risk` enum) is checked in CI against the fraud team's published contract, so a format change breaks the build, not production.
+      5. Both are defensible. The chapter says an internal service call is simpler and easier to audit when both agents are on your own platform. A2A is the better fit when agents are built by different teams or vendors and need a common contract. Here a different team builds the agent but it is in-house, so choose by whether a published, versioned contract and agent discovery are needed. The same controls apply either way.
+    references:
+      - "IMP-11 §Agent-to-Agent Communication"
+      - "IMP-11 §Security Considerations"
+      - "IMP-11 §Testing A2A Flows"

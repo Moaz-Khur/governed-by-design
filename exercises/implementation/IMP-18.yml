@@ -1,0 +1,291 @@
+chapter: IMP-18
+book: implementation
+exercises:
+  - id: imp-18-ex1
+    type: checklist
+    title: "Harden a pod spec"
+    level: foundation
+    minutes: 15
+    prompt: |
+      A team submits this Deployment fragment for the agent orchestrator:
+
+      ```yaml
+      spec:
+        template:
+          spec:
+            serviceAccountName: orchestrator
+            containers:
+              - name: orchestrator
+                image: registry.example.com/orchestrator:latest
+                securityContext:
+                  privileged: false
+                ports:
+                  - containerPort: 8080
+                env:
+                  - name: LLM_API_KEY
+                    value: "sk-live-abc123"
+      ```
+
+      Using the hardening settings the chapter describes, list every change you would ask for
+      before approving it, and give the YAML for the security settings.
+    hints:
+      - "The chapter names settings at both pod and container level."
+      - "Look at the image reference and the env block, not only securityContext."
+    answer: |
+      Changes to ask for:
+
+      1. **Pin the image** to an immutable tag or digest, never `:latest`, so you know exactly
+         what is running and can roll back to it.
+      2. **Secrets out of the manifest**: the API key is in plain text in Git. Use a Secret
+         (`envFrom.secretRef`), populated by Sealed Secrets or an external secret store, and
+         rotate this key because it has been exposed.
+      3. **Pod-level security context**: run as non-root with a fixed user, and use the
+         runtime's default seccomp profile.
+      4. **Container-level security context**: no privilege escalation, read-only root
+         filesystem, drop all capabilities. `privileged: false` alone is not enough.
+      5. **Writable `/tmp`** via an `emptyDir`, because the root filesystem becomes read-only.
+      6. **Do not mount the service account token** unless the app calls the Kubernetes API.
+      7. **Resources and probes**: requests, limits, and readiness and liveness probes (not
+         security settings, but the chapter's base deployment has them and the HPA needs
+         requests to compute utilisation).
+
+      ```yaml
+      spec:
+        template:
+          spec:
+            serviceAccountName: orchestrator
+            automountServiceAccountToken: false
+            securityContext:
+              runAsNonRoot: true
+              runAsUser: 1000
+              runAsGroup: 1000
+              fsGroup: 1000
+              seccompProfile:
+                type: RuntimeDefault
+            containers:
+              - name: orchestrator
+                image: registry.example.com/orchestrator:1.4.2   # or @sha256:...
+                securityContext:
+                  allowPrivilegeEscalation: false
+                  readOnlyRootFilesystem: true
+                  capabilities:
+                    drop: ["ALL"]
+                envFrom:
+                  - secretRef:
+                      name: orchestrator-secrets
+                volumeMounts:
+                  - name: tmp
+                    mountPath: /tmp
+            volumes:
+              - name: tmp
+                emptyDir: {}
+      ```
+
+      Test the read-only root filesystem before production: applications that write elsewhere
+      will fail.
+    references:
+      - "IMP-18 §Base Deployment"
+      - "IMP-18 §Secrets Management"
+
+  - id: imp-18-ex2
+    type: calculation
+    title: "Follow the autoscaler and the disruption budget"
+    level: practitioner
+    minutes: 20
+    prompt: |
+      The orchestrator has this autoscaler and disruption budget:
+
+      ```yaml
+      minReplicas: 3
+      maxReplicas: 20
+      behavior:
+        scaleDown:
+          stabilizationWindowSeconds: 300
+          policies:
+            - { type: Percent, value: 10, periodSeconds: 60 }
+        scaleUp:
+          stabilizationWindowSeconds: 0
+          policies:
+            - { type: Percent, value: 100, periodSeconds: 15 }
+            - { type: Pods, value: 4, periodSeconds: 15 }
+          selectPolicy: Max
+      ---
+      # PodDisruptionBudget
+      minAvailable: 2
+      ```
+
+      Assume the metrics call for 40 replicas throughout a traffic spike, and treat each
+      15-second period separately: the most the autoscaler may add in a period is the larger of
+      "double the replicas at the start of the period" and "add 4 pods".
+
+      1. Starting from 3 replicas, how many replicas are there after each of the first three
+         15-second periods?
+      2. Traffic then falls so that the metrics call for 5 replicas. Roughly how long before the
+         first scale-down happens, and what is the replica count after the first scale-down step
+         from 20?
+      3. During a quiet period the deployment is at 3 replicas. How many orchestrator pods can a
+         node drain evict at once? What would happen to a node drain if someone changed
+         `minReplicas` to 2 and the deployment sat at 2 replicas?
+    hints:
+      - "selectPolicy: Max picks the policy that allows the larger change."
+      - "The scale-down stabilisation window means the autoscaler looks back over the last 300 seconds before reducing."
+    answer: |
+      1. Period 1: max(3 x 2 = 6, 3 + 4 = 7) = **7**. Period 2: max(14, 11) = **14**.
+         Period 3: max(28, 18) = 28, capped at `maxReplicas` = **20**.
+         So 3 -> 7 -> 14 -> 20 within about 45 seconds.
+      2. The 300-second stabilisation window means the autoscaler keeps the highest
+         recommendation from the last 5 minutes, so no scale-down for about **5 minutes** after
+         the drop. The first step may remove 10% of 20 = 2 pods per 60 seconds, giving **18**.
+         Scale-down continues in small steps, which avoids oscillation if traffic returns.
+      3. With 3 replicas and `minAvailable: 2`, at most **1** pod can be voluntarily evicted at a
+         time. With 2 replicas and `minAvailable: 2`, **no** voluntary eviction is allowed, so the
+         drain waits (the eviction is refused) until another replica is running elsewhere. Keep
+         `minReplicas` above `minAvailable`, or node maintenance stalls.
+
+      Note from the chapter: LLM-backed services are often limited by provider latency and rate
+      limits rather than CPU, so scaling out on CPU may not help and can increase calls against
+      a provider rate limit.
+    references:
+      - "IMP-18 §Horizontal Pod Autoscaler"
+      - "IMP-18 §Pod Disruption Budget"
+
+  - id: imp-18-ex3
+    type: lab
+    title: "Catch drift between the residency policy and node affinity"
+    level: advanced
+    minutes: 35
+    prompt: |
+      The UK overlay (`code/implementation/kubernetes/overlays/uk/kustomization.yaml`) does two
+      things with the jurisdiction profile:
+
+      - it builds a ConfigMap from `overlays/uk/uk.yaml`, a copy of
+        `config/jurisdictions/uk.yaml`; `python/tests/test_deploy_config.py` fails if the copy
+        differs from the source;
+      - it patches the Deployment with node affinity on `topology.kubernetes.io/region`, listing
+        the allowed regions **by hand** in the patch:
+
+        ```yaml
+        patches:
+          - target:
+              kind: Deployment
+              name: ai-agent-platform
+            patch: |-
+              - op: add
+                path: /spec/template/spec/affinity
+                value:
+                  nodeAffinity:
+                    requiredDuringSchedulingIgnoredDuringExecution:
+                      nodeSelectorTerms:
+                        - matchExpressions:
+                            - key: topology.kubernetes.io/region
+                              operator: In
+                              values: [uksouth, ukwest, eu-west-2, europe-west2]
+        ```
+
+      In `config/jurisdictions/uk.yaml` the same list is at
+      `jurisdiction.data_residency.allowed_regions`. Nothing checks that the two lists agree.
+
+      1. Add a test `test_region_affinity_matches_allowed_regions` to
+         `code/implementation/python/tests/test_deploy_config.py` that loads both files with
+         `yaml.safe_load`, extracts the region list from the patch (the patch is itself a YAML
+         string), and asserts the lists match (ignore order).
+      2. Run the file.
+      3. Simulate a policy change: remove `ukwest` from `allowed_regions` in **both**
+         `config/jurisdictions/uk.yaml` and `kubernetes/overlays/uk/uk.yaml`, but not from the
+         patch. Run the file again. Then also restore only the overlay copy and run it once more.
+         Undo all changes afterwards.
+    hints:
+      - "CODE_ROOT in the test file points at code/implementation."
+      - "kustomization['patches'][0]['patch'] is a string; yaml.safe_load it to get a list with one JSON-patch operation."
+    answer: |
+      Add to `tests/test_deploy_config.py`:
+
+      ```python
+      def test_region_affinity_matches_allowed_regions():
+          import yaml
+
+          profile = yaml.safe_load((CODE_ROOT / "config" / "jurisdictions" / "uk.yaml").read_text())
+          allowed = profile["jurisdiction"]["data_residency"]["allowed_regions"]
+
+          kustomization = yaml.safe_load((CODE_ROOT / "kubernetes" / "overlays" / "uk" / "kustomization.yaml").read_text())
+          [patch] = [p for p in kustomization["patches"] if p["target"]["kind"] == "Deployment"]
+          [op] = yaml.safe_load(patch["patch"])
+          terms = op["value"]["nodeAffinity"]["requiredDuringSchedulingIgnoredDuringExecution"]["nodeSelectorTerms"]
+          [expr] = [e for t in terms for e in t["matchExpressions"] if e["key"] == "topology.kubernetes.io/region"]
+
+          assert expr["operator"] == "In"
+          assert sorted(expr["values"]) == sorted(allowed)
+      ```
+
+      Step 2: `2 passed`.
+
+      Step 3, both copies changed: `1 failed, 1 passed`. The copy test passes (the two
+      `uk.yaml` files agree) but the new test fails: the profile now says three regions and the
+      scheduler would still accept nodes in `ukwest`. Without the new test this drift would ship
+      silently, and the configuration would claim a residency rule the cluster does not enforce.
+
+      With only the source changed: `2 failed`. Both guards fire.
+
+      Discussion points:
+      - A guard test is the cheap fix. A better design generates the affinity from the profile
+        (for example a kustomize replacement or a small render step in CI), so there is one
+        source of truth.
+      - Node placement is not data residency on its own: managed databases, backups, logs and the
+        model provider's processing location must be checked separately, and the region choice
+        is a legal and contractual decision to confirm with the data protection officer.
+    references:
+      - "IMP-18 §Jurisdiction Overlays"
+    lab:
+      path: code/implementation/python/tests/test_deploy_config.py
+      run: "cd code/implementation/python && pytest -q tests/test_deploy_config.py"
+      goal: "The new test passes on the shipped files and fails when allowed_regions changes without the node-affinity patch being updated."
+      requires: [python]
+
+  - id: imp-18-ex4
+    type: design
+    title: "Egress to the model provider"
+    level: practitioner
+    minutes: 25
+    prompt: |
+      The orchestrator's NetworkPolicy ends with this egress rule, so that the agent can call an
+      external LLM API:
+
+      ```yaml
+      - to:
+          - ipBlock:
+              cidr: 0.0.0.0/0
+              except: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16]
+        ports:
+          - port: 443
+      ```
+
+      A security reviewer says: "If an attacker gets code execution in the pod, or tricks the
+      agent into fetching a URL, this lets data go to any HTTPS server on the internet."
+
+      1. Is the reviewer right? Explain what the rule allows.
+      2. Propose two ways to restrict egress to the named model provider endpoints only, and say
+         what each needs from the platform.
+      3. List three other conditions that must hold for this NetworkPolicy to be an effective
+         control at all.
+    answer: |
+      1. Yes. The rule allows TCP 443 to any address except the private ranges. Any public HTTPS
+         destination is reachable, so the rule stops lateral movement to internal services that
+         are not listed but does not stop exfiltration to the internet.
+      2. Options:
+         - An **egress gateway or forward proxy** that all outbound traffic must use, with an
+           allow-list of provider hostnames; the NetworkPolicy then only allows egress to the
+           proxy. Needs the proxy service and client configuration (for example HTTPS proxy
+           settings) in the app.
+         - A **CNI with FQDN-based policies**, which can express "allow 443 to these DNS names".
+           Needs a network plugin that supports it.
+         (Fixed IP ranges for the provider are fragile: providers change addresses.)
+      3. Any three of:
+         - the cluster's network plugin enforces NetworkPolicy (otherwise the object is ignored);
+         - the namespace and pod selectors match the intended pods (labels are correct);
+         - DNS egress is allowed only to cluster DNS, as in the chapter's policy;
+         - other pods in the namespace are covered too, for example by a default-deny policy, so
+           an unselected pod does not become an open path;
+         - changes to the policy are reviewed, and the decisions are documented and periodically
+           reviewed, as the chapter suggests for operational resilience evidence.
+    references:
+      - "IMP-18 §Network Policy"

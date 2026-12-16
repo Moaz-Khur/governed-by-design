@@ -1,0 +1,217 @@
+chapter: IMP-9
+book: implementation
+exercises:
+  - id: imp-9-ex1
+    type: checklist
+    title: "Safe to log, mask, or never log?"
+    level: foundation
+    minutes: 10
+    prompt: |
+      Sort each field into **safe to log**, **log only masked or bucketed**, or **never log**, following the chapter's logging schema.
+
+      1. `session_id`
+      2. `trace_id`
+      3. customer identifier `C-0048812345`
+      4. customer's full name
+      5. payment amount £234.56
+      6. classified intent `payment_request`
+      7. full account number `12345678`
+      8. the customer's raw message text
+      9. token counts and latency
+      10. policy decision `deny` with its reason
+      11. an exception message containing the request body
+      12. customer's postal address
+    hints:
+      - "Error paths are where personal data most often leaks into logs."
+    answer: |
+      - **Safe to log**: 1 `session_id`, 2 `trace_id`, 6 intent, 9 token counts and latency, 10 policy decision and reason (provided the reason text holds no personal data).
+      - **Masked or bucketed**: 3 customer identifier (for example `****2345`), 5 amount as a bucket (for example `100-500`). Transaction details in general fall here.
+      - **Never log**: 4 full name, 7 full account number, 8 message text that may contain PII, 12 address, and 11 the raw exception carrying the request body. Log a sanitised error type and the trace ID instead, and run masking on error paths as well.
+
+      The chapter's point about error logs: when something fails, developers want to log everything, and those are exactly the logs examined during incidents. Masking must apply on error paths too.
+    references:
+      - "IMP-9 §What to Log"
+      - "IMP-9 §Privacy-Aware Logging"
+
+  - id: imp-9-ex2
+    type: lab
+    title: "Make every retention period declare its basis"
+    level: practitioner
+    minutes: 25
+    prompt: |
+      The chapter says retention values belong in configuration with their basis recorded next to them, because some periods are set by law and others are firm choices. The UK profile (`code/implementation/config/jurisdictions/uk.yaml`) follows a naming convention: every period key ending `_years` or `_days` has a sibling key ending `_basis`, whose value is either `firm-policy` or begins with `regulation:`. For example:
+
+      ```yaml
+      retention:
+        aml_records_years: 5
+        aml_records_basis: "regulation: MLR 2017 reg. 40"
+        agent_audit_log_years: 5
+        agent_audit_log_basis: firm-policy
+        conversation_transcript_days: 90
+        conversation_transcript_basis: firm-policy
+      ```
+
+      Nothing enforces the convention yet. Write a guard test, plus checks that the offline PII redaction removes the identifiers a privacy reviewer cares about.
+
+      1. Append tests to `code/implementation/python/tests/test_jurisdiction.py` (fixtures `uk` and `classifier` are available from `conftest.py`):
+         - the profile has at least one retention period;
+         - every retention period has a `<record>_basis` key, and its value is `firm-policy` or starts with `regulation:`;
+         - after `classifier.anonymize_pii(text)`, none of these survive: the NI number in "My NI number is AB 12 34 56 C", the email in "Email me at jo@example.com", and the sort code in "Sort code 12-34-56".
+      2. Run the file.
+      3. Delete the line `conversation_transcript_basis: firm-policy` from `uk.yaml`, run `pytest -q tests/test_jurisdiction.py tests/test_deploy_config.py`, explain both failures, and restore the line.
+    hints:
+      - "A regex like `^(?P<record>.+)_(years|days)$` gives you the record name."
+      - "`uk.retention` is a plain dict of the YAML block."
+    answer: |
+      Append to `tests/test_jurisdiction.py`:
+
+      ```python
+      # --- IMP-9 lab: every retention period records its basis ------------------
+      import re  # noqa: E402
+
+      PERIOD_KEY = re.compile(r"^(?P<record>.+)_(years|days)$")
+
+
+      def retention_periods(profile):
+          return [k for k in profile.retention if PERIOD_KEY.match(k)]
+
+
+      def test_profile_has_retention_periods(uk):
+          assert retention_periods(uk), "no retention periods configured"
+
+
+      def test_every_retention_period_records_its_basis(uk):
+          for key in retention_periods(uk):
+              basis_key = PERIOD_KEY.match(key)["record"] + "_basis"
+              basis = uk.retention.get(basis_key)
+              assert basis, f"{key} has no {basis_key}"
+              assert basis == "firm-policy" or basis.startswith("regulation:"), f"{basis_key}={basis!r}"
+
+
+      @pytest.mark.parametrize("text,secret", [
+          ("My NI number is AB 12 34 56 C", "AB 12 34 56 C"),
+          ("Email me at jo@example.com", "jo@example.com"),
+          ("Sort code 12-34-56", "12-34-56"),
+      ])
+      def test_identifiers_do_not_survive_anonymisation(classifier, text, secret):
+          assert secret not in classifier.anonymize_pii(text)
+      ```
+
+      Expected results:
+
+      - Clean tree plus the new tests: `11 passed` (6 existing, 5 new).
+      - With the basis line deleted: `test_every_retention_period_records_its_basis` fails with `conversation_transcript_days has no conversation_transcript_basis`. `tests/test_deploy_config.py::test_kubernetes_uk_overlay_profile_matches_source` also fails, because the Kubernetes overlay's copy of the profile no longer matches the source. Any change to the profile has to be copied to `kubernetes/overlays/uk/uk.yaml` as well.
+
+      Why the guard is worth having: a reviewer, an auditor or a team adding a second jurisdiction can tell at once which periods they may change through the firm's own governance (`firm-policy`) and which they may not (`regulation: ...`). The chapter warns that records under a legal retention duty cannot simply be deleted on the transcript schedule. The test checks the *form* of the basis, not that the cited source is right. That still needs a practitioner's review.
+    references:
+      - "IMP-9 §History Retention"
+      - "IMP-9 §PII Tokenisation"
+    lab:
+      path: code/implementation/config/jurisdictions/uk.yaml
+      run: "cd code/implementation/python && pytest -q tests/test_jurisdiction.py"
+      goal: "Five new tests pass (11 passed), and deleting a _basis line from the profile makes the guard fail with a message naming the missing key."
+      requires: [python]
+
+  - id: imp-9-ex3
+    type: design
+    title: "Intent-based minimisation for a new intent"
+    level: practitioner
+    minutes: 20
+    prompt: |
+      The `DataMinimiser` in the chapter maps intents to the customer-context fields the model may see:
+
+      ```python
+      intent_fields = {
+          "balance_query": ["masked_account_id", "balance"],
+          "payment_request": ["masked_account_id", "balance", "recent_payees"],
+          "transaction_history": ["masked_account_id", "recent_transactions"],
+          "general_inquiry": [],
+          "complaint": ["masked_customer_id", "account_tenure"],
+      }
+      allowed_fields = self.intent_fields.get(intent, [])
+      ```
+
+      The `CustomerContext` object holds: `full_name`, `date_of_birth`, `address`, `masked_customer_id`, `masked_account_id`, `full_account_number`, `balance`, `recent_payees`, `recent_transactions` (last 24 months), `card_status`, `account_tenure`, `risk_score`.
+
+      1. The team adds a new intent, `card_freeze` ("freeze my debit card"). Before anyone updates the map, what context does the model get for this intent, and is that safe?
+      2. Propose the field list for `card_freeze`, and justify each field.
+      3. `recent_transactions` holds 24 months. Propose two scoping rules from the chapter for `transaction_history`, with an example of each.
+      4. Which fields should never be in *any* intent's list, and why?
+    hints:
+      - "Look at the default passed to `.get`."
+    answer: |
+      1. `.get(intent, [])` returns an empty list for an unknown intent, so the model gets **no customer data**. This fails safe. The worst case is a less helpful answer, not a data leak. Keep this default; never change it to "all fields".
+      2. `card_freeze`: `masked_account_id` (to confirm which account the card belongs to) and `card_status` (to say whether it is already frozen). The model needs nothing else. The freeze itself is done by a tool whose authorisation comes from the authenticated session, not from context.
+      3. Scoping rules:
+         - **Time limiting**: only the period the question needs, for example the last 30 days, or the month the customer asked about.
+         - **Aggregation or bucketing**: "5 transactions this week averaging £45", or "transactions totalling over £1,000", where exact items are not needed.
+         - **Masking**: masking of account references applies as well.
+      4. Never: `full_account_number` (use masked versions), `full_name`, `date_of_birth` and `address` (not needed for these tasks, and they increase what a leak or provider log would expose), and `risk_score` (an internal assessment that the agent must not reveal, and that the chapter on adversarial customers lists as an extraction target).
+    references:
+      - "IMP-9 §Intent-Based Minimisation"
+      - "IMP-9 §Context Scoping"
+
+  - id: imp-9-ex4
+    type: scenario
+    title: "Designing the erasure job"
+    level: advanced
+    minutes: 25
+    prompt: |
+      Your data protection officer has confirmed the following for an erasure request from customer C-1043, where the right to erasure applies:
+
+      - conversation transcripts and session archives are held under firm policy only, and must be erased;
+      - customer due-diligence and transaction records are under a legal retention duty, and must be kept;
+      - policy-decision audit logs must be kept for the period in the jurisdiction profile, but must not contain message content.
+
+      The platform stores data in: Redis session history (`history:<session_id>:<message_id>`), a session archive table, a token map for PII tokenisation in Redis (`pii:<token>`), the policy audit log, application logs, and the core banking system.
+
+      Design the erasure job. For each store, say keep or erase and how. Say what the job itself should record, and name two tests you would write before launch.
+    hints:
+      - "The chapter's example logs the erasure using a hash of the customer id."
+    answer: |
+      | Store | Action |
+      |---|---|
+      | Redis session history | **Erase** every `history:<session_id>:*` key for the customer's sessions (found through a session-to-customer index). |
+      | Session archives | **Erase** by session ID. |
+      | PII token map (`pii:<token>`) | **Erase** any tokens still live for those sessions. They expire anyway, but erasure should not wait for the TTL. |
+      | Policy audit log | **Keep** for the configured retention. It should already hold only a masked or pseudonymised customer reference and no message content. Confirm this, rather than assume it. |
+      | Application logs | Check. If privacy-aware logging is working they hold no message content. Anything found shows a masking failure: fix it and remove the records under the log-retention process. |
+      | Core banking (CDD, transactions) | **Keep**: under a legal retention duty, outside the job's scope. |
+
+      **What the job records**: the event `data_erasure`, a hash of the customer id (not the id itself), the number of sessions deleted, the stores touched, the time, and who requested and approved the erasure. This is evidence that the request was handled, without bringing back the data that was erased.
+
+      **Tests before launch**:
+      1. Create sessions for two customers, erase one, and check that every history, archive and token key for that customer is gone and the other customer's data is untouched.
+      2. Check that the audit log entries for the erased customer survive, and contain no message text.
+      3. Also useful: the job is idempotent, so running it twice causes no error.
+
+      The chapter's advice applies: build erasure before launch, not when the first request arrives.
+    references:
+      - "IMP-9 §Right to Erasure"
+      - "IMP-9 §History Retention"
+      - "IMP-9 §The Tokenisation Service"
+
+  - id: imp-9-ex5
+    type: scenario
+    title: "Tokens that expire mid-conversation"
+    level: foundation
+    minutes: 10
+    prompt: |
+      Your PII tokeniser replaces names and account numbers with tokens such as `[TOKEN:PERSON:abc123]` before the prompt is sent to the model. It stores the mapping in Redis with a TTL of 60 seconds. The model's reply is detokenised before it is shown to the customer.
+
+      Monitoring shows that about 1 reply in 200 reaches the customer with a raw token in it, for example "I've set up the payment to [TOKEN:PERSON:9f2c...]". The p99.9 end-to-end processing time, including a tool call and a second model call, is 75 seconds.
+
+      1. What is causing this?
+      2. How should the TTL be chosen?
+      3. A colleague suggests removing the TTL so this never happens. Why is that the wrong fix?
+      4. Even with a better TTL, a token will sometimes fail to resolve. What should happen to the reply before the customer sees it?
+    hints:
+      - "Compare the TTL with the processing time."
+    answer: |
+      1. The 60-second TTL is shorter than the slowest requests (p99.9 is 75 seconds), so some mappings expire before detokenisation. The detokeniser then leaves the token in place, which is the intended safe failure.
+      2. Set the TTL above the maximum realistic processing time with a margin, for example 2 to 3 times the p99.9, so 150 to 225 seconds. Review it when the pipeline changes (more tool calls, slower models). Monitor unresolved-token replies.
+      3. Without a TTL the token map becomes a permanent store of personal data. The chapter says expiry is intentional: an unresolved token is better than keeping personal data indefinitely.
+      4. Treat a raw token as an output-filter failure. Detect the `[TOKEN:...]` pattern in the reply, and do not show it. Either rephrase without the value (for example "the payee you selected"), or retry the turn, or hand off to a person. Log the event (without the original value) so the rate can be monitored.
+    references:
+      - "IMP-9 §Why Tokenisation Matters"
+      - "IMP-9 §The Tokenisation Service"

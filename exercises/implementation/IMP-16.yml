@@ -1,0 +1,255 @@
+chapter: IMP-16
+book: implementation
+exercises:
+  - id: imp-16-ex1
+    type: scenario
+    title: "Review a log line before it ships"
+    level: foundation
+    minutes: 15
+    prompt: |
+      A developer proposes this structured log entry, written by the payment agent for every
+      request and sent to the central log platform, which most engineers and analysts can search:
+
+      ```json
+      {
+        "event": "agent_request",
+        "session_id": "s-9f2c",
+        "customer_id": "40129387",
+        "customer_email": "j.smith@example.com",
+        "message": "Pay £450 to my landlord, sort code 20-00-00 account 12345678",
+        "model": "provider/model-x",
+        "prompt_tokens": 812,
+        "completion_tokens": 64,
+        "duration_ms": 1830,
+        "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736"
+      }
+      ```
+
+      1. List the fields that should not be logged as shown, and say what to log instead.
+      2. Which fields are useful and safe to keep for operations?
+      3. Where should the full message go, if the bank needs to be able to reproduce exactly what
+         the customer said in a dispute?
+    hints:
+      - "The chapter: mask sensitive data before logging, not just before display."
+    answer: |
+      1. Fields to change:
+         - `customer_id`: mask (for example `****9387`) for operational logs, or use a keyed hash
+           (HMAC with a key from the secrets manager) in the audit trail. A plain SHA-256 of a
+           short number can be reversed by hashing every possible value.
+         - `customer_email`: drop it. It is not needed for operations.
+         - `message`: drop it from operational logs. It contains a sort code and account number.
+           Log `input_length` instead, as in the chapter's `logRequest`.
+      2. Keep `event`, `session_id`, `model`, `prompt_tokens`, `completion_tokens`,
+         `duration_ms` and `trace_id`. They answer operational questions (cost, latency, which
+         model) and the trace id correlates logs with traces.
+      3. Store the input encrypted in a separate, access-controlled store with its own retention
+         period, and reference it from the audit entry (for example by a keyed hash or record id).
+         Masked or hashed identifiers that can be linked back to a person still need data
+         protection controls, so the log platform's access and retention settings still matter.
+    references:
+      - "IMP-16 §Structured Logging"
+      - "IMP-16 §Audit Trail Implementation"
+
+  - id: imp-16-ex2
+    type: calculation
+    title: "Why a plain hash is not enough"
+    level: practitioner
+    minutes: 10
+    prompt: |
+      An audit log stores `sha256(customer_number)` instead of the customer number. Customer
+      numbers at this bank are exactly 8 decimal digits (00000000 to 99999999). An attacker who
+      obtains the log has a GPU that computes 1,000,000,000 (10^9) SHA-256 hashes per second.
+
+      1. How long does it take, at most, to compute the hash of every possible customer number,
+         and so reverse every entry in the log?
+      2. The bank switches to `HMAC-SHA256(key, customer_number)` with a 256-bit key held in the
+         secrets manager, not in the log platform. What must the attacker now have to reverse an
+         entry, and who can still link entries to customers?
+      3. Does the HMAC make the audit log anonymous? Answer in one sentence.
+    answer: |
+      1. There are 10^8 possible numbers. 10^8 / 10^9 per second = **0.1 seconds**. The hash
+         adds almost no protection for a small identifier space.
+      2. The attacker needs the key as well; without it they cannot compute candidate HMACs to
+         compare. Anyone who holds the key (the bank, through its secrets manager) can still
+         compute the HMAC of a known customer number and find that customer's entries, which is
+         the point: investigators can still use the log.
+      3. No: whoever holds the key can link entries to a customer, so the log still needs data
+         protection controls (the chapter's position is that it remains personal data).
+    references:
+      - "IMP-16 §Audit Trail Implementation"
+
+  - id: imp-16-ex3
+    type: lab
+    title: "Test that LLM spans follow the conventions and carry no prompt"
+    level: practitioner
+    minutes: 35
+    prompt: |
+      The companion LLM gateway (`code/implementation/python/agents/llm_gateway.py`) opens a span
+      for every model call through `inference_span()` in
+      `code/implementation/python/observability/genai_tracing.py`. Following the chapter, the span
+      should be named `{operation} {model}` (for example `chat anthropic/model-x`), have kind
+      `CLIENT`, carry `gen_ai.operation.name`, `gen_ai.provider.name`,
+      `gen_ai.usage.input_tokens` and `gen_ai.usage.output_tokens`, and **not** record prompt or
+      completion text.
+
+      The gateway accepts a fake completion function, so no API key is needed:
+
+      ```python
+      async def fake_completion(**kwargs):
+          return SimpleNamespace(
+              model=kwargs["model"],
+              choices=[SimpleNamespace(message=SimpleNamespace(content="Done."), finish_reason="stop")],
+              usage=SimpleNamespace(prompt_tokens=12, completion_tokens=3),
+          )
+
+      gw = LLMGateway(LLMConfig(default_model="anthropic/model-x"), completion_fn=fake_completion)
+      await gw.complete("My sort code is 12-34-56")
+      ```
+
+      1. Create `code/implementation/python/tests/test_tracing.py`. Install an OpenTelemetry SDK
+         `TracerProvider` with an `InMemorySpanExporter`, then write two tests: one asserting the
+         name, kind and attributes above, and one asserting that the prompt text does not appear
+         in any span attribute.
+      2. Run the new file.
+      3. To check that the second test can fail, temporarily add this line in
+         `LLMGateway.complete`, just before `choice = response.choices[0]`:
+         `span.set_attribute("debug.prompt", json.dumps(messages))`. Rerun, then remove it.
+    hints:
+      - "The SDK packages are in requirements.txt: opentelemetry.sdk.trace and opentelemetry.sdk.trace.export.in_memory_span_exporter."
+      - "Call trace.set_tracer_provider once, at module level, and clear the exporter before each test."
+      - "provider_of('anthropic/model-x') returns 'anthropic'."
+    answer: |
+      `tests/test_tracing.py`:
+
+      ```python
+      from types import SimpleNamespace
+
+      import pytest
+      from opentelemetry import trace
+      from opentelemetry.sdk.trace import TracerProvider
+      from opentelemetry.sdk.trace.export import SimpleSpanProcessor
+      from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
+      from opentelemetry.trace import SpanKind
+
+      from agents.llm_gateway import LLMConfig, LLMGateway
+
+      EXPORTER = InMemorySpanExporter()
+      _provider = TracerProvider()
+      _provider.add_span_processor(SimpleSpanProcessor(EXPORTER))
+      trace.set_tracer_provider(_provider)
+
+      SECRET = "My sort code is 12-34-56"
+
+
+      async def fake_completion(**kwargs):
+          return SimpleNamespace(
+              model=kwargs["model"],
+              choices=[SimpleNamespace(message=SimpleNamespace(content="Done."), finish_reason="stop")],
+              usage=SimpleNamespace(prompt_tokens=12, completion_tokens=3),
+          )
+
+
+      @pytest.fixture(autouse=True)
+      def clear_spans():
+          EXPORTER.clear()
+
+
+      async def test_inference_span_follows_genai_conventions():
+          gw = LLMGateway(LLMConfig(default_model="anthropic/model-x"), completion_fn=fake_completion)
+          await gw.complete(SECRET)
+
+          [span] = EXPORTER.get_finished_spans()
+          assert span.name == "chat anthropic/model-x"
+          assert span.kind is SpanKind.CLIENT
+          assert span.attributes["gen_ai.operation.name"] == "chat"
+          assert span.attributes["gen_ai.provider.name"] == "anthropic"
+          assert span.attributes["gen_ai.usage.input_tokens"] == 12
+          assert span.attributes["gen_ai.usage.output_tokens"] == 3
+
+
+      async def test_prompt_text_is_not_recorded_on_span():
+          gw = LLMGateway(LLMConfig(default_model="anthropic/model-x"), completion_fn=fake_completion)
+          await gw.complete(SECRET)
+
+          [span] = EXPORTER.get_finished_spans()
+          assert all(SECRET not in str(v) for v in span.attributes.values())
+      ```
+
+      Step 2: `2 passed`. The full suite also stays green: the gateway's module-level tracer is
+      a proxy that starts using the SDK provider once it is set.
+
+      Step 3: with the debug attribute added, `test_prompt_text_is_not_recorded_on_span` fails
+      and the conventions test still passes. Remove the line afterwards.
+
+      Why this matters: the chapter treats content capture as opt-in, because prompts in a bank
+      are customer data. A test like this stops a well-meaning debugging change from quietly
+      sending customer messages to the tracing back end, which usually has broad access and its
+      own retention.
+    references:
+      - "IMP-16 §Distributed Tracing"
+      - "IMP-16 §Python Observability"
+    lab:
+      path: code/implementation/python/observability/genai_tracing.py
+      run: "cd code/implementation/python && pytest -q tests/test_tracing.py"
+      goal: "Both new tests pass on the shipped gateway, and the no-prompt test fails when a debug attribute containing the messages is added to the span."
+      requires: [python]
+
+  - id: imp-16-ex4
+    type: design
+    title: "Write the dashboard queries for the metrics that exist"
+    level: practitioner
+    minutes: 25
+    prompt: |
+      The chapter's dashboard queries use metrics such as `agent_requests_total`. The Python
+      services in the companion code export these Prometheus metrics instead:
+
+      | Metric | Type | Labels |
+      |--------|------|--------|
+      | `llm_requests_total` | counter | `model`, `provider`, `status` (`success` or `error`) |
+      | `llm_request_duration_seconds` | histogram | `model`, `provider` |
+      | `llm_tokens_total` | counter | `model`, `type` (`input` or `output`) |
+      | `safety_checks_total` | counter | `result` (`safe` or `unsafe`) |
+
+      Write PromQL for:
+
+      1. the share of LLM calls that did not succeed over the last 5 minutes;
+      2. the 95th percentile LLM latency per model over the last 5 minutes;
+      3. tokens used in the last hour, by model and token type;
+      4. the share of inputs classified unsafe over the last 5 minutes.
+
+      For each, name the audience (operations, finance, compliance or security) that would care
+      most, as the chapter suggests building dashboards per audience.
+    hints:
+      - "histogram_quantile needs the le label kept in the aggregation."
+      - "For a share, divide two sums of rate()."
+    answer: |
+      ```promql
+      # 1. LLM error share (operations)
+      sum(rate(llm_requests_total{status!="success"}[5m]))
+        / sum(rate(llm_requests_total[5m]))
+
+      # 2. p95 latency per model (operations)
+      histogram_quantile(0.95,
+        sum by (le, model) (rate(llm_request_duration_seconds_bucket[5m])))
+
+      # 3. Tokens in the last hour by model and type (finance)
+      sum by (model, type) (increase(llm_tokens_total[1h]))
+
+      # 4. Unsafe input share (security, and compliance for evidence of the control operating)
+      sum(rate(safety_checks_total{result="unsafe"}[5m]))
+        / sum(rate(safety_checks_total[5m]))
+      ```
+
+      All four parse with `promtool check rules` when wrapped as recording rules.
+
+      Points to look for:
+      - In query 2, dropping `le` from the `by` clause breaks `histogram_quantile`.
+      - Query 1 uses `status!="success"` so that any new failure status is counted, which matches
+        the companion alert `LLMErrorRateHigh`.
+      - Query 3 gives tokens, not money: cost needs a price table applied in the gateway (the
+        chapter on monitoring explains why prices should not be hard-coded in PromQL).
+      - Divisions return no data when there is no traffic; dashboards should show that as "no
+        data", not as zero errors.
+    references:
+      - "IMP-16 §Dashboard Queries"
+      - "IMP-16 §Metrics with Micrometer"

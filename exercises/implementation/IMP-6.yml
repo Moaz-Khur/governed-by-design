@@ -1,0 +1,244 @@
+chapter: IMP-6
+book: implementation
+exercises:
+  - id: imp-6-ex1
+    type: scenario
+    title: "An API key in the repository"
+    level: foundation
+    minutes: 10
+    prompt: |
+      A code review finds this line in a commit that was pushed to the team's public repository three days ago:
+
+      ```python
+      os.environ["ANTHROPIC_API_KEY"] = "sk-ant-..."   # temporary, for local testing
+      ```
+
+      The developer offers to remove the line in a new commit. List what should happen, in order, and say what should change so that this cannot happen again.
+    hints:
+      - "Does deleting the line remove the key from the history?"
+    answer: |
+      1. **Treat the key as compromised.** Attackers scan public repositories for credentials, and three days is plenty of time. Removing the line in a new commit does not remove it from the git history.
+      2. **Revoke and rotate the key** with the provider straight away, and issue a new one through the secrets manager.
+      3. **Check usage** on the provider account for the period the key was exposed (unexpected volume, unfamiliar models, spend), and record what you find.
+      4. **Report it** through the firm's security incident process.
+      5. **Clean up**: remove the line, and decide with the security team whether to rewrite the history. Rotation is the control that matters; a history rewrite is optional tidying.
+
+      Prevention:
+
+      - Keys come only from environment variables or a secrets manager. LiteLLM reads provider keys from environment variables by default, so code never needs to set them.
+      - Run secret scanning in CI and as a pre-commit hook.
+      - Use separate low-privilege keys for local development, with spending limits.
+    references:
+      - "IMP-6 §Provider Configuration"
+
+  - id: imp-6-ex2
+    type: lab
+    title: "Pin down the gateway's cache, fallback and retry behaviour"
+    level: practitioner
+    minutes: 35
+    prompt: |
+      The Python LLM gateway (`code/implementation/python/agents/llm_gateway.py`) has three behaviours that the existing tests in `code/implementation/python/tests/test_llm_gateway.py` do not fully cover:
+
+      - the response cache is used only when `temperature == 0`, because a sampled response is not repeatable;
+      - `complete_with_fallback` tries the default model and then each fallback in order, and if all fail it raises the last error rather than returning something made up;
+      - retries happen only for transient errors (rate limits, timeouts, connection failures). A bad request is not retried.
+
+      1. Append three tests to `tests/test_llm_gateway.py`, one for each behaviour. Use fake completion functions that record their calls. The file's `response(content, model)` helper builds a fake response.
+         - Two identical calls with `temperature=0.7`, a cache and `cache_ttl_seconds=60` must reach the model twice.
+         - With models `a/m`, `b/m` and `c/m` all raising `RuntimeError(f"{model} unavailable")` and `max_attempts=1`, the call must raise an error matching `c/m unavailable`, after trying all three in order.
+         - A completion function that raises `ValueError` with `max_attempts=3` must be called exactly once.
+      2. Run the file.
+      3. Check that each test can fail. One at a time, make each change below, run, and undo it:
+         - remove ` and temperature == 0` from the line that sets `use_cache`;
+         - change `retry=retry_if_exception(_is_transient)` to `retry=retry_if_exception(lambda e: True)`.
+    hints:
+      - "The cache needs async `get(key)` and `set(key, value, ex=ttl)`; a dict subclass is enough."
+      - "`pytest.raises(RuntimeError, match=\"c/m unavailable\")` checks both the type and the message."
+    answer: |
+      Append to `tests/test_llm_gateway.py`:
+
+      ```python
+      # --- IMP-6 lab: cache, fallback exhaustion and retry policy ---------------
+      class LabCache(dict):
+          async def get(self, k):
+              return super().get(k)
+
+          async def set(self, k, v, ex=None):
+              self[k] = v
+
+
+      async def test_sampled_calls_are_not_cached():
+          calls = []
+
+          async def fn(**kw):
+              calls.append(kw["model"])
+              return response(model=kw["model"])
+
+          gw = LLMGateway(LLMConfig(default_model="x/m", cache_ttl_seconds=60), completion_fn=fn, cache=LabCache())
+          await gw.complete("same", temperature=0.7)
+          await gw.complete("same", temperature=0.7)
+          assert len(calls) == 2
+
+
+      async def test_all_providers_down_raises_last_error():
+          calls = []
+
+          async def down(**kw):
+              calls.append(kw["model"])
+              raise RuntimeError(f"{kw['model']} unavailable")
+
+          gw = LLMGateway(LLMConfig(default_model="a/m", fallback_models=["b/m", "c/m"], max_attempts=1),
+                          completion_fn=down)
+          with pytest.raises(RuntimeError, match="c/m unavailable"):
+              await gw.complete_with_fallback("hi")
+          assert calls == ["a/m", "b/m", "c/m"]
+
+
+      async def test_bad_request_is_not_retried():
+          calls = []
+
+          async def bad(**kw):
+              calls.append(1)
+              raise ValueError("invalid parameter")
+
+          gw = LLMGateway(LLMConfig(default_model="a/m", max_attempts=3), completion_fn=bad)
+          with pytest.raises(ValueError):
+              await gw.complete("hi")
+          assert len(calls) == 1
+      ```
+
+      Expected results:
+
+      - Clean tree plus the new tests: `7 passed` (4 existing, 3 new).
+      - Caching every call: `test_sampled_calls_are_not_cached` fails. The second call is served from the cache, so the model is called once instead of twice.
+      - Retrying everything: `test_bad_request_is_not_retried` fails (`assert 3 == 1`). The invalid request is sent three times, with backoff waits between attempts.
+
+      Why each behaviour matters:
+
+      - Caching sampled output would replay one random answer to every customer who asks the same question.
+      - Retrying a bad request wastes money and time and can never succeed. Retrying transient errors is what keeps the service available.
+      - When every provider fails, raising lets the caller show a proper fallback (a message, or a hand-off to a person) and lets monitoring count the failure. Returning a made-up or empty answer would hide the outage.
+    references:
+      - "IMP-6 §Resilience Patterns"
+      - "IMP-6 §Fallback Strategies"
+      - "IMP-6 §Building the Gateway Service"
+    lab:
+      path: code/implementation/python/agents/llm_gateway.py
+      run: "cd code/implementation/python && pytest -q tests/test_llm_gateway.py"
+      goal: "Three new tests pass (7 passed in the file), and each fails when the cache or retry rule it protects is broken."
+      requires: [python]
+
+  - id: imp-6-ex3
+    type: design
+    title: "A fallback chain that respects the firm's region policy"
+    level: advanced
+    minutes: 25
+    prompt: |
+      Your firm's jurisdiction profile contains:
+
+      ```yaml
+      data_residency:
+        basis: firm-policy
+        allowed_regions: [uksouth, ukwest, eu-west-2, europe-west2]
+        allow_model_inference_outside_region: false
+      ```
+
+      A colleague proposes this LiteLLM Router configuration for the customer-facing agent, which sends customer messages (after PII tokenisation) to the model:
+
+      | Group | Deployment | Region |
+      |---|---|---|
+      | primary | `azure/chat-prod-uks` | uksouth |
+      | primary | `azure/chat-prod-ukw` | ukwest |
+      | secondary | `bedrock/<model-id>` | us-east-1 |
+      | secondary | `vertex_ai/<model-id>` | europe-west2 |
+      | tertiary | `anthropic/<model-id>` (provider's global endpoint, region not specified) | unknown |
+
+      with `fallbacks=[{"primary": ["secondary"]}, {"secondary": ["tertiary"]}]`.
+
+      1. Which deployments does the firm's own policy allow? Explain each.
+      2. Rewrite the group and fallback structure so that only allowed deployments can ever receive a request.
+      3. Where in the code should the region check be enforced, so that a later configuration change cannot quietly bring back a disallowed deployment? Sketch the check.
+      4. What should happen when every allowed deployment is down?
+    hints:
+      - "Deployments that share a model_name are load-balanced as one group."
+      - "`JurisdictionProfile.region_allowed(region)` exists in the companion code."
+    answer: |
+      1. **Allowed**: `azure/chat-prod-uks` (uksouth), `azure/chat-prod-ukw` (ukwest) and `vertex_ai` in europe-west2. All three regions are in `allowed_regions`. **Not allowed**: `bedrock` in us-east-1 (not on the list) and the global `anthropic` endpoint. An unknown region cannot be shown to be on the list, and with `allow_model_inference_outside_region: false` it must be treated as disallowed.
+      2. For example:
+         - `primary` = the two Azure UK deployments (load-balanced within the group);
+         - `secondary` = Vertex in europe-west2;
+         - `fallbacks=[{"primary": ["secondary"]}]`, and no tertiary group.
+
+         Tokenisation does not change the answer. Free text can still carry personal data that the detector missed, and the region rule here is firm policy whatever the data class.
+      3. Enforce it in the gateway, at the point where the router configuration is built (or where a deployment is chosen), from the jurisdiction profile. Do not rely on reviewers reading the YAML. For example:
+
+         ```python
+         def build_model_list(deployments, profile):
+             allowed = [d for d in deployments if d.region and profile.region_allowed(d.region)]
+             rejected = [d.name for d in deployments if d not in allowed]
+             if rejected:
+                 log.warning("deployments_rejected_by_residency", names=rejected)
+             if not allowed:
+                 raise RuntimeError("no deployment in an allowed region")
+             return [to_litellm_entry(d) for d in allowed]
+         ```
+
+         Back it with a unit test that feeds in a us-east-1 deployment and checks it is excluded.
+      4. Fail visibly. Return a clear customer message pointing to other channels, hand off to a person where possible, raise an alert, and record the incident. Never widen the region set automatically under pressure. If the firm wants an emergency option, that is a governed policy change to the profile, recorded with its basis.
+    references:
+      - "IMP-6 §Circuit Breakers"
+      - "IMP-6 §Provider Configuration"
+
+  - id: imp-6-ex4
+    type: calculation
+    title: "What a retry loop costs"
+    level: practitioner
+    minutes: 15
+    prompt: |
+      Use these illustrative figures (not real provider prices):
+
+      - 40,000 conversations a day;
+      - on average 1.5 model calls per conversation;
+      - on average 1,250 input tokens and 340 output tokens per call;
+      - price £0.003 per 1,000 input tokens and £0.015 per 1,000 output tokens.
+
+      1. Work out the cost per call and the normal daily cost.
+      2. A bug makes 10% of conversations loop, so each of those makes 20 calls instead of 1.5. Token counts per call are unchanged. Work out the extra daily cost and the new total.
+      3. Give two controls from the chapter that would have caught this early, and one reason the gateway's cost figure may not match the invoice.
+    hints:
+      - "Work out the cost of one call first."
+    answer: |
+      1. Cost per call = 1.25 × £0.003 + 0.34 × £0.015 = £0.00375 + £0.0051 = **£0.00885**.
+         Calls a day = 40,000 × 1.5 = 60,000. Daily cost = 60,000 × £0.00885 = **£531.00**.
+      2. Looping conversations = 4,000. Extra calls each = 20 − 1.5 = 18.5, so 4,000 × 18.5 = 74,000 extra calls.
+         Extra cost = 74,000 × £0.00885 = **£654.90**. New total = £531.00 + £654.90 = **£1,185.90** a day, more than double.
+      3. Controls:
+         - Per-call cost logging with trace IDs, aggregated by agent and over time, set up from day one.
+         - Alerts when daily (or hourly) cost goes above a threshold set from your baseline.
+         - Also useful: a cap on model calls per conversation, and retry rules that do not retry bad requests.
+
+         Mismatch with the invoice: the estimate comes from the price table bundled with the library. Providers change prices, and negotiated enterprise rates differ, so reconcile against invoices.
+    references:
+      - "IMP-6 §Cost Tracking"
+
+  - id: imp-6-ex5
+    type: scenario
+    title: "Streaming versus output filtering"
+    level: practitioner
+    minutes: 15
+    prompt: |
+      Product wants token-by-token streaming for the banking assistant, because long answers feel slow. Your output filter checks complete responses for other customers' data, full account numbers and harmful content before release.
+
+      Propose how to support streaming without weakening output filtering. Say what you would buffer, what you would check on the fly, and what happens if a check fails partway through a streamed reply.
+    hints:
+      - "You cannot filter a response you have not received."
+    answer: |
+      A strong answer:
+
+      - Accepts that streaming makes filtering harder: you cannot filter what has not arrived. The companion gateway's `stream()` notes that output checks must run on the assembled text before release.
+      - **Buffer** the first part of the reply (for example, the first sentence or a set number of tokens) and run the full checks on it before anything is shown. Then release in chunks (sentence by sentence), checking each chunk before it goes out.
+      - **Check on the fly** for character-level patterns that must never leave: account-number and sort-code formats, card numbers, NI numbers, phrases from the system prompt. Hold back any chunk that ends partway through a possible match until the match can be decided.
+      - **On failure partway through**: stop the stream, replace what the customer sees with a safe fallback message where the client allows it, log the event for security review, and do not save the unfiltered text to session history.
+      - **Risk-based choice**: stream only low-risk intents (general questions). For account-specific answers and payment confirmations, return the complete filtered response.
+    references:
+      - "IMP-6 §Streaming Responses"

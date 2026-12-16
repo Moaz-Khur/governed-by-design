@@ -1,0 +1,273 @@
+chapter: IMP-13
+book: implementation
+exercises:
+  - id: imp-13-ex1
+    type: scenario
+    title: "The relevance filter that keeps the worst match"
+    level: foundation
+    minutes: 15
+    prompt: |
+      A colleague has written this filter for a retrieval step. It is meant to keep only
+      passages that are relevant enough to show the model:
+
+      ```python
+      results = store.similarity_search_with_score(query, k=4)
+      relevant = [(doc, score) for doc, score in results if score >= 0.7]
+      ```
+
+      The vector store is configured for cosine distance, and `similarity_search_with_score`
+      on this store returns the **cosine distance** (0 means identical direction, larger means
+      less similar). For the query "What is the early repayment charge on the fixed-rate
+      mortgage?" it returns:
+
+      | Passage | What it is about | Score returned |
+      |---------|------------------|----------------|
+      | A | Early repayment charges, fixed-rate mortgage terms | 0.12 |
+      | B | Overpayment allowance on fixed-rate mortgages | 0.25 |
+      | C | Mortgage application checklist | 0.41 |
+      | D | Branch opening hours | 0.78 |
+
+      1. Which passages does the filter keep, and why is that a problem?
+      2. Rewrite the filter so that it keeps passages whose cosine **similarity** is at least 0.7.
+         Which passages are kept now?
+      3. Name one way to stop this class of bug from reaching production.
+    hints:
+      - "Cosine distance is defined as 1 minus cosine similarity."
+      - "Ask whether a higher number means better or worse for this particular method."
+    answer: |
+      1. Only **D** (0.78 >= 0.7) is kept. Because the store returns a distance, where lower is
+         better, the filter keeps the least relevant passage and drops the three relevant ones.
+         The model is then asked about early repayment charges with only branch opening hours as
+         context. The relevance control has been silently inverted.
+      2. Convert distance to similarity before applying the threshold:
+
+         ```python
+         results = store.similarity_search_with_score(query, k=4)
+         relevant = [(doc, 1 - dist) for doc, dist in results if 1 - dist >= 0.7]
+         ```
+
+         Similarities are A 0.88, B 0.75, C 0.59, D 0.22, so **A and B** are kept. Alternatively,
+         call a method that is documented to return normalised relevance scores where higher is
+         better (the chapter's listing uses `similarity_search_with_relevance_scores`), and check
+         that documentation for your store version. `1 - d` is only correct for cosine distance;
+         for other metrics (for example Euclidean distance) the conversion is different.
+      3. Any one of:
+         - a retrieval test set of real queries with known relevant passages, run in CI, that
+           would fail when relevant passages disappear;
+         - a unit test with a fake store that returns known distances and asserts which passages
+           survive the filter;
+         - wrapping the store in one function that always returns similarity, so the conversion
+           lives in one place (the companion `RAGService` clamps relevance scores to 0..1 in one
+           place for the same reason).
+    references:
+      - "IMP-13 §Vector Storage with pgvector"
+      - "IMP-13 §Context Assembly"
+
+  - id: imp-13-ex2
+    type: calculation
+    title: "Weighted reciprocal rank fusion by hand"
+    level: practitioner
+    minutes: 25
+    prompt: |
+      A hybrid retriever merges a vector search and a keyword (BM25) search with weighted
+      reciprocal rank fusion:
+
+      `score(d) = sum over lists i of  w_i / (k + rank_i(d))`
+
+      where `rank_i(d)` starts at 1 for the top result, a document missing from a list
+      contributes nothing for that list, and `k = 60`.
+
+      For the query "SWIFT code for international payments", the two lists are:
+
+      | Rank | Vector search | Keyword search |
+      |------|---------------|----------------|
+      | 1 | P1 | P4 |
+      | 2 | P2 | P5 |
+      | 3 | P3 | P1 |
+      | 4 | P4 | (none) |
+
+      P4 is the passage that contains the exact phrase "SWIFT code".
+
+      1. With weights 0.7 (vector) and 0.3 (keyword), compute the fused score of every passage to
+         six decimal places and give the fused order.
+      2. Keeping the two weights summing to 1, what is the smallest keyword weight (to three
+         decimal places) at which P4 overtakes P1?
+      3. In one or two sentences, explain what this tells you about tuning weights for financial
+         documents with specific terminology.
+    hints:
+      - "P1 appears in both lists, at rank 1 and rank 3. P4 appears at rank 4 and rank 1."
+      - "For part 2, write P4's score minus P1's score as a function of the two weights and set it to zero."
+    answer: |
+      **1. Scores with weights 0.7 / 0.3**
+
+      | Passage | Working | Score |
+      |---------|---------|-------|
+      | P1 | 0.7/61 + 0.3/63 = 0.011475 + 0.004762 | 0.016237 |
+      | P4 | 0.7/64 + 0.3/61 = 0.010938 + 0.004918 | 0.015856 |
+      | P2 | 0.7/62 | 0.011290 |
+      | P3 | 0.7/63 | 0.011111 |
+      | P5 | 0.3/62 | 0.004839 |
+
+      Fused order: **P1, P4, P2, P3, P5**. The passage with the exact phrase comes second.
+
+      **2. Break-even keyword weight**
+
+      Let `v` be the vector weight and `w` the keyword weight.
+
+      P4 - P1 = v(1/64 - 1/61) + w(1/61 - 1/63) = -v(3/3904) + w(2/3843).
+
+      P4 overtakes P1 when w(2/3843) > v(3/3904), that is when
+      w/v > (3 x 3843)/(2 x 3904) = 11529/7808 = 1.4766.
+
+      With v + w = 1: w > 11529/(11529 + 7808) = 11529/19337 = **0.596** (just under 0.6).
+      So at 0.5 / 0.5 P1 still wins, and at 0.4 / 0.6 P4 wins.
+
+      **3. Interpretation**
+
+      Small changes in rank barely move RRF scores because of the `k = 60` constant, so the
+      weights decide close contests. For documents where exact terms matter (product codes,
+      SWIFT, sort code, legal references), the keyword weight may need to be higher than a
+      general-purpose default, and the choice should be tested on a retrieval test set built
+      from real queries rather than set by intuition.
+    references:
+      - "IMP-13 §Hybrid Search"
+
+  - id: imp-13-ex3
+    type: lab
+    title: "Pin down the fusion behaviour with tests"
+    level: practitioner
+    minutes: 25
+    prompt: |
+      The companion code has a dependency-free `reciprocal_rank_fusion(ranked_lists, weights=None, k=60)`
+      in `code/implementation/python/rag/retriever.py`. Its score is
+      `sum_i w_i / (k + rank_i(d))`, with ranks starting at 1. It returns a list of
+      `(doc_id, score)` pairs, highest score first.
+
+      Open `code/implementation/python/tests/test_rag_fusion.py`. It has two tests. Add two more:
+
+      1. `test_weighted_score_matches_formula`: fuse the lists
+         `["p1", "p2", "p3", "p4"]` (vector) and `["p4", "p5", "p1"]` (keyword) with weights
+         `[0.7, 0.3]`, and assert that the scores of `p1` and `p4` equal the values the formula
+         gives (use `pytest.approx`).
+      2. `test_keyword_weight_promotes_exact_match`: with the same two lists, assert that `p1` is
+         ranked first at weights `[0.7, 0.3]` and `[0.5, 0.5]`, and that `p4` is ranked first at
+         `[0.4, 0.6]`.
+
+      Run the tests. Then change the last weights to `[0.45, 0.55]` and run them again. Explain
+      the result.
+    hints:
+      - "The existing file does not import pytest; you need it for pytest.approx."
+      - "p1 is at rank 1 and rank 3; p4 is at rank 4 and rank 1."
+    answer: |
+      Add at the top of `tests/test_rag_fusion.py`:
+
+      ```python
+      import pytest
+      ```
+
+      and at the end:
+
+      ```python
+      def test_weighted_score_matches_formula():
+          fused = dict(reciprocal_rank_fusion([["p1", "p2", "p3", "p4"], ["p4", "p5", "p1"]], weights=[0.7, 0.3]))
+          assert fused["p1"] == pytest.approx(0.7 / 61 + 0.3 / 63)
+          assert fused["p4"] == pytest.approx(0.7 / 64 + 0.3 / 61)
+
+
+      def test_keyword_weight_promotes_exact_match():
+          vector = ["p1", "p2", "p3", "p4"]
+          keyword = ["p4", "p5", "p1"]
+          assert reciprocal_rank_fusion([vector, keyword], weights=[0.7, 0.3])[0][0] == "p1"
+          assert reciprocal_rank_fusion([vector, keyword], weights=[0.5, 0.5])[0][0] == "p1"
+          assert reciprocal_rank_fusion([vector, keyword], weights=[0.4, 0.6])[0][0] == "p4"
+      ```
+
+      Expected output: `4 passed`.
+
+      With `[0.45, 0.55]` in the last assertion, `test_keyword_weight_promotes_exact_match`
+      fails: `p1` is still first. P4 only overtakes P1 when the keyword weight is above about
+      0.596 (11529/19337), so 0.55 is not enough. The test now records a property of the
+      ranking that someone tuning weights can see and reason about, instead of a number buried
+      in configuration.
+
+      Note also the first existing test, `test_documents_in_both_lists_rank_first`: `a` and `c`
+      have exactly the same score there (1/61 + 1/63), so their order depends on how ties are
+      broken. A test that relies on a tie is fragile; if you care about the order of tied
+      documents, add an explicit tie-break.
+    references:
+      - "IMP-13 §Hybrid Search"
+    lab:
+      path: code/implementation/python/tests/test_rag_fusion.py
+      run: "cd code/implementation/python && pytest -q tests/test_rag_fusion.py"
+      goal: "Four tests pass with weights [0.4, 0.6]; with [0.45, 0.55] the promotion test fails because the break-even keyword weight is about 0.596."
+      requires: [python]
+
+  - id: imp-13-ex4
+    type: design
+    title: "The agent quoted last year's product terms"
+    level: advanced
+    minutes: 40
+    prompt: |
+      A retail bank's policy assistant uses RAG over product documents. In October a customer
+      asked about the early repayment charge on a fixed-rate mortgage. The agent quoted 3% from
+      version 3 of the product terms. Version 4, effective from 1 September, sets 2%. Both
+      versions are in the vector store. The ingestion job only ever adds documents; it never
+      changes or removes them. Each chunk has metadata `source` (file name) and `page` only.
+      Retrieved passages are pasted into the prompt, but nothing records which passages were
+      used for which answer.
+
+      Design the changes needed so that:
+
+      1. superseded terms cannot be used to answer a customer;
+      2. after a complaint, the bank can show exactly which document versions the agent saw for
+         a given answer;
+      3. the fix is tested, not assumed.
+
+      Cover ingestion, metadata, query-time filtering, audit, and testing. Say where each control
+      runs (ingestion code, retrieval code, prompt, or model) and why.
+    hints:
+      - "The chapter recommends storing an effective date and a superseded flag in metadata and filtering at query time."
+      - "Which of the controls would still work if the model ignored its instructions?"
+      - "pgvector lets document and embedding updates take part in one database transaction."
+    answer: |
+      A strong answer covers:
+
+      **Ingestion and metadata**
+      - Add metadata to every chunk: document id, version, `effective_from`, `superseded`
+        (or `superseded_by`), document type, approval status, source and page.
+      - When version 4 is ingested, mark every chunk of version 3 as superseded in the same
+        operation. With pgvector the metadata update and the new embeddings can be written in
+        one transaction, so there is no window in which both or neither version is live.
+      - Only approved documents are ingested into the customer-facing collection.
+
+      **Query-time filtering (the control)**
+      - Retrieval applies a metadata filter such as `superseded = false` and
+        `effective_from <= today` before any relevance threshold. This runs in deterministic
+        retrieval code, so it works whatever the model does. A prompt instruction such as
+        "ignore old terms" is not a control: the model cannot reliably tell versions apart and
+        can be manipulated.
+      - Check how your store version represents metadata before relying on the filter
+        (the chapter warns that this is store-dependent).
+
+      **Audit**
+      - For every answer, record the retrieved chunk ids, document ids and versions, relevance
+        scores and the filter used, linked to the trace or session id. The companion `RAGService`
+        already returns `sources` with each answer; persist them with the response.
+      - Storing which versions were used is what lets the bank reconstruct the October answer
+        and respond to the complaint.
+
+      **Testing**
+      - A regression case in the retrieval test set: ingest v3 then v4, ask the October question,
+        assert that no v3 chunk is retrieved and that the answer cites v4.
+      - A unit test for the filter with a fake store.
+      - A test that superseding is atomic (for example, ingestion failure part-way leaves v3 live,
+        not neither).
+
+      **Why it matters**: the chapter's regulatory note links accurate citations of product terms
+      to the FCA's Consumer Duty expectations on consumer understanding. An answer based on
+      superseded terms is a conduct problem as well as a quality defect, and the audit record is
+      the evidence of what happened.
+    references:
+      - "IMP-13 §Document Ingestion"
+      - "IMP-13 §Hybrid Search"
+      - "IMP-13 §Vector Storage with pgvector"

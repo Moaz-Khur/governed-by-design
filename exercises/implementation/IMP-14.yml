@@ -1,0 +1,233 @@
+chapter: IMP-14
+book: implementation
+exercises:
+  - id: imp-14-ex1
+    type: matching
+    title: "What may the client decide?"
+    level: foundation
+    minutes: 10
+    prompt: |
+      A banking web app runs a small classifier and a PII detector in the browser before calling
+      the server. For each item below, say whether it is:
+
+      - **(C) fine on the client**, as an optimisation or an extra layer of defence, or
+      - **(S) must be decided or re-checked on the server**.
+
+      1. Masking a sort code in the message before it is sent.
+      2. Choosing which canned response to show for "What are your opening hours?".
+      3. The `has_pii: false` flag the client sends with each message.
+      4. Whether a £2,000 payment to a new payee may go ahead.
+      5. The `intent: "balance"` hint the client sends with each message.
+      6. Checking the SHA-256 hash of the downloaded model file before loading it.
+      7. Whether the customer is authenticated.
+      8. Detecting PII in the message text the server receives.
+    hints:
+      - "Assume a user can modify any code running in their browser."
+    answer: |
+      | # | Answer | Why |
+      |---|--------|-----|
+      | 1 | C | Masking before sending is good data minimisation and defence in depth, but it is not relied on (see 8). |
+      | 2 | C | A static answer to a non-sensitive question carries little risk if the client gets it wrong. |
+      | 3 | S | A modified client can send `false` with a message full of PII. The server must run its own detection. |
+      | 4 | S | Authorisation is a security decision. The chapter: never rely on client-side classification for authorisation. |
+      | 5 | S (re-check) | The server may use it as a hint, for example to pre-select tools, but must verify it before acting. |
+      | 6 | C | An integrity check protects the honest client from a tampered download. It does not protect the server from a tampered client. |
+      | 7 | S | Identity comes from the server-side session or token, never from a client-supplied field. |
+      | 8 | S | Server-side detection remains essential because an outdated or modified client may skip masking. |
+
+      The general rule from the chapter: client-side processing is a layer of defence, not a
+      replacement for server-side controls.
+    references:
+      - "IMP-14 §Security Considerations"
+      - "IMP-14 §On-Device PII Detection"
+
+  - id: imp-14-ex2
+    type: lab
+    title: "Show that the server trusts a client-supplied field"
+    level: practitioner
+    minutes: 25
+    prompt: |
+      The chapter warns: never trust client-provided classification in security decisions. The
+      companion FastAPI service has a demo endpoint, `POST /api/v1/policy/tool-call`, that takes
+      the caller's context in the request body. Its request model contains this comment:
+
+      ```python
+      class ToolCallIn(BaseModel):
+          tool: str
+          args: dict[str, Any] = {}
+          # In production these come from the authenticated session, not the request body.
+          customer_id: str
+          customer_segment: str | None = None
+          authenticated: bool = False
+          ...
+      ```
+
+      The UK example limits are: retail single payment £5,000 and daily £10,000; business single
+      payment £100,000 and daily £250,000; payments above £10,000 that are within limits are held
+      for human review (`escalate`).
+
+      In `code/implementation/python/tests/test_api.py` (which already has a `client` fixture),
+      add two tests:
+
+      1. `test_server_decision_depends_on_client_supplied_segment`: send the same £20,000
+         `transfer_funds` request twice, once with `"customer_segment": "retail"` and once with
+         `"business"`. Assert the two effects you expect.
+      2. `test_server_redacts_what_a_modified_client_did_not`: post the raw text
+         `"Pay sort code 12-34-56, NI number AB 12 34 56 C"` to `/api/v1/safety/anonymize` and
+         assert that neither identifier survives.
+
+      Run the tests. Then answer: what does test 1 prove about this endpoint, and what would you
+      change before using this pattern behind a real client?
+    hints:
+      - "The existing test_tool_call_policy_endpoint_escalates shows the request shape."
+      - "Retail: £20,000 is over both the single and the daily limit."
+    answer: |
+      Add to `tests/test_api.py`:
+
+      ```python
+      def test_server_decision_depends_on_client_supplied_segment(client):
+          payment = {"tool": "transfer_funds", "args": {"to_account": "ACC-2", "amount": 20000},
+                     "customer_id": "C-1", "authenticated": True}
+          as_retail = client.post("/api/v1/policy/tool-call", json={**payment, "customer_segment": "retail"}).json()
+          as_business = client.post("/api/v1/policy/tool-call", json={**payment, "customer_segment": "business"}).json()
+          assert as_retail["effect"] == "deny"
+          assert as_business["effect"] == "escalate"
+
+
+      def test_server_redacts_what_a_modified_client_did_not(client):
+          raw = "Pay sort code 12-34-56, NI number AB 12 34 56 C"
+          out = client.post("/api/v1/safety/anonymize", json={"text": raw}).json()["anonymized_text"]
+          assert "12-34-56" not in out and "AB 12 34 56 C" not in out
+      ```
+
+      Expected output: `10 passed` (8 existing tests plus the 2 new ones).
+
+      **What test 1 proves**: the policy decision depends on a value the caller chose. A retail
+      customer who edits the request to say `business` turns a deny into an escalation, and with
+      a smaller amount (say £8,000, which is over the retail single limit but under the review
+      threshold) into an allow. The same is true of `authenticated`. The endpoint is a demo of the
+      policy logic, and the comment says so, but the test makes the gap concrete.
+
+      **What to change**: take `customer_id`, `customer_segment`, `authenticated` and payment
+      history from the verified session or token and the bank's own systems on the server, and
+      ignore (or reject) any such fields in the body. Keep a test like test 1, inverted, as a
+      regression test: sending `business` in the body must not change the decision.
+
+      **Test 2** shows the server-side backstop: even if a client skipped masking, the server
+      redacts (here with the offline regex detector; production would use Presidio or a tuned
+      model). This is why client-side masking is defence in depth, not the control.
+    references:
+      - "IMP-14 §Security Considerations"
+      - "IMP-14 §Hybrid Client-Server Flow"
+    lab:
+      path: code/implementation/python/tests/test_api.py
+      run: "cd code/implementation/python && pytest -q tests/test_api.py"
+      goal: "Both new tests pass (10 passed), demonstrating that the demo endpoint's decision follows a client-supplied segment while server-side redaction still catches unmasked identifiers."
+      requires: [python]
+
+  - id: imp-14-ex3
+    type: calculation
+    title: "How much does client-side handling really save?"
+    level: practitioner
+    minutes: 15
+    prompt: |
+      Your web analytics for one month show this split of customer sessions by device capability:
+
+      | Capability | Share of sessions |
+      |------------|-------------------|
+      | WebGPU available | 38% |
+      | WebAssembly only | 47% |
+      | Neither | 15% |
+
+      The design follows the chapter's progressive enhancement: WebGPU clients run the full hybrid
+      flow (local PII detection and local intent classification); WebAssembly-only clients run
+      PII detection only; the rest send everything to the server. Of all queries, 30% are simple
+      intents (balance, hours, location) without PII that the hybrid flow answers locally.
+      Assume every session sends the same number of queries.
+
+      1. What share of all queries still reaches the server?
+      2. What share of queries is PII-masked on the client before it is sent?
+      3. Does the answer to part 2 let you switch off server-side PII detection for those
+         queries? Explain in two or three sentences.
+    hints:
+      - "Only WebGPU clients answer queries locally."
+      - "Both WebGPU and WebAssembly-only clients run PII detection."
+    answer: |
+      1. Queries answered locally = 38% x 30% = 11.4%. Share reaching the server =
+         100% - 11.4% = **88.6%**. The server load saving is modest; this is the kind of figure
+         the chapter's action item (monitor the distribution of client capabilities) is meant to
+         produce before investing further.
+      2. Clients that run PII detection = 38% + 47% = **85%** of sessions, so 85% of queries are
+         masked on the client (if the detector catches everything, which it will not).
+      3. **No.** Client-side detection can be skipped by a modified or outdated client, and its
+         model may miss entities. The server must still detect and redact every message; the
+         client-side layer reduces how often raw PII leaves the device but is not relied on as a
+         control. The 15% of sessions with no client-side capability also send raw text.
+    references:
+      - "IMP-14 §Progressive Enhancement"
+      - "IMP-14 §On-Device PII Detection"
+
+  - id: imp-14-ex4
+    type: design
+    title: "Critique a hybrid client flow"
+    level: advanced
+    minutes: 30
+    prompt: |
+      A team proposes this browser code (simplified) for a banking chat widget:
+
+      ```javascript
+      async init() {
+          // Load both models before the chat opens
+          await Promise.all([this.localModel.init(), this.piiDetector.init()]);
+      }
+
+      async process(query) {
+          const entities = await this.piiDetector.detect(query);
+          const intent = await this.localModel.classify(query);
+          if (["balance", "hours", "location"].includes(intent) && entities.length === 0) {
+              return this.handleLocally(intent);
+          }
+          const masked = this.piiDetector.mask(query, entities);
+          return fetch("/api/v1/agent/chat", {
+              method: "POST",
+              body: JSON.stringify({ message: masked, intent: intent, has_pii: entities.length > 0,
+                                     system_prompt: SYSTEM_PROMPT, segment: this.customerSegment })
+          }).then(r => r.json());
+      }
+      ```
+
+      The models are downloaded from a public CDN. The server reads `intent` to choose which tools
+      the agent may call, and skips its own PII detection when `has_pii` is false.
+
+      Identify at least five problems and propose a fix for each.
+    hints:
+      - "Consider: devices without WebGPU, what the server trusts, what is visible in the page, and where the models come from."
+    answer: |
+      A strong answer identifies most of these:
+
+      1. **No fallback when WebGPU is missing.** `Promise.all` rejects if either model fails to
+         load, so the chat breaks on unsupported devices. Detect capabilities first and degrade to
+         a WebAssembly-only or server-only flow (progressive enhancement).
+      2. **Server trusts `has_pii`.** A modified client can send raw PII with `has_pii: false`.
+         The server must always run its own detection.
+      3. **Server uses the client `intent` to choose tools.** Tool selection affects what the
+         agent can do; a client can claim any intent. Use it only as a hint and re-classify on
+         the server; tool permissions come from server-side policy.
+      4. **`system_prompt` is in the page and sent by the client.** Anything in the browser can be
+         read and changed. Keep system prompts on the server and ignore any sent by the client.
+      5. **`segment` comes from the client.** Customer attributes that affect limits or permissions
+         must come from the authenticated session on the server.
+      6. **Model integrity.** Models from a public CDN should be pinned and checked against a
+         SHA-256 hash (or served from the bank's own origin) before loading.
+      7. **Local classification is itself an input to a model.** The classify prompt embeds the
+         raw query; injected text can steer the intent. The impact is limited (a canned answer),
+         which is why local handling should stay restricted to static, non-sensitive responses.
+      8. **Detector failure.** If `detect` throws or misses entities, raw text is sent. This is
+         acceptable only because the server re-detects (point 2).
+
+      Fixes share one theme from the chapter: client-side work is for privacy and speed on the
+      happy path; every security decision is made and enforced on the server.
+    references:
+      - "IMP-14 §Security Considerations"
+      - "IMP-14 §Progressive Enhancement"
+      - "IMP-14 §WebLLM for Browser-Based Inference"

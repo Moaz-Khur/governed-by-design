@@ -1,0 +1,190 @@
+chapter: IMP-10
+book: implementation
+exercises:
+  - id: imp-10-ex1
+    type: matching
+    title: "Which kill switch?"
+    level: foundation
+    minutes: 10
+    prompt: |
+      The platform has four levels of kill switch: **global**, **agent**, **feature** and **customer** (or segment).
+
+      Choose the narrowest switch that contains each incident, and say why.
+
+      1. A provider-side model update makes every agent on the platform start giving confidently wrong answers about interest rates.
+      2. The payment assistant has started proposing payments to payees the customer never mentioned. The savings and FAQ agents are fine.
+      3. A newly found injection technique lets customers make the payment assistant reveal its tool list, but it cannot get round the payment policy. Balance queries are unaffected.
+      4. Customers using an old app version send malformed session data that makes the agent answer with someone else's first name.
+      5. Monitoring shows unusual behaviour, cause unknown, possibly a data-isolation failure across agents.
+    hints:
+      - "When in doubt about data isolation, the cost of being too narrow is high."
+    answer: |
+      1. **Global**: every agent is affected through a shared dependency.
+      2. **Agent** (the payment assistant): one agent is misbehaving and the others are fine.
+      3. **Feature**: disable the affected capability (for example, tool access in free-text answers, or payment initiation) and keep balance queries running. The policy still holds, so a full agent shutdown is not needed.
+      4. **Customer or segment** (users of the old app version), together with an urgent fix. If the version cannot be identified reliably, go broader.
+      5. **Global**, until the cause is understood. A possible cross-customer data leak with no known cause is a reason to stop everything, then switch back on step by step.
+
+      The switches are checked from most to least restrictive. If the global switch is off, nothing else matters.
+    references:
+      - "IMP-10 §Hierarchical Control"
+
+  - id: imp-10-ex2
+    type: calculation
+    title: "Trace a circuit breaker and a kill switch through an outage"
+    level: practitioner
+    minutes: 20
+    prompt: |
+      The companion Java configuration sets the `llm` circuit breaker to a sliding window of 20 calls, a failure-rate threshold of 50%, 60 seconds in the open state, and 3 calls in half-open. For this exercise, use these simplified rules:
+
+      - The breaker looks at the outcomes of the last 20 calls. Once 20 calls have been recorded, it opens as soon as 50% or more of them are failures.
+      - While open (60 seconds), calls are not attempted and the fallback runs.
+      - Then it goes half-open: the next 3 calls are trial calls. If 50% or more of the trials fail, it opens again for another 60 seconds. Otherwise it closes.
+
+      **Part A.** Calls 1 to 12 succeed. The provider then fails every call from call 13 onwards.
+      1. After which call does the breaker open?
+      2. It opens at 10:00:00, and requests keep arriving at 5 per second. How many requests get the fallback before the first half-open trial? (Ignore the trial calls themselves.)
+      3. The first trials give fail, success, fail. The trials at 10:02:00 give success, success, fail. What happens at each point, and how many seconds in total does the breaker spend open?
+
+      **Part B.** The platform runs 6 instances. Each caches kill-switch state locally with a 5-second TTL. Traffic is 40 requests per second across the platform. An operator activates the agent's kill switch at 14:30:00.
+      4. What is the latest time by which every instance has stopped serving the agent, and at most how many requests could still reach the agent after activation? (Ignore the time to write to the shared store.)
+      5. Repeat with a 30-second TTL. What does the comparison suggest about choosing the TTL?
+    hints:
+      - "After call 20 the window is calls 1 to 20; after call 21 it is calls 2 to 21."
+    answer: |
+      **Part A**
+
+      1. After call 20 the window (calls 1 to 20) has 8 failures (13 to 20), which is 40%. After call 21 (calls 2 to 21) there are 9 failures, 45%. After call 22 (calls 3 to 22) there are 10 failures, **50%**, so it **opens after call 22**.
+      2. 60 s × 5 per second = **300** requests get the fallback.
+      3. At 10:01:00 the trials give 2 failures out of 3 (67%), which is 50% or more, so it **opens again** until 10:02:00. At 10:02:00 the trials give 1 failure out of 3 (33%), so it **closes**. Total time open = 60 + 60 = **120 seconds**.
+
+      **Part B**
+
+      4. Worst case: an instance refreshed its cache just before 14:30:00, so it keeps serving for up to 5 seconds. Every instance has stopped by **14:30:05**. At most 40 × 5 = **200** requests could still reach the agent.
+      5. With a 30-second TTL, every instance has stopped by 14:30:30, and up to 40 × 30 = **1,200** requests could get through. The TTL is the longest time a switch can take to apply, so choose it on purpose (seconds, not minutes) and write it in the runbook. If even 200 requests is too many for a given failure, the guard needs a push mechanism or a direct read of the shared store for that switch.
+
+      These rules are simplified for the exercise. Real circuit-breaker libraries have more settings (for example, a minimum number of calls before the rate is calculated, and time-based windows), so check your library's documentation.
+    references:
+      - "IMP-10 §How Circuit Breakers Work"
+      - "IMP-10 §Configuration Considerations"
+      - "IMP-10 §The Kill Switch Service"
+
+  - id: imp-10-ex3
+    type: lab
+    title: "Guard the alerts that must wake someone up"
+    level: practitioner
+    minutes: 25
+    prompt: |
+      The chapter says to alert immediately when any kill switch is activated and when any circuit breaker opens. The companion Prometheus rules in `code/implementation/monitoring/prometheus/rules/agent-alerts.yml` include:
+
+      ```yaml
+      - alert: CircuitBreakerOpen
+        expr: resilience4j_circuitbreaker_state{state="open"} == 1
+        for: 1m
+        labels:
+          severity: critical
+      - alert: KillSwitchActive
+        expr: max(agent_killswitch_global_active) == 1 or max(agent_killswitch_agents_count) > 0
+        for: 0m
+        labels:
+          severity: critical
+      ```
+
+      (`agent_killswitch_global_active` and `agent_killswitch_agents_count` are the Prometheus names of the Java `KillSwitch` gauges `agent.killswitch.global.active` and `agent.killswitch.agents.count`.)
+
+      Someone could weaken these rules in a later "noise reduction" change without anyone noticing. Write a test that stops that.
+
+      1. Append a parametrised test to `code/implementation/python/tests/test_deploy_config.py` (it defines `CODE_ROOT`) that loads the rules file with PyYAML and checks, for each pair below, that the alert exists, that its `expr` mentions the metric, that its severity is `critical`, and that its `for` is no longer than one minute (accept `0m`, `0s` or `1m`, and treat a missing `for` as `0m`):
+         - `KillSwitchActive` / `agent_killswitch_global_active`
+         - `KillSwitchActive` / `agent_killswitch_agents_count`
+         - `CircuitBreakerOpen` / `resilience4j_circuitbreaker_state`
+      2. Run the file.
+      3. One at a time, make each change below, run, and undo it:
+         - change `KillSwitchActive`'s `for: 0m` to `for: 15m`;
+         - shorten its `expr` to `max(agent_killswitch_global_active) == 1`.
+
+      Explain what the second change would mean in an incident.
+    hints:
+      - "Build a dict of rules by alert name across all groups."
+    answer: |
+      Append to `tests/test_deploy_config.py`:
+
+      ```python
+      # --- IMP-10 lab: kill switches and open circuits page someone at once -----
+      import pytest  # noqa: E402
+      import yaml  # noqa: E402
+
+      ALERT_RULES = CODE_ROOT / "monitoring" / "prometheus" / "rules" / "agent-alerts.yml"
+
+
+      def alert_rules():
+          groups = yaml.safe_load(ALERT_RULES.read_text())["groups"]
+          return {r["alert"]: r for g in groups for r in g["rules"] if "alert" in r}
+
+
+      @pytest.mark.parametrize("name,metric", [
+          ("KillSwitchActive", "agent_killswitch_global_active"),
+          ("KillSwitchActive", "agent_killswitch_agents_count"),
+          ("CircuitBreakerOpen", "resilience4j_circuitbreaker_state"),
+      ])
+      def test_safety_events_alert_immediately(name, metric):
+          rule = alert_rules().get(name)
+          assert rule is not None, f"alert {name} missing"
+          assert metric in rule["expr"]
+          assert rule["labels"]["severity"] == "critical"
+          assert rule.get("for", "0m") in {"0m", "0s", "1m"}, f"{name} waits {rule['for']} before firing"
+      ```
+
+      Expected results:
+
+      - Clean tree plus the test: `4 passed` (1 existing, 3 new cases).
+      - With `for: 15m`: both `KillSwitchActive` cases fail with `KillSwitchActive waits 15m before firing`.
+      - With the shortened `expr`: `test_safety_events_alert_immediately[KillSwitchActive-agent_killswitch_agents_count]` fails, and the other two cases pass.
+
+      What the second change means: only the *global* switch would alert. An operator who disables one misbehaving agent (the agent-level switch in the hierarchy) would do so silently, and the rest of the team, including on-call and risk, would not know an agent was down. The chapter wants every activation to be known.
+
+      Limits: this test checks the rule's structure, not that Prometheus can parse it or that the alert reaches a person. Run `promtool check rules` in CI as well, and test that alerts are delivered by triggering a test activation, as the chapter recommends.
+    references:
+      - "IMP-10 §Alerting Rules"
+      - "IMP-10 §Metrics to Track"
+    lab:
+      path: code/implementation/monitoring/prometheus/rules/agent-alerts.yml
+      run: "cd code/implementation/python && pytest -q tests/test_deploy_config.py"
+      goal: "The alert guard passes on the clean tree and fails when the kill-switch alert is delayed or stops covering per-agent switches."
+      requires: [python]
+
+  - id: imp-10-ex4
+    type: design
+    title: "Critique a kill switch design"
+    level: advanced
+    minutes: 25
+    prompt: |
+      A team proposes this kill switch for a payment agent that runs as 4 replicas behind a load balancer:
+
+      1. The switch is a Rego rule, `deny contains "agent disabled" if data.switches.payment_agent == false`, evaluated at the policy evaluation stage, after input sanitisation and intent classification.
+      2. Switch state is a row in the main PostgreSQL database that also holds sessions and payments.
+      3. Operators flip it with `POST /admin/kill-switch?agent=payment&enabled=false`, which has no authentication "because it is on the internal network".
+      4. No reason is asked for, "so it is quick in an emergency".
+      5. Each replica reads the switch at start-up and keeps it in memory.
+      6. When the switch is off, the agent returns HTTP 503 with an empty body.
+      7. The switch has been tested once, in a unit test.
+
+      Identify the problem with each point and propose a fix.
+    hints:
+      - "A kill switch that depends on the system it is meant to stop is not a kill switch."
+    answer: |
+      1. **Not independent, and placed too late.** It runs inside the AI pipeline. If the pipeline is failing (stuck classifier, exception before the policy stage), the switch is never reached. **Fix**: a guard at the very start of request handling (a filter or middleware with the highest precedence), before any AI code runs.
+      2. **Wrong store.** The main database may be part of the incident that makes you need the switch. **Fix**: a fast, highly available store such as Redis or a feature-flag service, separate from the main database.
+      3. **No authentication.** Anyone on the network can turn the agent off (or back on during an incident). The companion `KillSwitchController` has the same gap, and the companion README flags it. **Fix**: strong authentication, authorisation restricted to named roles, and every call audited.
+      4. **No reason recorded.** **Fix**: require a reason, even a short one, and record who, when, why, scope and previous state, as in the chapter's audit event.
+      5. **State read only at start-up and kept in memory.** Flipping the switch does nothing until a restart, and replicas can disagree. The companion `KillSwitch` is in memory too, and is correct for one instance only. **Fix**: every replica reads the shared store, with a local cache TTL of seconds, stated in the runbook.
+      6. **No fallback.** An empty 503 leaves the customer stuck. **Fix**: a prepared fallback message with contact details filled in from the jurisdiction profile, served from static configuration or a CDN that stays up when the platform is down.
+      7. **Not tested for real.** **Fix**: regular tests in non-production, and periodic production tests in low-traffic windows. These should check activation speed, the fallback content, audit records and that alerts reach on-call. Break the AI components on purpose and check that the switch still works.
+
+      Also add monitoring and an immediate alert on activation, and track fallback response counts.
+    references:
+      - "IMP-10 §Independence from AI Systems"
+      - "IMP-10 §The Kill Switch Service"
+      - "IMP-10 §Activation and Audit"
+      - "IMP-10 §Fallback Responses"
+      - "IMP-10 §Testing Kill Switches"

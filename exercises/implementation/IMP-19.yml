@@ -1,0 +1,242 @@
+chapter: IMP-19
+book: implementation
+exercises:
+  - id: imp-19-ex1
+    type: scenario
+    title: "The alert that can never fire"
+    level: foundation
+    minutes: 15
+    prompt: |
+      A team copies these rules into production Prometheus:
+
+      ```yaml
+      - record: agent:cost:rate1h
+        expr: sum(increase(agent_cost_total[1h])) by (model)
+
+      - alert: CostAnomaly
+        expr: agent:cost:rate1h > (avg_over_time(agent:cost:rate1h[7d]) * 2)
+        for: 1h
+        labels:
+          severity: warning
+      ```
+
+      `promtool check rules` reports success. Three months later a bug causes the agent to loop
+      and spend ten times the usual amount over a weekend. No alert fires. Investigation shows
+      that no service exports a metric called `agent_cost_total`: the gateway only exports
+      token counters.
+
+      1. Why did `promtool check rules` not catch this?
+      2. Why did the alert stay silent rather than fail loudly?
+      3. Propose two changes that would have caught the problem before the weekend.
+    hints:
+      - "What does a PromQL expression return when its input series does not exist?"
+    answer: |
+      1. `promtool check rules` checks syntax and rule structure. It does not know which metrics
+         exist in your environment, so a rule over a metric nobody exports is valid.
+      2. A selector over a missing metric returns no series. `increase` of nothing is nothing,
+         the comparison returns nothing, and an alert with an empty result is simply not
+         firing. Prometheus treats "no data" as "no problem" unless you ask otherwise.
+      3. Any two of:
+         - **Export the metric first**: compute cost in the LLM gateway from a configured price
+           table and export it as a counter, as the chapter recommends, before writing rules on it.
+         - **An `absent()` alert** for every metric an important alert depends on, for example
+           `absent(agent_cost_total)` firing after a few minutes.
+         - **A CI check** that every metric name used in the rules appears in the list of
+           metrics the code exports (or on a test scrape of `/metrics`).
+         - **Unit tests for alerts** with `promtool test rules`, combined with a staging check
+           that the input series exist.
+         - **A token-based backstop alert** on a metric that does exist (for example a sharp rise
+           in `llm_tokens_total`), since tokens drive cost.
+
+      The companion code's monitoring README says explicitly that the code does not export cost
+      metrics, so the cost rules in the chapter are illustrative until you add them.
+    references:
+      - "IMP-19 §Cost Monitoring"
+      - "IMP-19 §Prometheus Recording Rules"
+
+  - id: imp-19-ex2
+    type: calculation
+    title: "Cost alerts and an error budget"
+    level: practitioner
+    minutes: 20
+    prompt: |
+      **Part A: cost anomaly.** The rule is: alert when the hourly cost is more than twice its
+      7-day average, and the condition has held for 1 hour (`for: 1h`). The 7-day average is
+      £40 per hour and stays at £40 for this exercise. Treat each hourly figure below as
+      constant for the whole hour that starts at the time shown:
+
+      | Hour starting | 14:00 | 15:00 | 16:00 | 17:00 | 18:00 |
+      |---------------|-------|-------|-------|-------|-------|
+      | Hourly cost (£) | 75 | 85 | 95 | 90 | 70 |
+
+      1. At what time does the condition first become true, when does the alert start firing,
+         and when does it stop?
+
+      **Part B: budget.** The monthly budget is £20,000 and the rule warns when spend over the
+      last 30 days exceeds 80% of budget.
+
+      2. Spend over the last 30 days is £15,500. Does the warning fire? How much more spend
+         triggers it?
+
+      **Part C: error budget.** The availability SLO is 99.9% of requests without error over 30
+      days. The service handles 12,000,000 requests in 30 days.
+
+      3. How many failed requests does the SLO allow in the window? If 4,800 requests have
+         failed in the first 10 days, what share of the error budget is used?
+    answer: |
+      1. The threshold is 2 x £40 = £80. 14:00 (£75) is below it. The condition becomes true at
+         **15:00**, the alert is pending for an hour and starts **firing at 16:00**, and it
+         **stops at 18:00** when the cost falls to £70.
+      2. 80% of £20,000 = £16,000. £15,500 is 77.5%, so **no warning**. Another **£500** or more
+         (strictly, spend above £16,000) triggers it.
+      3. Allowed failures = 0.1% x 12,000,000 = **12,000**. 4,800 / 12,000 = **40%** of the error
+         budget used in one third of the window, which is a faster burn than even (33%) and
+         worth watching.
+
+      The chapter stresses that these thresholds and SLO figures are examples. The point of the
+      calculation is that every alert threshold should be traceable to a stated objective or
+      budget, which lives in configuration rather than in the rule.
+    references:
+      - "IMP-19 §Cost Monitoring"
+      - "IMP-19 §SLO Definitions"
+
+  - id: imp-19-ex3
+    type: lab
+    title: "Add a recording rule and alert, and validate them"
+    level: practitioner
+    minutes: 25
+    prompt: |
+      The companion Python safety classifier exports a counter `safety_checks_total` with a
+      `result` label of `safe` or `unsafe`. The rules file
+      `code/implementation/monitoring/prometheus/rules/agent-alerts.yml` has one group,
+      `ai-agent-platform`, with six alerting rules and no recording rules.
+
+      1. From the repository root, validate the shipped file:
+
+         ```bash
+         cd code/implementation && docker run --rm -v "$PWD/monitoring/prometheus:/p" \
+           --entrypoint promtool prom/prometheus:latest check rules /p/rules/agent-alerts.yml
+         ```
+
+      2. Add a second group, `ai-agent-safety`, evaluated every 30 seconds, containing:
+         - a recording rule `safety:unsafe_ratio:rate5m`: the share of safety checks with
+           result `unsafe` over 5 minutes;
+         - an alert `SafetyUnsafeRatioHigh` that fires when that ratio is above 0.1 for 15
+           minutes, with severity `warning` and a summary annotation.
+
+         Validate again.
+      3. Make two deliberate mistakes, one at a time, and validate after each: write the
+         duration as `15 minutes`, then delete the closing parenthesis of the second `sum(...)`.
+         Restore the correct version.
+    hints:
+      - "Recording rule names conventionally use colons: level:metric:operations."
+      - "The alert can use the recorded series directly."
+    answer: |
+      Step 1: `SUCCESS: 6 rules found`.
+
+      Step 2: append to the `groups:` list:
+
+      ```yaml
+        - name: ai-agent-safety
+          interval: 30s
+          rules:
+            - record: safety:unsafe_ratio:rate5m
+              expr: |
+                sum(rate(safety_checks_total{result="unsafe"}[5m]))
+                  / sum(rate(safety_checks_total[5m]))
+
+            - alert: SafetyUnsafeRatioHigh
+              expr: safety:unsafe_ratio:rate5m > 0.1
+              for: 15m
+              labels:
+                severity: warning
+              annotations:
+                summary: More than 10% of inputs classified unsafe
+                description: "{{ $value | humanizePercentage }} of inputs failed safety checks over 5 minutes"
+      ```
+
+      Validation: `SUCCESS: 8 rules found`.
+
+      Step 3:
+      - `for: 15 minutes` gives `FAILED` with `unknown unit " minutes" in duration "15 minutes"`.
+      - The missing parenthesis gives `FAILED` with
+        `could not parse expression: ... parse error: unclosed left parenthesis`.
+
+      Both are caught before deployment, which is why the companion CI template runs this check.
+      What it cannot catch is a metric name that no service exports; see the cost-alert
+      exercise. The 0.1 threshold is illustrative: a sudden rise in unsafe inputs could be an
+      attack or a classifier regression, and the runbook should say how to tell them apart.
+    references:
+      - "IMP-19 §Prometheus Recording Rules"
+      - "IMP-19 §Alerting Rules"
+    lab:
+      path: code/implementation/monitoring/prometheus/rules/agent-alerts.yml
+      run: "cd code/implementation && docker run --rm -v \"$PWD/monitoring/prometheus:/p\" --entrypoint promtool prom/prometheus:latest check rules /p/rules/agent-alerts.yml"
+      goal: "promtool reports 8 rules after the new group is added, and reports a clear FAILED message for each deliberate mistake."
+      requires: [docker]
+
+  - id: imp-19-ex4
+    type: design
+    title: "Monitor the policy-enforcement invariant"
+    level: advanced
+    minutes: 35
+    prompt: |
+      The chapter's third SLO is not a percentage: "every action that requires a policy decision
+      receives one, and failures to obtain a decision fail closed. Treat this as an invariant to
+      test and alert on."
+
+      The companion code currently provides:
+
+      - `agent_tool_decisions_total{tool, effect}`: a counter incremented by the orchestrator
+        each time the policy returns `allow`, `deny` or `escalate` for a proposed tool call;
+      - a policy client that returns `deny` with the reason "policy engine unavailable" when OPA
+        cannot be reached;
+      - no counter for tool executions, and no counter for policy-engine errors.
+
+      Design the metrics, alert rules (PromQL is welcome) and tests that would let you show a
+      supervisor that the invariant held over the last quarter. Say what each alert would mean
+      if it fired.
+    hints:
+      - "An invariant violation is 'a money-moving tool ran without a matching allow (or human-approved escalate)'."
+      - "Fail-closed behaviour shows up as denies with a particular reason; how would you count them?"
+    answer: |
+      A strong answer covers:
+
+      **New metrics**
+      - `agent_tool_executions_total{tool}` incremented when a tool actually runs.
+      - `agent_policy_errors_total{reason}` (or an `error` label on decisions) incremented when
+        the policy engine cannot be reached or returns no usable decision.
+      - `agent_escalations_approved_total{tool}` for human approvals, so approved escalations can
+        be reconciled with executions.
+
+      **Alerts**
+      - *Invariant breach*: executions of money-moving tools exceed allows plus approved
+        escalations over a window, for example
+
+        ```promql
+        sum by (tool) (increase(agent_tool_executions_total{tool="transfer_funds"}[15m]))
+          > sum by (tool) (increase(agent_tool_decisions_total{tool="transfer_funds",effect="allow"}[15m]))
+            + sum by (tool) (increase(agent_escalations_approved_total{tool="transfer_funds"}[15m]))
+        ```
+
+        Meaning: something ran without a decision. Critical; consider the kill switch.
+        (Counters across a window are approximate; reconcile exactly from audit logs, see below.)
+      - *Policy engine failing*: `increase(agent_policy_errors_total[5m]) > 0`. Meaning: the
+        system is failing closed, customers are being refused, and the policy engine needs
+        attention. This is the expected behaviour, but it is an availability problem.
+      - *Missing data*: `absent(agent_tool_decisions_total)` while traffic exists. Meaning: the
+        evidence is not being produced.
+
+      **Tests**
+      - Unit tests that the policy client denies on connection errors, empty results and
+        unknown effects.
+      - An orchestrator test that a tool cannot run without a decision.
+      - `promtool test rules` cases for each alert.
+
+      **Evidence for the quarter**: metrics are aggregates and are usually retained for a
+      limited time. The audit log (one record per decision and per execution, with trace ids)
+      is the primary evidence; a periodic reconciliation job that matches every execution to a
+      decision, with its results retained, turns the invariant into a documented control.
+    references:
+      - "IMP-19 §SLO Definitions"
+      - "IMP-19 §Custom Metrics"

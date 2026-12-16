@@ -1,0 +1,263 @@
+chapter: IMP-5
+book: implementation
+exercises:
+  - id: imp-5-ex1
+    type: calculation
+    title: "Work out the policy decision by hand"
+    level: foundation
+    minutes: 20
+    prompt: |
+      The companion payment policy (`policies/payment/limits.rego`) reads its numbers from a jurisdiction profile. The UK example profile, which uses illustrative values for a fictional bank, has:
+
+      | Segment | Single-payment limit (GBP) | Daily limit (GBP) |
+      |---|---|---|
+      | default | 1,000 | 5,000 |
+      | retail | 5,000 | 10,000 |
+      | premium | 25,000 | 50,000 |
+      | business | 100,000 | 250,000 |
+
+      - Human-review threshold: 10,000. A payment *above* this is escalated for a person to approve.
+      - Step-up authentication threshold: 1,000. A payment *above* this carries the obligation `step_up_auth`.
+      - A payment to a new recipient carries the obligation `confirm_new_payee`.
+
+      The policy works like this:
+
+      - It **denies** if the customer is not authenticated, if the amount is not positive, if the amount is above the segment's single limit, or if `daily_total + amount` is above the daily limit. An unknown segment uses `default`.
+      - It **escalates** if nothing denies, the action is `payment.initiate`, and the amount is above the review threshold.
+      - It **allows** only if the action is `payment.initiate` and nothing denies or escalates.
+      - Otherwise the decision is **deny** with the reason "no matching rule" (default deny).
+      - Allow and escalate decisions carry any obligations. Deny decisions carry none.
+
+      For each input, give the effect and any obligations. All are authenticated with `daily_total` 0 and a known recipient unless stated otherwise.
+
+      1. retail, `payment.initiate`, 50
+      2. retail, `payment.initiate`, 2,000, new recipient
+      3. retail, `payment.initiate`, 3,000, `daily_total` 8,000
+      4. business, `payment.initiate`, 20,000
+      5. segment `student`, `payment.initiate`, 1,500
+      6. premium, `payment.initiate`, 10,000
+      7. retail, action `account.close`, amount 1
+      8. retail, `payment.initiate`, 6,000, **not** authenticated (list every reason)
+    hints:
+      - "'Above' means strictly greater than."
+      - "Check deny conditions first; escalation only applies if nothing denies."
+    answer: |
+      | # | Effect | Obligations | Working |
+      |---|---|---|---|
+      | 1 | allow | none | 50 is within 5,000 and 10,000, and not above 1,000 |
+      | 2 | allow | `confirm_new_payee`, `step_up_auth` | 2,000 > 1,000, and the recipient is new |
+      | 3 | deny | none | 8,000 + 3,000 = 11,000 > 10,000 daily limit |
+      | 4 | escalate | `step_up_auth` | Within the business limits; 20,000 > 10,000 review threshold |
+      | 5 | deny | none | Unknown segment uses default: 1,500 > 1,000 single limit |
+      | 6 | allow | `step_up_auth` | 10,000 is not above 10,000, so no escalation; 10,000 > 1,000 |
+      | 7 | deny | none | Nothing denies or escalates, but `allow` needs `payment.initiate`, so default deny: "no matching rule" |
+      | 8 | deny | none | Two reasons: "amount 6000 exceeds single-payment limit of 5000 GBP" and "customer not authenticated" |
+
+      You can check these with `opa eval` against the companion code, for example:
+
+      ```bash
+      cd code/implementation
+      echo '{"action":"payment.initiate","authenticated":true,"customer_segment":"premium","amount":10000,"daily_total":0,"is_new_recipient":false}' \
+        | docker run --rm -i -v "$PWD":/w -w /w openpolicyagent/opa:latest \
+          eval -f raw -d policies -d config/jurisdictions/uk.yaml --stdin-input 'data.payment.limits.decision'
+      # {"effect":"allow","obligations":["step_up_auth"],"reasons":[]}
+      ```
+
+      Case 8 shows why `deny` is a *set* of reasons: the customer and the auditor see every reason at once, not just the first one found.
+    references:
+      - "IMP-5 §Rego Policy Structure"
+      - "IMP-5 §The Policy Engine"
+
+  - id: imp-5-ex2
+    type: lab
+    title: "Test the review-threshold boundary"
+    level: foundation
+    minutes: 20
+    prompt: |
+      Boundaries are where policy bugs hide. A `>` written as `>=` changes who gets escalated, and the existing tests in `code/implementation/policies/payment/limits_test.rego` do not test the human-review threshold at its exact value.
+
+      1. Run the OPA tests on the clean tree (command below) and note the count.
+      2. Add three tests to the end of `limits_test.rego`, using the existing `base` input and `object.union`:
+         - a **premium** payment of exactly 10,000 is allowed, with obligations exactly `["step_up_auth"]`;
+         - a premium payment of 10,000.01 is escalated;
+         - a retail payment of exactly 1,000 has no obligations.
+      3. Run the tests again.
+      4. Now change `payment_amount_threshold` in `code/implementation/config/jurisdictions/uk.yaml` from `10000` to `9000`, run the tests, and explain the result. Then change it back.
+
+      Why use the premium segment for the first two tests rather than retail?
+    hints:
+      - "The tests run with the UK profile loaded as `data.jurisdiction`."
+      - "Retail's single-payment limit is 5,000."
+    answer: |
+      Add to `policies/payment/limits_test.rego`:
+
+      ```rego
+      # Lab: human-review boundary for a premium customer (single limit 25,000).
+      test_premium_at_review_threshold_allowed_with_step_up if {
+          d := limits.decision with input as object.union(base, {"amount": 10000, "customer_segment": "premium"})
+          d.effect == "allow"
+          d.obligations == ["step_up_auth"]
+      }
+
+      test_premium_just_over_review_threshold_escalates if {
+          d := limits.decision with input as object.union(base, {"amount": 10000.01, "customer_segment": "premium"})
+          d.effect == "escalate"
+      }
+
+      test_step_up_threshold_is_exclusive if {
+          d := limits.decision with input as object.union(base, {"amount": 1000})
+          d.obligations == []
+      }
+      ```
+
+      Expected results:
+
+      - Clean tree: `PASS: 17/17`.
+      - With the three tests: `PASS: 20/20`.
+      - With the threshold at 9,000: `test_premium_at_review_threshold_allowed_with_step_up: FAIL`, then `PASS: 19/20` and `FAIL: 1/20`. A 10,000 payment is now above the review threshold and is escalated. The 10,000.01 test still passes, because that payment is escalated either way.
+
+      Why premium: a retail payment of 10,000 is already denied by the 5,000 single-payment limit, so it never reaches the escalation rule. The test would pass or fail for the wrong reason. The premium limit (25,000) is above the review threshold, so the boundary can actually be seen.
+
+      The failing run also shows the chapter's "limits as data" point: you changed a firm-policy value without touching any Rego, and a test whose expectations were written for the old value caught it. In a real change you would update the test and the value together, in one reviewed commit. If you also run the Python suite, remember that `kubernetes/overlays/uk/uk.yaml` must match the profile; `tests/test_deploy_config.py` checks this.
+    references:
+      - "IMP-5 §Rego Policy Structure"
+      - "IMP-5 §Policy Lifecycle"
+    lab:
+      path: code/implementation/policies/payment/limits_test.rego
+      run: "cd code/implementation && docker run --rm -v \"$PWD\":/w -w /w openpolicyagent/opa:latest test policies config/jurisdictions/uk.yaml -v"
+      goal: "Three new boundary tests pass (20/20), and lowering the review threshold to 9,000 makes exactly one of them fail."
+      requires: [opa, docker]
+
+  - id: imp-5-ex3
+    type: lab
+    title: "Add a deny rule for foreign-currency payments"
+    level: advanced
+    minutes: 35
+    prompt: |
+      The payment agent should only initiate payments in the jurisdiction's own currency (`data.jurisdiction.currency`, which is `GBP` in the UK profile). Some callers already send an optional `currency` field. Callers that do not send it are assumed to mean the jurisdiction currency.
+
+      Work test-first:
+
+      1. Add two tests to `code/implementation/policies/payment/limits_test.rego`:
+         - an authenticated retail payment of 50 with `"currency": "EUR"` has effect `deny`, and its reasons include exactly the string `currency EUR not accepted; payments must be in GBP`;
+         - the same payment with `"currency": "GBP"` is allowed.
+      2. Run the OPA tests and confirm that only the EUR test fails.
+      3. Add a rule to `code/implementation/policies/payment/limits.rego` that makes it pass, without hard-coding `GBP` and without breaking callers that omit `currency`.
+      4. Run the tests again. Then apply OPA's standard formatting and check it, from `code/implementation`:
+         `docker run --rm -u "$(id -u):$(id -g)" -v "$PWD":/w -w /w openpolicyagent/opa:latest fmt -w policies`, followed by the same command with `fmt -l policies`, which should print nothing.
+
+      Then answer: why add this as another `deny contains ...` rule instead of adding a condition to `allow`?
+    hints:
+      - "`object.get(input, \"currency\", j.currency)` gives a default when the field is missing."
+      - "`sprintf` builds the message from the input and `j.currency`."
+    answer: |
+      Tests, appended to `limits_test.rego`:
+
+      ```rego
+      # Lab: payments must be in the jurisdiction's currency.
+      test_foreign_currency_denied if {
+          d := limits.decision with input as object.union(base, {"amount": 50, "currency": "EUR"})
+          d.effect == "deny"
+          "currency EUR not accepted; payments must be in GBP" in d.reasons
+      }
+
+      test_matching_currency_allowed if {
+          d := limits.decision with input as object.union(base, {"amount": 50, "currency": "GBP"})
+          d.effect == "allow"
+      }
+      ```
+
+      With only the tests: `test_foreign_currency_denied: FAIL`, then `PASS: 18/19` and `FAIL: 1/19`. The GBP test passes already.
+
+      Rule, added to `limits.rego` next to the other `deny` rules:
+
+      ```rego
+      deny contains msg if {
+          cur := object.get(input, "currency", j.currency)
+          cur != j.currency
+          msg := sprintf("currency %v not accepted; payments must be in %v", [cur, j.currency])
+      }
+      ```
+
+      With the rule: `PASS: 19/19`. All earlier tests still pass, because inputs without `currency` default to `j.currency`. `opa fmt -w` converts the indentation to the tabs OPA uses as standard, after which `opa fmt -l policies` prints nothing.
+
+      Why a `deny` rule and not a condition on `allow`:
+
+      - **Explanations.** A `deny` rule adds a readable reason to the decision. A failed `allow` condition only produces the generic "no matching rule", which tells neither the customer nor the auditor what went wrong.
+      - **Precedence.** `decision` returns deny whenever `count(deny) > 0`, so the new rule also overrides escalation. A EUR payment above the review threshold is denied, not sent to a person to approve.
+      - **Data, not constants.** Using `j.currency` keeps the policy reusable across jurisdictions.
+    references:
+      - "IMP-5 §Rego Policy Structure"
+      - "IMP-5 §Policy Lifecycle"
+    lab:
+      path: code/implementation/policies/payment/limits.rego
+      run: "cd code/implementation && docker run --rm -v \"$PWD\":/w -w /w openpolicyagent/opa:latest test policies config/jurisdictions/uk.yaml -v"
+      goal: "The EUR test fails first (18/19), then passes once the deny rule is added (19/19) with every existing test still green."
+      requires: [opa, docker]
+
+  - id: imp-5-ex4
+    type: scenario
+    title: "Fail open or fail closed?"
+    level: practitioner
+    minutes: 15
+    prompt: |
+      During a load test the OPA sidecar sometimes takes more than 2 seconds to respond, and the Python client times out. A developer proposes this change to the tool-policy client, "so customers are not blocked by our own infrastructure":
+
+      ```python
+      try:
+          response = self.client.post(self.url, json=payload)
+          result = response.json()["result"]
+      except Exception:
+          return PolicyDecision(Effect.ALLOW, ("policy engine unavailable",))
+      ```
+
+      Separately, a second policy (fraud screening) is being added. The developer proposes that when the limits policy says *allow* and the fraud policy says *escalate*, the overall result should be *allow*, "because the limits policy is the authoritative one".
+
+      Respond to both proposals.
+    hints:
+      - "What would an attacker do if they knew a slow policy engine meant 'allow'?"
+    answer: |
+      **First proposal: reject it.** The client must fail closed. If OPA cannot be reached, times out, or returns no decision, the request is denied. The companion `OpaToolPolicy` does exactly this ("policy engine unavailable: ..." with effect `deny`), and its test `test_opa_client_fails_closed` checks it. Failing open turns any outage, or any way an attacker can slow the policy engine, into a way around every limit. Deal with the latency directly: run OPA as a sidecar close to the caller, measure its latency, size it for the load, and alert on timeouts. Customers are better served by a clear "please try again or use another channel" message than by an unchecked payment.
+
+      **Second proposal: reject it.** The engine evaluates every applicable policy and returns the *most restrictive* decision. Any deny gives deny. Otherwise any escalate gives escalate. Restrictive policies are never overridden by permissive ones. A fraud escalation must reach a person. If the fraud policy produces too many escalations, tune that policy. Do not let another policy outvote it.
+    references:
+      - "IMP-5 §The Policy Engine"
+      - "IMP-5 §Rego Policy Structure"
+
+  - id: imp-5-ex5
+    type: checklist
+    title: "What a policy decision audit record must hold"
+    level: practitioner
+    minutes: 15
+    prompt: |
+      Your team logs each policy evaluation as:
+
+      ```json
+      {"time": "2026-11-03T10:15:02Z", "result": "deny"}
+      ```
+
+      An auditor asks why customer C-1043's payment of £6,200 on 3 November was refused, and whether the same rule set applied to every payment that day.
+
+      Write a checklist of the fields and properties the audit record and its storage need, so that you could answer the auditor from the records alone. Mark any field that should be minimised or masked, and say where the retention period comes from.
+    hints:
+      - "The chapter lists seven things to record for each evaluation."
+    answer: |
+      Per evaluation:
+
+      - [ ] **Timestamp** (UTC, precise).
+      - [ ] **Request or trace identifier**, to link to the conversation and the downstream payment.
+      - [ ] **Policy identifier and version** (for example `payment.limits` at a given commit or bundle revision). This is what lets you show the same rule set applied all day.
+      - [ ] **Context summary**: the key inputs, such as action, amount, segment, daily total, authentication status and jurisdiction profile id. Minimise it: a masked or pseudonymised customer reference, not names or full account numbers.
+      - [ ] **Decision effect**: allow, deny, escalate (or modify, where used).
+      - [ ] **Matched rules and reasons**, for example "amount 6200 exceeds single-payment limit of 5000 GBP".
+      - [ ] **Obligations** attached, such as step-up or payee confirmation.
+
+      Storage properties:
+
+      - [ ] **Tamper-evident** storage (for example append-only, with integrity checks), because the records may be needed as evidence.
+      - [ ] **Access controls** and a record of who read the logs.
+      - [ ] **Retention** taken from the jurisdiction profile (`retention.agent_audit_log_years` in the companion code, recorded there with its basis), set by the firm from its record-keeping obligations. Not hard-coded.
+      - [ ] **Context kept small**, because over-detailed context in policy logs is itself a data-leak risk.
+    references:
+      - "IMP-5 §Audit Trail"
+      - "IMP-5 §Building the Policy Context"

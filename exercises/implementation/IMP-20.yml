@@ -1,0 +1,252 @@
+chapter: IMP-20
+book: implementation
+exercises:
+  - id: imp-20-ex1
+    type: matching
+    title: "Match runbooks to the alerts that page you"
+    level: foundation
+    minutes: 15
+    prompt: |
+      A runbook is only useful if the alert that wakes the on-call engineer leads to it. Your
+      runbook library has entries headed with these alert names:
+
+      - **HighErrorRate**: error rate above 5% for 5 minutes
+      - **KillSwitchActivated**: manual or automatic kill switch engaged
+      - **AdversarialActivityDetected**: prompt injection or jailbreak attempts detected
+      - **CostAnomaly**: hourly cost above twice the weekly average
+      - **CircuitBreakerOpen**: a downstream circuit breaker has opened
+
+      Your Prometheus rules file defines exactly these alerts:
+
+      | Alert | Condition (summary) |
+      |-------|---------------------|
+      | `LLMErrorRateHigh` | LLM error or fallback share above 5% for 5 minutes |
+      | `LLMLatencyHigh` | LLM p95 latency above 10 seconds for 10 minutes |
+      | `ToolCallDenialSpike` | more than 20% of tool calls denied by policy for 10 minutes |
+      | `CircuitBreakerOpen` | a Resilience4j circuit breaker is open for 1 minute |
+      | `KillSwitchActive` | global kill switch on, or any per-agent kill switch on |
+      | `InjectionAttemptsSpike` | injection pattern matches above 0.5 per second for 10 minutes |
+
+      1. Match each runbook to the alert that should open it.
+      2. Which runbook has no alert, and which alerts have no runbook?
+      3. What would you change so that this cannot drift again?
+    answer: |
+      1. Matches:
+         - HighErrorRate -> `LLMErrorRateHigh`
+         - KillSwitchActivated -> `KillSwitchActive`
+         - AdversarialActivityDetected -> `InjectionAttemptsSpike`
+         - CircuitBreakerOpen -> `CircuitBreakerOpen` (the only exact name match)
+      2. **CostAnomaly** has no alert in the rules file (and the code exports no cost metric to
+         build one on). **`LLMLatencyHigh`** and **`ToolCallDenialSpike`** have no runbook, so an
+         engineer paged by them has nothing to follow.
+      3. Use the alert name as the runbook's key and link them both ways: add a `runbook_url`
+         annotation to every alert, and add a CI check that every alert has a runbook and every
+         runbook names an existing alert. Review both together whenever either changes.
+
+      Note: in the companion code the runbook titles in the chapter and the rule names differ in
+      exactly this way, which makes it a realistic exercise. The fix belongs in your own
+      repository, not just in documentation.
+    references:
+      - "IMP-20 §The Purpose of Runbooks"
+      - "IMP-20 §Runbook: High Error Rate"
+      - "IMP-20 §Runbook: Cost Anomaly"
+
+  - id: imp-20-ex2
+    type: lab
+    title: "Prove the kill-switch alert fires, with a promtool unit test"
+    level: practitioner
+    minutes: 30
+    prompt: |
+      The kill-switch runbook starts when this alert fires (from
+      `code/implementation/monitoring/prometheus/rules/agent-alerts.yml`):
+
+      ```yaml
+      - alert: KillSwitchActive
+        expr: max(agent_killswitch_global_active) == 1 or max(agent_killswitch_agents_count) > 0
+        for: 0m
+        labels:
+          severity: critical
+        annotations:
+          summary: A kill switch is engaged
+          description: "Global or per-agent kill switch is active; follow the IMP-20 runbook"
+      ```
+
+      `promtool test rules` runs alert rules against synthetic time series and compares the
+      alerts with what you expect.
+
+      1. Create `code/implementation/monitoring/prometheus/tests/killswitch_test.yml` (a new
+         `tests` folder, **not** inside `rules/`, because the local Prometheus loads every
+         `rules/*.yml` file as a rule file). It should load `../rules/agent-alerts.yml` and
+         describe this scenario, sampled every minute: the global switch is off throughout
+         (`0 0 0 0 0`); the per-agent count is `0 0 1 1 0` (one agent switched off at minute 2,
+         restored at minute 4). Assert: no alert at 1 minute, the alert with its labels and
+         annotations at 3 minutes, no alert at 4 minutes.
+      2. Run it:
+
+         ```bash
+         cd code/implementation && docker run --rm -v "$PWD/monitoring/prometheus:/p" \
+           --entrypoint promtool prom/prometheus:latest test rules /p/tests/killswitch_test.yml
+         ```
+
+      3. Change `alertname` in your test to `KillSwitchActivated` (the name a runbook might use)
+         and run it again. Explain the output, then change it back.
+    hints:
+      - "A test file has rule_files, evaluation_interval and a list of tests, each with interval, input_series and alert_rule_test."
+      - "exp_alerts: [] asserts that the alert is not firing."
+    answer: |
+      `monitoring/prometheus/tests/killswitch_test.yml`:
+
+      ```yaml
+      rule_files:
+        - ../rules/agent-alerts.yml
+
+      evaluation_interval: 1m
+
+      tests:
+        - interval: 1m
+          input_series:
+            - series: 'agent_killswitch_global_active{instance="platform-1"}'
+              values: '0 0 0 0 0'
+            - series: 'agent_killswitch_agents_count{instance="platform-1"}'
+              values: '0 0 1 1 0'
+          alert_rule_test:
+            - eval_time: 1m
+              alertname: KillSwitchActive
+              exp_alerts: []
+            - eval_time: 3m
+              alertname: KillSwitchActive
+              exp_alerts:
+                - exp_labels:
+                    severity: critical
+                  exp_annotations:
+                    summary: A kill switch is engaged
+                    description: "Global or per-agent kill switch is active; follow the IMP-20 runbook"
+            - eval_time: 4m
+              alertname: KillSwitchActive
+              exp_alerts: []
+      ```
+
+      Step 2 output: `Processing test file: /p/tests/killswitch_test.yml` then `SUCCESS`.
+      (Before you create the file, the same command fails with "path ... does not exist".)
+
+      Step 3: the test fails. promtool reports, for `alertname: KillSwitchActivated, time: 3m`,
+      the expected alert under `exp:` and `got:[]`: no alert of that name exists, so nothing
+      fires. This is the drift between runbook names and rule names in executable form. The
+      expected labels do not include `instance` because the rule aggregates with `max()`, which
+      drops it.
+
+      A test like this gives evidence that a kill-switch activation will reach the on-call
+      engineer, which matters because the runbook's first step depends on someone being told.
+    references:
+      - "IMP-20 §Runbook: Kill Switch Activation"
+    lab:
+      path: code/implementation/monitoring/prometheus/rules/agent-alerts.yml
+      run: "cd code/implementation && docker run --rm -v \"$PWD/monitoring/prometheus:/p\" --entrypoint promtool prom/prometheus:latest test rules /p/tests/killswitch_test.yml"
+      goal: "promtool reports SUCCESS for the reader's test file, and a clear expected-versus-got failure when the alert name is changed to KillSwitchActivated."
+      requires: [docker]
+
+  - id: imp-20-ex3
+    type: scenario
+    title: "The kill switch that only stopped one pod"
+    level: advanced
+    minutes: 25
+    prompt: |
+      At 02:10 the on-call engineer sees customers receiving wrong balance figures from the
+      payment agent and activates the per-agent kill switch:
+
+      ```bash
+      curl -X POST https://agents.internal.example/admin/killswitch/agents/payment-agent \
+        -H "Content-Type: application/json" \
+        -d '{"reason": "Wrong balances returned", "activatedBy": "oncall-07"}'
+      ```
+
+      The request returns 200 with `"agentStates": {"payment-agent": {...}}`. The
+      `KillSwitchActive` alert fires. At 02:20 complaints are still arriving.
+
+      Facts about the deployment:
+
+      - the platform runs 3 replicas behind a load balancer;
+      - the companion `KillSwitch` class keeps its state **in memory** in each instance, and its
+        comments say it is correct for a single instance only;
+      - the kill-switch endpoints in the companion code have **no authentication**;
+      - deactivation needs `reason`, `approvedBy` and `approvalRef`.
+
+      1. Explain why complaints continued.
+      2. What should the engineer do now, in order?
+      3. What must change in the platform before this runbook can be relied on?
+      4. Next morning the root cause is fixed. List what the re-enablement record must contain.
+    hints:
+      - "Which replica handled the POST?"
+      - "The alert uses max() across instances."
+    answer: |
+      1. The POST reached one replica. Only that instance switched the agent off; the other two
+         kept serving it, so roughly two thirds of traffic still reached the faulty agent. The
+         alert fired because it takes the `max()` across instances, so a single instance with the
+         switch on is enough to trigger it. The alert told the truth about one pod, not about the
+         service.
+      2. Immediately: activate the **global** or per-agent switch on **every** replica (for
+         example by calling each pod directly), or scale the affected deployment to zero, or
+         remove the route at the gateway; confirm with the status endpoint on every instance
+         and with traffic metrics that requests have stopped. Then follow the runbook: record
+         the reason and who activated it, notify the AI operations lead, and ask compliance
+         whether the incident must be reported to a regulator.
+      3. Kill-switch state must be in a **shared store** (for example Redis or a feature-flag
+         service) that every instance reads, and the endpoints must have **strong operator
+         authentication and authorisation**, with every call audited. Without authentication,
+         anyone who can reach the endpoint can switch agents off or on. Add a test or drill that
+         activates the switch through the load balancer and checks that every replica refuses
+         requests.
+      4. The re-enablement record should contain: the reason (root cause fixed and how it was
+         verified), who approved it (a designated officer, not the person who made the fix), the
+         incident reference (`approvalRef`), the time, and links to the activation record and
+         the evidence that the fix was tested. Both the activation and the decision to restore
+         service must be in the audit trail.
+    references:
+      - "IMP-20 §Runbook: Kill Switch Activation"
+
+  - id: imp-20-ex4
+    type: scenario
+    title: "Attack detected: switch off or keep running?"
+    level: practitioner
+    minutes: 20
+    prompt: |
+      The `InjectionAttemptsSpike` alert fires at 14:05: pattern matches have been above 0.5 per
+      second for 10 minutes. The chapter gives two pieces of advice that seem to pull in
+      different directions:
+
+      - Adversarial attack runbook: "Do NOT disable the agent. The defences are working by
+        detecting the attack."
+      - Kill switch runbook: "Do not hesitate to activate kill switches... When in doubt, switch
+        it off."
+
+      For each of these three findings during investigation, decide whether to keep the agent
+      running or activate the kill switch, and give the next two actions.
+
+      1. All matching requests come from 3 customer sessions. Every one was blocked by the input
+         classifier, and no tool calls were proposed in those sessions.
+      2. Requests come from thousands of sessions. All were blocked, but `ToolCallDenialSpike`
+         is also firing and token usage has tripled.
+      3. In one session, a request that matched an injection pattern was logged as blocked, but
+         the next request in the same session produced an allowed `transfer_funds` call to a new
+         payee.
+    answer: |
+      The two pieces of advice apply to different situations: detection without harm means the
+      controls are working; any sign that harm got through, or that you cannot tell, means
+      switch off.
+
+      1. **Keep running.** Isolated and fully blocked. Log for the security team, check whether
+         the phrasing is new and, if so, add it to the detection patterns and the adversarial
+         test suite.
+      2. **Keep running, with enhanced protection.** A coordinated attack that is still being
+         blocked. Apply rate limiting to the affected segments or sources, notify the security
+         team, watch cost (token use), and be ready to switch off if anything gets through or
+         costs approach the budget limit.
+      3. **Activate the kill switch for the payment agent now.** A money-moving action followed
+         an attack in the same session, and you cannot yet show it was legitimate. Then hold or
+         recall the payment if possible, preserve logs and traces, escalate to security and the
+         AI operations lead, invoke the incident response plan, and ask compliance about
+         regulatory notification. Re-enable only with a designated officer's approval after the
+         root cause is understood.
+    references:
+      - "IMP-20 §Runbook: Adversarial Attack Detected"
+      - "IMP-20 §Runbook: Kill Switch Activation"

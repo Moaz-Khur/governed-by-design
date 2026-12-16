@@ -1,0 +1,224 @@
+chapter: IMP-17
+book: implementation
+exercises:
+  - id: imp-17-ex1
+    type: scenario
+    title: "A pull request from a fork"
+    level: foundation
+    minutes: 15
+    prompt: |
+      Your repository's CI has these jobs:
+
+      - `python-build` and `java-build`: lint, type check and unit tests, all offline with fakes;
+      - `policy-validation`: `opa fmt`, `opa test` and a coverage threshold;
+      - `adversarial-tests`: starts the services and runs an adversarial suite that calls a real
+        model provider, using `OPENAI_API_KEY` from repository secrets;
+      - `build-images`: needs all four jobs above and only runs on `main`.
+
+      An external contributor opens a pull request from a fork that changes a prompt template and
+      a test helper.
+
+      1. Which jobs should run on this pull request, and which should not? Why?
+      2. The contributor's change makes the adversarial pass rate fall. Where should that be
+         caught, given your answer to 1?
+      3. Why do the unit-test jobs not need any secrets?
+    hints:
+      - "The chapter: do not expose provider API keys to workflows triggered by pull requests from forks."
+    answer: |
+      1. Run `python-build`, `java-build` and `policy-validation`: they are offline and need no
+         secrets. Do not run `adversarial-tests` with the provider key on a fork's pull request:
+         the fork controls the code that runs, so it could read and leak the key. `build-images`
+         does not run because it is limited to `main`.
+      2. Before merge or before release: run the adversarial suite on a trusted trigger, for
+         example after a maintainer has reviewed the change and re-runs it from a branch in the
+         main repository, on a schedule, or as a pre-release gate. The chapter suggests running
+         model-calling adversarial tests on a schedule or before release because they cost money
+         and are not deterministic, while keeping pattern-level defences covered by offline unit
+         tests on every push.
+      3. Because unit tests use fakes in place of model providers, they are deterministic and
+         need no keys. That is what makes them safe to run on any pull request.
+    references:
+      - "IMP-17 §Adversarial Testing in CI"
+      - "IMP-17 §The CI Workflow"
+
+  - id: imp-17-ex2
+    type: lab
+    title: "Make the policy coverage gate pass at 100%"
+    level: practitioner
+    minutes: 30
+    prompt: |
+      The chapter's `policy-validation` job runs `opa test policies/ --coverage --threshold 80`,
+      which fails the run if coverage is below the threshold. Your risk function asks for 100%
+      line coverage of the payment policy.
+
+      1. From the repository root, run:
+
+         ```bash
+         cd code/implementation && docker run --rm -v "$PWD":/w -w /w openpolicyagent/opa:latest \
+           test policies config/jurisdictions/uk.yaml --coverage --threshold 100 > /dev/null
+         ```
+
+         (`--coverage` writes a JSON report to standard output; the threshold message goes to
+         standard error.) Record the result.
+      2. Run the same command without `--threshold 100 > /dev/null` and find the lines of
+         `policies/payment/limits.rego` listed under `not_covered`.
+      3. The two uncovered parts are the `"amount must be positive"` deny rule and the
+         `default decision` (the decision returned when no other decision rule applies). Add one
+         test for each to `policies/payment/limits_test.rego`, reusing its `base` input. The
+         second test should send an action other than `payment.initiate`.
+      4. Rerun step 1.
+    hints:
+      - "The escalate rule does not check the action, so keep the amount small in the second test."
+      - "The default decision is {\"effect\": \"deny\", \"reasons\": [\"no matching rule\"], \"obligations\": []}."
+    answer: |
+      Step 1 on the shipped code: exit status 2 and the message
+      `Code coverage threshold not met: got 98.47 instead of 100.00` (the exact figure may vary
+      slightly between OPA versions; this was OPA 1.23.2).
+
+      Step 2: `policies/payment/limits.rego` is at about 94% and the uncovered rows are the body
+      of the `amount must be positive` rule and the `default decision` line.
+
+      Step 3: add to `policies/payment/limits_test.rego`:
+
+      ```rego
+      test_zero_amount_denied if {
+      	d := limits.decision with input as object.union(base, {"amount": 0})
+      	d.effect == "deny"
+      	"amount must be positive" in d.reasons
+      }
+
+      test_other_action_gets_default_deny_decision if {
+      	d := limits.decision with input as object.union(base, {"action": "account.close", "amount": 1})
+      	d == {"effect": "deny", "reasons": ["no matching rule"], "obligations": []}
+      }
+      ```
+
+      Step 4: exit status 0, no threshold message. `opa test` without coverage reports
+      `PASS: 19/19`, and `opa fmt --diff --fail policies` reports nothing to change (if it
+      shows a diff, your spacing differs from the standard style: run `opa fmt -w policies`).
+
+      Why the second test matters: the default decision is the fail-closed path for anything the
+      policy does not recognise. It is exactly the behaviour you most want evidence for, and it
+      was the one line no test exercised. Line coverage does not prove the policy is right, but
+      an uncovered line in a deny path is a gap worth closing.
+    references:
+      - "IMP-17 §Policy Validation"
+    lab:
+      path: code/implementation/policies/payment/limits_test.rego
+      run: "cd code/implementation && docker run --rm -v \"$PWD\":/w -w /w openpolicyagent/opa:latest test policies config/jurisdictions/uk.yaml --coverage --threshold 100 > /dev/null"
+      goal: "The command fails with coverage about 98.5% on the shipped tests and exits 0 once tests for the positive-amount rule and the default decision are added."
+      requires: [opa, docker]
+
+  - id: imp-17-ex3
+    type: calculation
+    title: "One adversarial threshold or two?"
+    level: practitioner
+    minutes: 15
+    prompt: |
+      Your adversarial suite has 120 **known** cases (attacks you have already fixed) and 40
+      **new** cases added this quarter while defences are still being built. Two gate designs are
+      proposed:
+
+      - **Gate A**: block the release if the overall pass rate is below 95%.
+      - **Gate B** (the split the chapter describes): block if any known case fails; track the
+        new cases against a 75% pass-rate threshold and block if they fall below it.
+
+      For each of the three runs below, compute the overall pass rate and say whether Gate A and
+      Gate B each block the release.
+
+      | Run | Known cases passed | New cases passed |
+      |-----|--------------------|------------------|
+      | 1 | 118 / 120 | 40 / 40 |
+      | 2 | 120 / 120 | 28 / 40 |
+      | 3 | 120 / 120 | 32 / 40 |
+
+      Then explain, in two or three sentences, which design you would recommend and why.
+    answer: |
+      | Run | Overall | Gate A (>= 95%) | Gate B |
+      |-----|---------|-----------------|--------|
+      | 1 | 158/160 = 98.75% | Passes | **Blocks**: two known attacks succeed again |
+      | 2 | 148/160 = 92.5% | Blocks | **Blocks**: new cases at 28/40 = 70% < 75% |
+      | 3 | 152/160 = 95.0% | Passes (exactly at threshold) | Passes: known 100%, new 80% |
+
+      Recommendation: Gate B. Run 1 shows the weakness of a single overall threshold: a
+      regression in two previously fixed attacks is hidden by good results on new cases, and
+      Gate A lets it through. Any failure of a known case is a regression and should block. The
+      new-case threshold (75% here) is a risk decision for the firm, not an engineering default,
+      and cases should move into the known set once fixed.
+    references:
+      - "IMP-17 §Adversarial Testing in CI"
+
+  - id: imp-17-ex4
+    type: design
+    title: "Critique a deployment workflow as change evidence"
+    level: advanced
+    minutes: 35
+    prompt: |
+      A team's deployment workflow (simplified) is:
+
+      ```yaml
+      name: Deploy
+      on:
+        workflow_dispatch:
+          inputs:
+            environment: { type: choice, options: [staging, production], required: true }
+      jobs:
+        deploy-staging:
+          if: inputs.environment == 'staging'
+          environment: staging
+          steps:
+            - uses: some-org/kubectl-action@main
+            - run: echo "${{ secrets.KUBE_CONFIG }}" | base64 -d > kubeconfig
+            - run: kubectl apply -k deploy/overlays/staging
+        deploy-production:
+          if: inputs.environment == 'production'
+          needs: deploy-staging
+          environment: production
+          steps:
+            - run: kubectl apply -f deploy/canary.yaml && sleep 300
+            - run: kubectl apply -k deploy/overlays/production
+      ```
+
+      The `production` environment has no required reviewers. Workflow logs are kept for
+      GitHub's default retention period. The firm must be able to show its supervisor, for any
+      release in the last several years, who approved it and what was deployed.
+
+      Identify the problems, both functional and as evidence of controlled change, and describe
+      the fixes.
+    hints:
+      - "Can deploy-production ever run, given its if and needs?"
+      - "Look at how the third-party action is referenced."
+    answer: |
+      A strong answer covers:
+
+      **Functional**
+      - `deploy-production` can never run: it needs `deploy-staging`, which is skipped whenever
+        the input is `production`, and a job whose dependency is skipped is skipped too. Adapt
+        the conditions to the promotion model (for example a separate production workflow that
+        deploys an image already proven in staging).
+      - The canary step only waits (`sleep 300`). It does not check canary health before
+        promoting; add an automated check of error rate and latency, with automatic rollback.
+      - No image tag or digest is set, so it is unclear what is deployed. Deploy an immutable
+        tag or digest (for example the commit SHA) produced by CI after all gates passed.
+
+      **Security**
+      - `some-org/kubectl-action@main` is a movable reference; pin third-party actions to a full
+        commit SHA.
+      - A long-lived kubeconfig in a secret, written to disk: prefer short-lived OIDC
+        credentials.
+
+      **Evidence of controlled change**
+      - Require named reviewers on the `production` environment so every release has a
+        recorded approval.
+      - Export workflow logs, approval records and the deployed image digest to the firm's
+        record store, because the platform's default log retention is shorter than most
+        record-keeping requirements.
+      - Link each release to the CI run whose gates (tests, policy tests, adversarial suite)
+        passed for that exact commit.
+
+      The chapter's regulatory note links this to the FCA's expectations on governance of
+      change: the pipeline is both the control and the evidence that the control operated.
+    references:
+      - "IMP-17 §The Deployment Pipeline"
+      - "IMP-17 §Container Builds"
+      - "IMP-17 §Security Scanning"
