@@ -1,0 +1,98 @@
+# Publishes the reading site to GitHub Pages: the web reader, plus the PDFs
+# of every book under /downloads/. Rebuilt on every push to main. This is the
+# only thing that deploys: no packages, tags or releases are published.
+name: Reading site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  pdfs:
+    name: Build the PDFs
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    container:
+      image: texlive/texlive:latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build all books
+        run: ./scripts/build-books.sh all
+      - uses: actions/upload-artifact@v7
+        with:
+          name: site-pdfs
+          path: build/*.pdf
+          if-no-files-found: error
+          retention-days: 1
+
+  web:
+    name: Build the web reader
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: web
+    env:
+      # Served from https://esploro-group.github.io/governed-by-design/
+      NUXT_APP_BASE_URL: /governed-by-design/
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22.x"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run build:content
+      - run: npm run generate
+      - uses: actions/upload-artifact@v7
+        with:
+          name: site-web
+          path: web/.output/public
+          if-no-files-found: error
+          retention-days: 1
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: [pdfs, web]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: site-web
+          path: site
+      - uses: actions/download-artifact@v8
+        with:
+          name: site-pdfs
+          path: site/downloads
+      - name: List what is published
+        run: |
+          touch site/.nojekyll
+          ls -la site site/downloads
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v5
