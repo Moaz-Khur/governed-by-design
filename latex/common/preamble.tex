@@ -33,6 +33,7 @@
 % Code listings
 \usepackage{listings}
 \usepackage{fancyvrb}
+\usepackage{fvextra}  % line breaking for verbatim code (see below)
 
 % Links and references
 \usepackage[
@@ -106,6 +107,20 @@
   breakable
 }
 
+% Tooling box: names two to four tools for the control a section explains.
+% Every link in a box must be a tool in tools.yml that lists the chapter;
+% scripts/tools.py --check enforces this and the rules for Esploro tools.
+\newtcolorbox{toolbox}{
+  colback=teal!4,
+  colframe=teal!55!black,
+  title=Tooling,
+  fonttitle=\bfseries,
+  breakable
+}
+
+% Marks a tool published by Esploro Group in the tools appendix.
+\newcommand{\publishermark}{\textsuperscript{\textdagger}}
+
 % Code listing style
 \definecolor{codebg}{RGB}{248,248,248}
 \definecolor{codeframe}{RGB}{200,200,200}
@@ -123,13 +138,25 @@
   stringstyle=\color{codestring},
   showstringspaces=false,
   breaklines=true,
-  breakatwhitespace=true,
+  breakatwhitespace=false,
+  postbreak=\mbox{\textcolor{gray}{$\hookrightarrow$}\space},
   tabsize=2,
   numbers=left,
   numberstyle=\tiny\color{gray},
   numbersep=8pt,
   xleftmargin=15pt,
   framexleftmargin=15pt
+}
+
+% The chapters set code in verbatim, which never breaks a line, so long
+% comment lines and paths ran into the margin. Route verbatim through
+% fvextra's Verbatim: it wraps at spaces where it can, and anywhere if it
+% must, marking each continuation with a small arrow.
+\renewenvironment{verbatim}{%
+  \VerbatimEnvironment
+  \begin{Verbatim}[fontsize=\small,breaklines=true,breakanywhere=true]%
+}{%
+  \end{Verbatim}%
 }
 
 % Language definitions
