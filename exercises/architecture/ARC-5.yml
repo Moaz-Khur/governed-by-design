@@ -1,0 +1,152 @@
+chapter: ARC-5
+book: architecture
+exercises:
+  - id: arc-5-ex1
+    type: calculation
+    title: "Evaluate payment limit rules and the combining rule"
+    level: foundation
+    minutes: 20
+    prompt: |
+      The chapter's illustrative payment limit policy has two rules:
+
+      - **R1 (single transaction limit):** if the payment amount **exceeds** £1,000, effect DENY.
+      - **R2 (daily limit):** if the daily total, **including this payment**, **exceeds** £5,000, effect ESCALATE (human approval).
+
+      If neither rule matches, the effect is ALLOW.
+
+      1. Using a **deny-overrides** combining rule (any DENY beats any other effect), give the decision for each request:
+
+      | Request | Amount | Already paid today |
+      |---|---|---|
+      | A | £400 | £1,000 |
+      | B | £1,200 | £0 |
+      | C | £900 | £4,500 |
+      | D | £1,500 | £4,000 |
+      | E | £1,000 | £4,000 |
+
+      2. Now suppose the engine uses **first match wins**, with the rules listed in the order R2, R1. Which request(s) get a different decision, and why does this matter?
+      3. Which request is a boundary case, and what test cases would you ship with the policy to pin the boundary?
+    hints:
+      - "'Exceeds' means strictly greater than."
+      - "Some requests trigger both rules."
+    answer: |
+      **1. Deny-overrides**
+      - **A**: £400 does not exceed £1,000; total £1,400 does not exceed £5,000. **ALLOW**.
+      - **B**: £1,200 exceeds £1,000 (R1). Total £1,200. **DENY**.
+      - **C**: £900 is within R1; total £5,400 exceeds £5,000 (R2). **ESCALATE**.
+      - **D**: £1,500 exceeds £1,000 (R1 DENY) and total £5,500 exceeds £5,000 (R2 ESCALATE). Deny overrides: **DENY**.
+      - **E**: £1,000 does not exceed £1,000; total £5,000 does not exceed £5,000. **ALLOW**.
+
+      **2. First match wins, order R2 then R1.** Request **D** matches R2 first and is **ESCALATED** instead of denied, so a payment over the hard single-transaction limit reaches a human queue as if it might be approved. All other requests are unchanged (B matches only R1; C only R2). This is the chapter's warning: first match wins is sensitive to ordering, whereas deny-overrides is safer when several teams write policies. The combining rule must be stated explicitly.
+
+      **3. Boundary.** Request **E** sits exactly on both limits. Ship tests for £1,000.00 (allow), £1,000.01 (deny), a daily total of exactly £5,000 (allow) and £5,000.01 (escalate), plus a case like D that triggers both rules, so that a change of combining rule or comparison operator fails the pipeline.
+    references:
+      - "ARC-5 §Policy Schema"
+      - "ARC-5 §Policy Evaluation Flow"
+      - "ARC-5 §Choosing a Policy Language"
+
+  - id: arc-5-ex2
+    type: matching
+    title: "Place controls at the right enforcement point"
+    level: foundation
+    minutes: 10
+    prompt: |
+      The chapter defines three enforcement points: **EP1** (input, before processing), **EP2** (action, before tool execution) and **EP3** (output, before delivery). Assign each control to an enforcement point and an effect (ALLOW, DENY, MODIFY, ESCALATE or LOG) that it would typically produce when triggered.
+
+      1. Maximum message length.
+      2. Prompt injection detection.
+      3. A daily transaction limit.
+      4. Adding a required risk warning to an investment-related reply.
+      5. Blocking a vulnerable customer's request to raise their overdraft limit through the agent.
+      6. Masking an account number that appears in a reply.
+      7. Checking the agent is allowed to call the `close_account` tool at all.
+      8. Flagging an unusual but permitted pattern of balance checks for later review.
+
+      Then answer: if the policy decision point times out at EP2, what must the enforcement point do?
+    hints:
+      - "EP2 is the last point at which a harmful action can be stopped."
+    answer: |
+      1. **EP1**, DENY (input policy).
+      2. **EP1**, DENY or ESCALATE.
+      3. **EP2**, ESCALATE or DENY depending on the policy (transaction limit enforcement).
+      4. **EP3**, MODIFY (adding a disclosure).
+      5. **EP2**, DENY or ESCALATE (customer-specific restriction).
+      6. **EP3**, MODIFY (data masking).
+      7. **EP2**, DENY if not permitted (tool call authorisation).
+      8. Depends where the pattern is observed (EP1 for requests, EP2 for actions); effect **LOG** (allow but flag).
+
+      **Timeout at EP2:** fail closed. Deny the action and route to fallback; never proceed without a decision.
+    references:
+      - "ARC-5 §Enforcement Point Architecture"
+      - "ARC-5 §Enforcement Point Responsibilities"
+      - "ARC-5 §Effect Types"
+
+  - id: arc-5-ex3
+    type: design
+    title: "Segregation of duties for policies and agent actions"
+    level: practitioner
+    minutes: 25
+    prompt: |
+      A finance operations team uses an agent to prepare ledger adjustments. Review the current set-up against the chapter's two levels of segregation of duties and propose changes.
+
+      - Policy rules are maintained by one senior engineer, who edits them, approves them in the ticketing tool and deploys them from a laptop.
+      - The agent prepares adjustments. Adjustments under £50,000 are posted automatically; larger ones need approval.
+      - Approval is given by the operations analyst who asked the agent to prepare the adjustment.
+      - The agent has access to an `approve_adjustment` tool "so it can approve on the analyst's behalf when the analyst is busy".
+      - Approvals are recorded in a free-text comments field.
+    hints:
+      - "One level is the policies themselves; the other is the agent's actions."
+      - "What does the chapter say about an approval by the same human who instructed the agent?"
+    answer: |
+      **Policy level**
+      - The person who writes a policy change must not approve it, and neither should be able to deploy it alone. The deployment pipeline should enforce this, with the approval (approver identity and timestamp) recorded against the policy version. No laptop deployments.
+      - Policies follow the lifecycle: development and testing outside production, review by compliance or risk, recorded approval, versioned deployment with rollback, monitoring, and recorded retirement.
+
+      **Action level**
+      - Encode the bank's existing maker-checker controls in policy. The materiality threshold and sensitive accounts trigger ESCALATE to a human with the right authority.
+      - **Remove `approve_adjustment` from the agent.** The agent must never be able to approve its own proposal.
+      - An approval by the analyst who instructed the agent is **a single pair of eyes**: the analyst is in effect the maker. Require a second, independent approver.
+      - Consider whether automatic posting below £50,000 matches the bank's existing threshold for human-prepared adjustments; the agent should not get a looser regime than people.
+
+      **Evidence**
+      - Replace the free-text field with a structured policy audit record: timestamp, trace ID, policy ID and version, input data, decision, reason and any modification, plus the approver's identity.
+
+      The chapter's control objective: no single person, and no agent, can both make and approve a material change, whether to policy or to customer money.
+    references:
+      - "ARC-5 §Segregation of Duties"
+      - "ARC-5 §Versioning and Change Management"
+      - "ARC-5 §Policy Audit Trail"
+
+  - id: arc-5-ex4
+    type: design
+    title: "Choosing a policy language for two kinds of decision"
+    level: advanced
+    minutes: 20
+    prompt: |
+      Your platform needs two kinds of policy decision:
+
+      1. **Tool-call authorisation**: may this agent, acting for this customer, call this tool on this resource in this context?
+      2. **Output handling**: given a draft reply and the customer's profile, which disclosures must be added and which fields masked?
+
+      The chapter compares two engines:
+
+      | | Open Policy Agent (Rego) | Cedar |
+      |---|---|---|
+      | Model | General-purpose: any JSON input, any decision shape | Authorisation-specific: principal, action, resource, context; permit and forbid |
+      | Strengths | Very flexible; mature tooling | Simple to read; designed for analysis |
+      | Watch for | Flexibility makes policies harder to review | Less suited to non-authorisation decisions such as output transformation |
+
+      Write a short recommendation: which engine for each decision (one engine for both, or one each), what the trade-offs are, and what the chapter says should decide the choice. Include what every policy must ship with.
+    hints:
+      - "The chapter says either engine can implement its patterns, and names one criterion for choosing."
+    answer: |
+      A strong answer:
+      - Notes that decision 1 fits Cedar's principal/action/resource/context model directly; decision 2 is a MODIFY-style decision with a richer output shape, which suits a general-purpose engine such as OPA and is the kind of decision Cedar is less suited to.
+      - Weighs **one engine for both** (OPA: one toolchain, one review process, but more flexible and so harder to review) against **one each** (clearer authorisation policies, but two languages to learn, test and govern).
+      - Applies the chapter's criterion: **choose on reviewability**. The people who approve policies (compliance, risk) must be able to read them. A recommendation that cannot be read by approvers fails, however elegant.
+      - States that every policy ships with **test cases that run in the deployment pipeline**, and that the combining rule is stated explicitly.
+      - Keeps the architecture independent of the choice: enforcement points ask a policy decision point; policies are declarative, externalised, versioned and every decision is logged.
+    references:
+      - "ARC-5 §Choosing a Policy Language"
+      - "ARC-5 §The Declarative Policy Approach"
+      - "ARC-5 §Effect Types"

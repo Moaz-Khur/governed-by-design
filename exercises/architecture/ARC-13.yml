@@ -1,0 +1,231 @@
+chapter: ARC-13
+book: architecture
+exercises:
+  - id: arc-13-ex1
+    type: calculation
+    title: "Cost per interaction: what moves the result"
+    level: foundation
+    minutes: 20
+    prompt: |
+      The chapter estimates inference cost per interaction as a sum over every model call:
+
+      C = sum over calls of (t_in × p_in + t_cached × p_cached + t_out × p_out)
+
+      Use these **hypothetical** prices (not market prices): 1 unit per million uncached input
+      tokens, 0.1 units per million cached input tokens, 4 units per million output tokens.
+
+      The baseline interaction makes **4 model calls**, each with **2,000 input tokens (half
+      cached)** and **300 output tokens**.
+
+      1. Calculate the baseline inference cost per interaction.
+      2. Recalculate for each change on its own:
+         a. no input tokens are cached;
+         b. the cache hit rate rises to 75%;
+         c. the interaction makes 6 calls instead of 4;
+         d. output length doubles to 600 tokens per call.
+      3. Rank the changes by their effect on cost and say what the ranking tells you about where
+         to look first when cost is too high.
+    hints:
+      - "Work per call, then multiply by the number of calls. Divide by one million at the end."
+    answer: |
+      **1. Baseline.** Per call: 1,000 × 1 + 1,000 × 0.1 + 300 × 4 = 1,000 + 100 + 1,200 = 2,300.
+      For 4 calls: 9,200. Divided by 10^6: **0.0092 units**.
+
+      **2. Changes**
+
+      - a. No caching: per call 2,000 × 1 + 300 × 4 = 3,200; × 4 = 12,800 → **0.0128** (+39%).
+      - b. 75% cached: per call 500 × 1 + 1,500 × 0.1 + 1,200 = 500 + 150 + 1,200 = 1,850; × 4 =
+        7,400 → **0.0074** (-20%).
+      - c. 6 calls: 2,300 × 6 = 13,800 → **0.0138** (+50%).
+      - d. 600 output tokens: per call 1,000 + 100 + 2,400 = 3,500; × 4 = 14,000 → **0.0140**
+        (+52%).
+
+      **3. Ranking** (largest increase first): doubled output (+52%), more calls (+50%), losing the
+      cache (+39%); raising the cache hit rate saves 20%.
+
+      In this example output tokens are already more than half the per-call cost (1,200 of
+      2,300), so output length and the number of calls dominate. The lesson is the chapter's: the
+      number of calls, the cache hit rate and the output length move the result far more than
+      small differences in list price. Look first at turns per interaction, output length and
+      cache structure, using measured token counts from traces.
+    references:
+      - "ARC-13 §Cost per Interaction: Method"
+      - "ARC-13 §Cost Components"
+
+  - id: arc-13-ex2
+    type: calculation
+    title: "Why the mean is not enough"
+    level: practitioner
+    minutes: 20
+    prompt: |
+      Using the same **hypothetical** prices (1 unit per million uncached input tokens, 0.1 per
+      million cached, 4 per million output), your traces show two kinds of interaction:
+
+      | Kind | Share of interactions | Calls | Input tokens per call (half cached) | Output tokens per call |
+      |---|---|---|---|---|
+      | Simple | 90% | 4 | 2,000 | 300 |
+      | Long, tool-heavy | 10% | 20 | 3,000 | 500 |
+
+      1. Calculate the inference cost of each kind of interaction.
+      2. Calculate the mean inference cost per interaction across the mix.
+      3. What share of total inference cost comes from the long interactions? One decimal place.
+      4. At 2,000,000 interactions a month, what is the monthly inference cost?
+      5. A colleague estimated the monthly cost from one hand-built simple interaction. By how much
+         would that estimate be too low, and what two practices from the chapter would have
+         prevented the error?
+    answer: |
+      1. **Simple:** per call 1,000 × 1 + 1,000 × 0.1 + 300 × 4 = 2,300; × 4 = 9,200 → 0.0092.
+         **Long:** per call 1,500 × 1 + 1,500 × 0.1 + 500 × 4 = 1,500 + 150 + 2,000 = 3,650;
+         × 20 = 73,000 → **0.073**.
+      2. Mean = 0.9 × 0.0092 + 0.1 × 0.073 = 0.00828 + 0.0073 = **0.01558** units.
+      3. 0.0073 / 0.01558 = **46.9%**. One interaction in ten produces almost half the bill.
+      4. 0.01558 × 2,000,000 = **31,160 units** a month.
+      5. The hand-built estimate is 0.0092 × 2,000,000 = 18,400 units, too low by 31,160 -
+         18,400 = **12,760 units** (it is about 59% of the true figure). The chapter's practices:
+         take token counts from traces of real or realistic interactions rather than one
+         hand-built example, and look at the 90th percentile as well as the mean, because a small
+         share of long, tool-heavy conversations can dominate the bill. Per-interaction limits on
+         tokens and agent turns are the related control.
+    references:
+      - "ARC-13 §Cost per Interaction: Method"
+      - "ARC-13 §Budget Controls"
+
+  - id: arc-13-ex3
+    type: calculation
+    title: "Is model routing worth it?"
+    level: practitioner
+    minutes: 25
+    prompt: |
+      All requests currently go to a large model at an inference cost of **0.0092 units** per
+      interaction (hypothetical). The team proposes routing:
+
+      - A classifier sends **60%** of interactions to a small model and **40%** to the large model.
+      - With the same token counts, the small model costs **one fifth** as much per interaction.
+      - The classifier adds **0.0002 units** to every interaction.
+      - On your evaluation set, **5%** of the interactions routed to the small model fail and are
+        re-run on the large model. Both the failed small-model call and the large-model re-run
+        are paid for.
+
+      1. Calculate the new expected inference cost per interaction.
+      2. Calculate the saving per interaction in units and as a percentage. One decimal place.
+      3. The chapter says routing is "a decision with conduct consequences, not only a cost
+         decision". Name three things that must be true before this saving is accepted.
+    hints:
+      - "Re-runs are 5% of 60%, that is 3% of all interactions, each costing the full large-model price."
+    answer: |
+      **1. New cost**
+
+      - Large route: 0.40 × 0.0092 = 0.00368
+      - Small route: 0.60 × (0.0092 / 5) = 0.60 × 0.00184 = 0.001104
+      - Re-runs on large: 0.05 × 0.60 = 0.03 of interactions × 0.0092 = 0.000276
+      - Classifier: 0.0002
+      - Total: 0.00368 + 0.001104 + 0.000276 + 0.0002 = **0.00526 units**
+
+      **2. Saving:** 0.0092 - 0.00526 = **0.00394 units**, which is 0.00394 / 0.0092 =
+      **42.8%**.
+
+      **3. Conditions** (any three, well explained):
+
+      - The small model is in the model inventory and validated for the requests that will reach
+        it.
+      - Misrouting is measured in both directions, and the errors that matter (a complex
+        complaint routed to the small model) are rare enough. The calculation only counts
+        failures that are detected and re-run; undetected poor answers cost nothing here but are
+        the real risk.
+      - The saving is recalculated from the bank's own traces, request mix, contracted prices and
+        evaluation results, not assumed.
+      - The gateway records which model served each request, so outcomes can be monitored by
+        route.
+    references:
+      - "ARC-13 §Model Routing for Cost"
+      - "ARC-13 §Strategies"
+
+  - id: arc-13-ex4
+    type: calculation
+    title: "Budget alerts and a month-end forecast"
+    level: foundation
+    minutes: 20
+    prompt: |
+      An agent platform uses the chapter's illustrative budget thresholds:
+
+      - daily alert at 120% of expected daily spend;
+      - weekly alert and review at 110% of the weekly budget;
+      - monthly escalation, requiring senior approval to continue, at 100% of the monthly budget.
+
+      Expected daily spend is **500 units**, the weekly budget is **3,500 units** and the monthly
+      budget for a 30-day month is **15,000 units**.
+
+      1. At what spend does each threshold trigger?
+      2. By the end of day 12 the month's actual spend is **6,600 units**, at a steady rate. A
+         feature launch on **day 20** will add **100 units a day** from day 20 to day 30
+         inclusive. There is no other trend. Forecast the month-end total.
+      3. On which day will the monthly escalation trigger?
+      4. Will the daily alert fire before day 20? From day 20?
+    hints:
+      - "Steady rate so far: 6,600 / 12."
+      - "Days 13 to 19 are at the current rate; days 20 to 30 are 11 days at the higher rate."
+    answer: |
+      1. Daily: 1.2 × 500 = **600 units** in a day. Weekly: 1.1 × 3,500 = **3,850 units** in a
+         week. Monthly: **15,000 units** cumulative.
+      2. Current rate 6,600 / 12 = 550 a day. Days 13 to 19 (7 days): 7 × 550 = 3,850. Days 20 to
+         30 (11 days): 11 × 650 = 7,150. Forecast = 6,600 + 3,850 + 7,150 = **17,600 units**,
+         2,600 over budget.
+      3. End of day 19: 6,600 + 3,850 = 10,450. Remaining to 15,000: 4,550. At 650 a day that is
+         4,550 / 650 = 7 days, so the budget is reached at the **end of day 26**.
+      4. Before day 20, 550 a day is 110% of expected daily spend, below the 120% threshold, so
+         **no**. From day 20, 650 is 130%, so **yes, every day** (unless the expected figure is
+         updated for the launch). The weekly check also fires: a week at 550 a day is 3,850,
+         exactly the 110% threshold. The forecast should be updated now so the escalation is a
+         planned decision rather than a surprise on day 26.
+    references:
+      - "ARC-13 §Budget Controls"
+      - "ARC-13 §Forecasting"
+
+  - id: arc-13-ex5
+    type: design
+    title: "Critique a cost-saving plan"
+    level: advanced
+    minutes: 30
+    prompt: |
+      To cut cost, a team proposes the following for the bank's retail assistant. Critique each
+      element and propose a safer alternative where one exists.
+
+      1. A **response cache** keyed on the normalised text of the customer's question, shared
+         across all customers, with a 24-hour expiry. "Most people ask the same things."
+      2. Removing the customer's recent transactions from the context to cut input tokens.
+      3. Capping every interaction at 3 agent turns; if the cap is hit, the agent replies "Sorry,
+         I can't help with that" and ends the conversation.
+      4. Moving the monthly complaints summary report to the provider's discounted batch
+         processing.
+      5. Charging all AI cost to the central technology cost centre, because "tagging is too much
+         work".
+    hints:
+      - "What happens when two customers both ask 'What is my balance?'"
+    answer: |
+      1. **Response cache across customers.** Dangerous as designed: a question such as "What is
+         my balance?" would return one customer's answer to another. Response caching must
+         respect customer isolation and risks stale answers when data changes. Safer: cache only
+         answers that contain no customer data (for example general FAQs) and invalidate when the
+         source content changes; or rely on prompt caching of the stable prompt prefix instead,
+         which needs a stable prompt structure but does not reuse answers.
+      2. **Context reduction.** A legitimate strategy, but the trade-off is the risk of removing
+         needed context. Measure answer quality on the evaluation set against a baseline before
+         and after; perhaps retrieve transactions only for intents that need them.
+      3. **Turn cap.** Limiting turns caps runaway tool-calling loops, but some tasks then fail
+         rather than complete. The chapter says that when a per-interaction limit is hit the
+         agent should hand off to a person rather than fail silently. Set the cap from the
+         distribution of turns in real traces, not at 3 by assumption.
+      4. **Batch processing.** Appropriate: batch discounts suit work that can wait, and a
+         monthly report can.
+      5. **No attribution.** Without attribution by agent, business unit and customer segment,
+         nobody can see which agent or team drives cost, budget management is impossible and the
+         business case cannot be validated. Tags are cheap where the chapter puts them: the
+         routing decision tags the agent, configuration maps accounts to business units, and the
+         session context carries the customer identifier.
+
+      Overall: measure each strategy against a baseline rather than assuming a saving.
+    references:
+      - "ARC-13 §Strategies"
+      - "ARC-13 §Budget Controls"
+      - "ARC-13 §Implementation"
+      - "ARC-13 §Attribution Architecture"

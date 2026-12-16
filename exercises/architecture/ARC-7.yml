@@ -1,0 +1,124 @@
+chapter: ARC-7
+book: architecture
+exercises:
+  - id: arc-7-ex1
+    type: design
+    title: "Tokenise and mask a customer message"
+    level: foundation
+    minutes: 15
+    prompt: |
+      The chapter's handling table for personal data in prompts is:
+
+      | Category | Handling |
+      |---|---|
+      | Account numbers | Tokenise |
+      | Names | Context-dependent |
+      | Addresses | Mask |
+      | Phone and email | Mask |
+      | Financial amounts | Pass through |
+      | Dates | Context-dependent (transaction dates acceptable; date of birth masked) |
+
+      A customer writes:
+
+      > "Please send £250 to Priya Shah, account 87654321, on 3 March. Text me on 07700 900123 when it's done. My date of birth is 4 May 1980 if you need it."
+
+      1. Write the text that should be sent to the model, and the token map the platform keeps. Treat the payee's name as needed for the reply, so tokenise it.
+      2. The model replies: "I've scheduled £250 to [NAME_1] at [ACCT_1] for 3 March and will confirm by text." Write what the customer sees after re-insertion.
+      3. Give two reasons why tokenisation alone does not make the processing safe to send to any provider.
+    hints:
+      - "Tokens are reversible; masks are not."
+    answer: |
+      1. Text to the model, for example:
+
+         > "Please send £250 to [NAME_1], account [ACCT_1], on 3 March. Text me on [PHONE] when it's done. My date of birth is [DOB] if you need it."
+
+         Token map (kept inside the bank's infrastructure): `[NAME_1]` → "Priya Shah"; `[ACCT_1]` → "87654321". The phone number and date of birth are masked, so there is no mapping for them. £250 and 3 March pass through as a financial amount and a transaction date.
+      2. "I've scheduled £250 to Priya Shah at 87654321 for 3 March and will confirm by text." Re-insertion must be accurate; an error here produces a wrong or confusing reply.
+      3. Any two of:
+         - The surrounding text can still identify a person, so tokenisation reduces exposure but does not remove it.
+         - The bank can reverse the tokens with its token map, so the data is pseudonymised rather than anonymised.
+         - Contractual and technical controls over the provider are still needed: processor terms, no training on prompts or outputs, the shortest retention available, approved processing locations and sub-processors, support for data-subject requests and incident notification.
+         - The provider's location and transfer basis must be approved.
+    references:
+      - "ARC-7 §PII Categories and Handling"
+      - "ARC-7 §Tokenisation Strategy"
+      - "ARC-7 §Provider Controls"
+
+  - id: arc-7-ex2
+    type: calculation
+    title: "Why a plain hash of a customer number is not pseudonymisation"
+    level: practitioner
+    minutes: 20
+    prompt: |
+      A team proposes logging customer IDs as a plain SHA-256 hash "so nobody can see the real ID". Customer IDs at the bank are 8-digit numbers (00000000 to 99999999). Assume an attacker who has a copy of the logs can compute 10 million SHA-256 hashes per second on one laptop.
+
+      1. How many possible customer IDs are there, and how long does it take, in the worst case, to hash every one and so reverse any hash in the logs?
+      2. What does the chapter recommend instead, and why does it defeat this attack?
+      3. The same team's log configuration also does the following. Say what the chapter requires for each:
+         - full account numbers appear in tool-call logs;
+         - a debug logger prints the request headers, including session tokens;
+         - every query and response is logged in full for every use case, with no decision recorded;
+         - nothing records which model provider received which personal data.
+    hints:
+      - "8 digits give 10 to the power 8 values."
+    answer: |
+      1. 10^8 = **100,000,000** possible IDs. At 10,000,000 hashes per second: 100,000,000 / 10,000,000 = **10 seconds** to hash them all. A lookup table then reverses every hash in the logs.
+      2. Use a **keyed hash** such as HMAC, with the key held in the secrets manager. Without the key the attacker cannot compute candidate values, so trying all 10^8 IDs gives nothing; with few possible values, a plain hash is reversible by trying them all.
+      3. - **Account numbers**: never log full account numbers; at most a truncated form showing the last four digits.
+         - **Tokens and secrets**: passwords and secrets must never be logged under any circumstances; session tokens should be treated the same way.
+         - **Query and response text**: logging is configurable by use case and regulatory need, with redaction of sensitive portions where appropriate. The choice should be made deliberately and recorded, not defaulted to "everything".
+         - **Provider disclosures**: the transparency principle requires the bank to be able to reconstruct what personal data was sent to which provider and when; log the data-handling decision for each call.
+    references:
+      - "ARC-7 §What to Log and What Not to Log"
+      - "ARC-7 §Core Principles"
+
+  - id: arc-7-ex3
+    type: design
+    title: "Location-aware routing in the LLM gateway"
+    level: advanced
+    minutes: 30
+    prompt: |
+      The chapter recommends that the location of each model endpoint be a routing attribute in the LLM gateway, and that provider terms be recorded in the model inventory so the gateway can refuse to route personal data to an endpoint without approved terms.
+
+      Your model inventory (invented for this exercise) holds:
+
+      | Endpoint | Location | Processor terms approved | Prompts used for training | Transfer basis for personal data approved by the DPO |
+      |---|---|---|---|---|
+      | A | UK | Yes | No | Not needed (UK) |
+      | B | US | Yes | No | Yes |
+      | C | US | Yes | No | No (assessment not done) |
+      | D | EU | No (negotiation open) | Yes (default terms) | n/a |
+
+      1. For each request type, list the endpoints the gateway may use:
+         - (i) a customer chat turn, already tokenised, which still contains free text about the customer's circumstances;
+         - (ii) synthetic test prompts containing no personal data, used in a load test;
+         - (iii) summarising a complaint letter that names the customer and a family member.
+      2. Write the routing rule as a short piece of pseudo-code or a decision table, driven by configuration rather than code.
+      3. The provider of endpoint B says it offers "UK data residency" for an extra fee. What must you confirm before relying on it?
+    hints:
+      - "Does tokenisation take a request out of the 'personal data' category for routing purposes?"
+      - "For (ii), think about what makes an endpoint acceptable for data that is not personal."
+    answer: |
+      **1. Permitted endpoints**
+      - (i) **A or B.** Tokenised text can still identify a person through its surrounding content, so route it as personal data: only endpoints with approved processor terms, no training on prompts, an approved location and an approved transfer basis.
+      - (ii) **A, B or C**, and D only if the bank's own policy allows non-personal, non-confidential data to go to an endpoint without approved terms that trains on prompts. A cautious answer excludes D until its terms are approved, since prompts can still reveal confidential business information.
+      - (iii) **A or B.** C has no approved transfer basis; D has no approved terms and trains on prompts.
+
+      **2. Rule (example)**
+      ```
+      for each candidate endpoint e:
+        if request.contains_personal_data:
+          require e.terms_approved and not e.trains_on_prompts
+          require e.location in config.permitted_locations[request.data_category]
+          require e.location == "UK" or e.transfer_basis_approved
+        else:
+          require e.approved_for_non_personal_use
+      if no endpoint passes: deny and route to fallback; log the decision
+      ```
+      Permitted locations are configuration per data category (and, in multi-jurisdiction builds, per jurisdiction), not code. Every routing decision is logged so the bank can show what went where.
+
+      **3. Residency.** Confirm what the residency offer covers. A provider's residency may cover stored data but not every processing step, for example abuse monitoring or support access. Check processing locations and sub-processors in the contract, and update the inventory record only when that is confirmed.
+    references:
+      - "ARC-7 §Tokenisation Strategy"
+      - "ARC-7 §Provider Controls"
+      - "ARC-7 §International Data Transfers"

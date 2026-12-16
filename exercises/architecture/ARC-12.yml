@@ -1,0 +1,181 @@
+chapter: ARC-12
+book: architecture
+exercises:
+  - id: arc-12-ex1
+    type: calculation
+    title: "What a rolling deployment does to capacity"
+    level: foundation
+    minutes: 10
+    prompt: |
+      The account agent runs as a Kubernetes Deployment with **8 replicas**. Its rolling update
+      settings are the chapter's: `maxSurge: 25%`, `maxUnavailable: 0%`,
+      `progressDeadlineSeconds: 600`.
+
+      1. What is the largest number of account-agent pods that can exist at once during a
+         rollout?
+      2. What is the smallest number of pods that must be available throughout the rollout?
+      3. What does `progressDeadlineSeconds: 600` mean in minutes, and what is it for?
+      4. During a rollout the cluster needs headroom for the extra pods. If each pod requests
+         2 GiB of memory, how much extra memory must the cluster have free?
+      5. Why would a bank choose `maxUnavailable: 0%` rather than allowing some pods to be down?
+    answer: |
+      1. 25% of 8 = 2 extra pods, so up to **10 pods**.
+      2. `maxUnavailable: 0%` means no reduction below the desired count: **8 pods** available
+         throughout.
+      3. **10 minutes.** It is the timeout for the rollout to make progress; if it does not, the
+         rollout is reported as failed rather than hanging indefinitely.
+      4. 2 extra pods × 2 GiB = **4 GiB** of free memory (in addition to what the 8 running pods
+         use).
+      5. To avoid any capacity reduction during the rollout, which prevents service degradation.
+         The cost is that the cluster must have room for the surge pods. This gives zero-downtime
+         updates for routine changes.
+    references:
+      - "ARC-12 §Rolling Deployment"
+
+  - id: arc-12-ex2
+    type: checklist
+    title: "Which of these is a change?"
+    level: practitioner
+    minutes: 20
+    prompt: |
+      The bank's rule is that every change that can alter an agent's behaviour goes through the
+      controlled pipeline: recorded, assessed in proportion to risk, and approved before it
+      reaches customers. For each event below, say whether it must go through that pipeline as
+      a behaviour change, and if not, how it should be handled.
+
+      1. A product owner rewords the system prompt for the complaints agent.
+      2. A "close account" tool is added to the account agent's allowed tools.
+      3. The model provider moves the alias `assistant-latest`, which the payment agent calls, to a
+         new model. The bank did nothing.
+      4. Two hundred new policy documents are added to the knowledge base index used for retrieval.
+      5. The threshold of the toxicity filter on outputs is lowered.
+      6. The memory limit of the payment agent is raised after a load test.
+      7. The provider API key is rotated.
+      8. A dashboard's colours are changed.
+    hints:
+      - "The chapter lists six kinds of change beyond code that can change customer outcomes."
+      - "One item is a change the bank did not make but must still assess."
+    answer: |
+      The chapter's list of behaviour-changing items is: the model or model version; the system
+      prompt and prompt templates; tool definitions and the set of tools an agent may use;
+      retrieval sources and indexes; policies; and safety filters.
+
+      1. **Yes**: system prompt.
+      2. **Yes**: the set of tools an agent may use. Probably high risk, since it adds an action.
+      3. **Yes, as an unplanned change to assess.** The bank should pin a dated or versioned model
+         where the provider offers one, so this cannot happen silently. If it does happen, it is a
+         change the bank did not make but must still assess (for example by running the
+         evaluation set against the new model).
+      4. **Yes**: retrieval sources and indexes.
+      5. **Yes**: safety filters.
+      6. **Not a behaviour change, but still a deployment change.** It goes through GitOps (a
+         commit to the configuration repository, reviewed) like any deployment change. Resource
+         settings should come from load tests, which this does.
+      7. **Not through Git.** Secrets are managed in Kubernetes secrets or an external secret
+         manager and never appear in Git repositories. Rotation follows the secret-management
+         process.
+      8. **No.** It does not alter the agent's behaviour. (If the dashboard is a governance
+         dashboard, its owner should still know.)
+
+      Accept answers that put item 6 in "yes" if they argue a memory limit could cause failures
+      that affect customers, provided they recognise it is not one of the listed behavioural
+      items.
+    references:
+      - "ARC-12 §What Counts as a Change"
+      - "ARC-12 §Deployment Configuration"
+      - "ARC-12 §Configuration Management"
+
+  - id: arc-12-ex3
+    type: design
+    title: "Critique a deployment pipeline"
+    level: advanced
+    minutes: 35
+    prompt: |
+      Review this deployment process for the bank's AI agents. List each weakness, explain the
+      risk, and give the fix.
+
+      - CI builds a container image when tests pass and pushes it to the registry as `:latest`.
+        Manifests in the configuration repository reference `:latest`.
+      - Argo CD syncs the configuration repository to the cluster, but on-call engineers often
+        apply hotfixes with `kubectl apply` directly to production.
+      - Prompt templates live in a ConfigMap. The product owner edits them with `kubectl edit`
+        when wording needs to change.
+      - Pull requests to the configuration repository can be approved by their author.
+      - Model upgrades go out as a canary at 5% of traffic, with automatic rollback if the error
+        rate rises above 2% or P95 latency rises by more than 20%.
+      - The provider API key is stored in the Helm values file in the configuration repository.
+      - The liveness probe sends a test prompt to the model provider; if it fails, the pod is
+        restarted.
+      - The cluster runs any image from any registry.
+    hints:
+      - "Which of these lets the cluster drift away from what is in Git?"
+      - "What does a canary on error rate and latency fail to detect for a model change?"
+    answer: |
+      1. **Mutable `:latest` tag.** A commit no longer identifies what is deployed, so rollback by
+         revert is unreliable. Use a version tag (ideally an immutable digest) and update the
+         configuration repository with the new version.
+      2. **Direct `kubectl apply`.** Changes bypass Git, so they are unrecorded and the cluster no
+         longer matches the repository. GitOps depends on every deployment being a commit; hotfixes
+         should also be commits, so that the record and the cluster agree.
+      3. **Prompts edited live.** The system prompt and prompt templates are behaviour-changing
+         items. Editing them in the cluster skips evaluation, review and record. Keep them in the
+         configuration repository and release them through the pipeline.
+      4. **Self-approval.** The approval recorded in Git should be by someone other than the author.
+      5. **Canary watches the wrong signals.** A new model can be fast and error-free while giving
+         worse answers. Run the change against an evaluation set before release, consider a
+         shadow phase where the new version answers in parallel without reaching customers, and
+         include quality and policy-violation metrics in the rollback criteria. Choose the
+         canary share and duration from the volume needed to detect a meaningful difference.
+      6. **Secret in Git.** Secrets must never appear in Git repositories. Move it to Kubernetes
+         secrets or an external secret manager such as HashiCorp Vault, and rotate the exposed key.
+      7. **Liveness probe tests an external dependency.** If the provider is slow or down, every
+         pod restarts, turning a provider problem into a platform outage. Liveness should check
+         only that the process is responsive; dependency checks belong in readiness.
+      8. **No admission control.** Images should be signed with build provenance (for example
+         Sigstore with SLSA provenance), and an admission policy (ValidatingAdmissionPolicy, OPA
+         Gatekeeper or Kyverno) should refuse unsigned images or images from unapproved
+         registries.
+    references:
+      - "ARC-12 §Deployment Pipeline"
+      - "ARC-12 §Configuration Management"
+      - "ARC-12 §What Counts as a Change"
+      - "ARC-12 §Canary Deployment"
+      - "ARC-12 §Deployment Configuration"
+
+  - id: arc-12-ex4
+    type: design
+    title: "Pick a release strategy for three changes"
+    level: practitioner
+    minutes: 20
+    prompt: |
+      Three changes are ready for the customer-facing payment agent. For each, choose a release
+      approach (rolling deployment; canary; evaluation set plus shadow phase plus canary) and say
+      what the rollback criteria should include.
+
+      1. A security patch to a logging library used by the agent. No change to prompts, models
+         or tools.
+      2. Switching the agent from the current pinned model version to the provider's newer
+         dated version.
+      3. A rewrite of the system prompt to handle disputed payments more empathetically.
+    answer: |
+      1. **Rolling deployment.** This is a routine change; rolling deployment with zero
+         unavailability gives zero-downtime updates. Rollback criteria: readiness failures, error
+         rate, latency. It still goes through the pipeline as a commit with independent approval.
+      2. **Evaluation set, then shadow, then canary.** A new model is a high-risk change.
+         Run the evaluation set first; in a shadow phase the new model answers in parallel
+         without its output reaching customers, so answers can be compared; then a canary at a
+         small share, increased in steps. Rollback criteria: error rate and latency, plus quality
+         and policy-violation metrics. If the model is in the model inventory, the firm's model
+         change process applies too.
+      3. **Evaluation set, then canary (shadow optional).** A significant prompt change is listed
+         as high risk. Quality metrics matter most, because a prompt rewrite will rarely change
+         error rates or latency. Include complaint-handling quality scores and policy violations
+         in rollback criteria; human review of a sample of canary conversations is sensible for
+         disputed payments.
+
+      In all three, choose canary shares and periods from the traffic volume needed to detect a
+      meaningful difference in the metrics you care about.
+    references:
+      - "ARC-12 §Rolling Deployment"
+      - "ARC-12 §Canary Deployment"
+      - "ARC-12 §What Counts as a Change"

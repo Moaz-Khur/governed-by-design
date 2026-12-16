@@ -1,0 +1,194 @@
+chapter: ARC-15
+book: architecture
+exercises:
+  - id: arc-15-ex1
+    type: matching
+    title: "Prioritise these alerts"
+    level: foundation
+    minutes: 10
+    prompt: |
+      The bank uses this illustrative alert scheme:
+
+      | Priority | Response | Typical examples | Notification |
+      |---|---|---|---|
+      | P1 | 5 minutes | Outages, data breaches | Page, wake people up |
+      | P2 | 30 minutes | Quality threshold breach | Page during hours |
+      | P3 | 4 hours | Elevated error rates | Chat or email |
+      | P4 | Next business day | Cost anomalies | Dashboard only |
+
+      Assign a priority to each condition and say in one line why.
+
+      1. The LLM provider has been unreachable for one minute.
+      2. The response accuracy measured from this morning's sampled reviews has fallen below the
+         agreed threshold.
+      3. Error rate for the account agent is 3%, up from a usual 1%, and steady.
+      4. Yesterday's token spend was 140% of expected.
+      5. Output filtering logs show the payment agent included another customer's account
+         details in two responses.
+
+      Then explain what should decide the response times in a real bank, rather than this table.
+    answer: |
+      1. **P1.** The provider being down affects all AI capability: an outage. The chapter labels
+         this alert critical.
+      2. **P2.** A quality threshold breach.
+      3. **P3.** Elevated error rates that are not an outage.
+      4. **P4.** A cost anomaly.
+      5. **P1.** A possible personal data breach. It also needs the route into incident
+         management, where someone with authority decides whether it is reportable, for
+         example to the ICO.
+
+      The response times in the table are illustrative. They should be set to fit within the
+      impact tolerance of the service concerned, so that a response in time can keep the service
+      within tolerance.
+    references:
+      - "ARC-15 §Alert Priorities"
+      - "ARC-15 §From Alert to Regulatory Notification"
+
+  - id: arc-15-ex2
+    type: calculation
+    title: "Does the error-rate alert fire?"
+    level: foundation
+    minutes: 15
+    prompt: |
+      The chapter's high error rate alert triggers when the error rate exceeds 5% for five
+      minutes. Your team implements it as: **fire if the error rate in each of five consecutive
+      one-minute windows is above 5%.**
+
+      | Minute | Requests | Errors |
+      |---|---|---|
+      | 1 | 2,000 | 80 |
+      | 2 | 2,000 | 120 |
+      | 3 | 1,800 | 108 |
+      | 4 | 2,200 | 132 |
+      | 5 | 2,000 | 90 |
+      | 6 | 2,100 | 126 |
+
+      1. Calculate the error rate for each minute.
+      2. Does the alert fire under your team's implementation?
+      3. A colleague implements it instead as "the error rate over the last five minutes, taken
+         together, is above 5%". Calculate that rate for minutes 2 to 6. Does it fire?
+      4. What does this tell you about writing alert rules?
+    answer: |
+      1. Minute 1: 80 / 2,000 = 4.0%. Minute 2: 120 / 2,000 = 6.0%. Minute 3: 108 / 1,800 =
+         6.0%. Minute 4: 132 / 2,200 = 6.0%. Minute 5: 90 / 2,000 = 4.5%. Minute 6: 126 / 2,100
+         = 6.0%.
+      2. **No.** Minute 5 is below 5%, so there is never a run of five consecutive minutes above
+         5%.
+      3. Errors 120 + 108 + 132 + 90 + 126 = 576. Requests 2,000 + 1,800 + 2,200 + 2,000 + 2,100 =
+         10,100. Rate 576 / 10,100 = **5.70%**. **Yes**, it fires.
+      4. "Exceeds 5% for five minutes" can be implemented in more than one way, and the choice
+         decides whether an incident is noticed. Write the rule precisely, test it against
+         recorded data, and give it a defined response action. A single dip can suppress the
+         stricter version; a short spike can trigger the averaged one.
+    references:
+      - "ARC-15 §Alert Configuration"
+
+  - id: arc-15-ex3
+    type: design
+    title: "Critique a monitoring set-up"
+    level: practitioner
+    minutes: 30
+    prompt: |
+      Review this monitoring set-up for a customer-facing complaints agent. List the weaknesses
+      and propose fixes.
+
+      - Dashboards show latency, throughput, error rate and token cost. One dashboard serves
+        everyone.
+      - Quality is measured by a second model that grades a sample of live conversations. The
+        grader was set up at launch and has not been checked since.
+      - There is no human review of conversations.
+      - Quality is measured only on live traffic.
+      - The team has 140 alert rules; 60 of them page the on-call engineer at any hour. Many have
+        no runbook.
+      - When a P1 alert fires, the on-call engineer fixes the problem and writes a ticket
+        afterwards.
+      - Complaint outcomes are reported as a single average across all customers.
+    hints:
+      - "Think of the five metric layers and the audiences for each dashboard."
+      - "How would you notice a silent model update by the provider?"
+    answer: |
+      A strong answer covers:
+
+      - **Quality missing from the dashboards.** An agent can be fast, available and error-free
+        while giving wrong or unsuitable answers. Add the quality layer (accuracy,
+        appropriateness, safety blocks), the business layer (resolution, deflection,
+        satisfaction) and the compliance layer (policy violations, escalations, incidents).
+      - **One dashboard for all.** Build per audience: executive, operations, one per agent,
+        technical, compliance.
+      - **Uncalibrated grader.** A model grader must be calibrated against human judgement and
+        periodically re-checked.
+      - **No human review.** Human review of a smaller sample against a written rubric is the
+        reference for everything else.
+      - **Live traffic only.** Run fixed evaluation sets on a schedule against the production
+        configuration to detect drift, including when the provider changes the model without any
+        release by the bank.
+      - **Alert fatigue.** Too many alerts and operators ignore them all. Keep P1 and P2 for
+        genuinely critical conditions and add alerts gradually. Every alert must have a defined
+        response action.
+      - **No route to incident management.** Some incidents must be reported to regulators and
+        the clock may start when the firm becomes aware. Alerts need a defined route into the
+        incident process, where someone with authority decides reportability, with the evidence
+        (scope, customers affected, duration, whether the service left its tolerance) available
+        from monitoring data.
+      - **Average outcomes only.** Under outcome-focused regimes such as the Consumer Duty, the
+        compliance dashboard should show outcome measures by customer group, including customers
+        in vulnerable circumstances.
+      - **Traceability.** Record evaluation results as events linked to the interaction they
+        assess, so a quality alert can be traced to examples.
+    references:
+      - "ARC-15 §Monitoring Quality"
+      - "ARC-15 §Dashboard Hierarchy"
+      - "ARC-15 §Alert Priorities"
+      - "ARC-15 §From Alert to Regulatory Notification"
+      - "ARC-15 §Layered Metrics"
+
+  - id: arc-15-ex4
+    type: design
+    title: "Design the path from alert to notification decision"
+    level: advanced
+    minutes: 40
+    prompt: |
+      At 02:10 a P1 alert fires: the payment agent's output filter has blocked an unusual number
+      of responses containing other customers' account details, and some may have got through
+      before the filter rule was updated last week.
+
+      Design the process and the supporting architecture that takes this alert to a documented
+      decision on whether the incident must be reported, and to whom. Cover:
+
+      1. Who is notified, and who decides reportability.
+      2. What evidence the decision-maker needs and where each item comes from in the monitoring
+         and audit architecture.
+      3. How the design copes with several reporting regimes applying to one incident.
+      4. What must be true of the monitoring data, ahead of time, for this to work at 02:10.
+
+      Do not state specific deadlines; say where they would come from.
+    hints:
+      - "The clock may start when the firm becomes aware of the incident."
+    answer: |
+      A strong answer covers:
+
+      1. **Routing.** The alert pages on-call (P1) and, by a defined rule, opens an incident in
+         the firm's incident-management process. A named role with authority (for example the
+         incident manager on duty, with the data protection officer for a possible personal data
+         breach) decides reportability. The engineer's job is containment, not the reporting
+         decision.
+      2. **Evidence.** Scope (which agent, which time window), customers affected and how many,
+         what data was exposed, duration, and whether a service left its impact tolerance. Sources:
+         audit records with trace IDs and policy outcomes to identify affected interactions; filter
+         and policy-violation metrics for the time series; change records from the deployment
+         pipeline for when the filter changed; the impact tolerance from the service's resilience
+         documentation.
+      3. **Several regimes.** Treat the incident once and assess it against each applicable
+         regime: personal data breach reporting to the ICO under the UK GDPR where the threshold is
+         met, operational incident reporting to the regulators, and, for a firm in scope, the EU's
+         DORA with its own classification criteria and timelines. Timelines and thresholds come
+         from the current rules, maintained by the compliance function, not hard-coded by the
+         platform team.
+      4. **Preconditions.** Audit logs are complete, queryable and tamper-evident; trace IDs
+         correlate alerts, logs and audit records; policy-violation events identify the affected
+         interaction; the record of when the firm became aware is captured automatically (alert
+         time, acknowledgement time); and the route from alert to incident is tested, not only
+         documented.
+    references:
+      - "ARC-15 §From Alert to Regulatory Notification"
+      - "ARC-15 §Alert Priorities"

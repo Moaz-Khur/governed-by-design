@@ -1,0 +1,91 @@
+chapter: ARC-6
+book: architecture
+exercises:
+  - id: arc-6-ex1
+    type: matching
+    title: "Which language owns which component?"
+    level: foundation
+    minutes: 10
+    prompt: |
+      In the chapter's hybrid architecture, the Java layer handles enterprise concerns and the Python layer handles AI and ML concerns, and some components can be either.
+
+      For each component, say **Java**, **Python** or **Either**, with a one-line reason.
+
+      1. API gateway
+      2. Policy engine
+      3. Orchestrator
+      4. Safety classifier using a transformer model and a PII detection library
+      5. RAG service using pgvector
+      6. The AI agent itself
+      7. Audit logging
+    hints:
+      - "Ask whether the component's main value comes from enterprise integration or from the ML ecosystem."
+    answer: |
+      1. **Java**: enterprise gateway standard and identity integration.
+      2. **Java**: type safety and audit requirements.
+      3. **Java**: banking integration and transaction safety.
+      4. **Python**: ML inference with transformer models and Python PII tooling.
+      5. **Either**: both ecosystems support pgvector.
+      6. **Either**: mature agent frameworks exist in both; it is a framework choice.
+      7. **Java**: audit logging and compliance sit with enterprise concerns in the chapter's boundary.
+    references:
+      - "ARC-6 §Boundary Definition"
+      - "ARC-6 §Component Ownership"
+
+  - id: arc-6-ex2
+    type: design
+    title: "Do we need Python at all?"
+    level: practitioner
+    minutes: 25
+    prompt: |
+      Your bank is Java-first, with a large Spring estate and few Python engineers. Two agent proposals arrive:
+
+      - **Proposal 1**: a payment-status and FAQ agent that calls a hosted model through the bank's LLM gateway and uses tools exposed by internal MCP servers. No custom models.
+      - **Proposal 2**: a complaints triage agent that needs a custom text classifier, fine-tuned in-house on historical complaints, to route cases and detect vulnerability indicators.
+
+      For each proposal, recommend Java-only or hybrid, and justify it. For any hybrid part, specify: where the language boundary sits, how the two sides communicate, how they are deployed, and how you keep tracing and logging consistent.
+    hints:
+      - "The chapter's action item: evaluate whether Python is truly needed before adding hybrid complexity."
+      - "Put the language boundary where the protocol boundary already is."
+    answer: |
+      **Proposal 1: Java-only.** The chapter's point is that the Java gap has narrowed: agent frameworks, multi-provider model access and MCP client libraries are available for Java (check current project status before choosing), so the agent, tools and orchestration can stay in the existing estate. Adding Python adds complexity without benefit.
+
+      **Proposal 2: hybrid.** Custom model development and ML-heavy inference are where the chapter says the hybrid approach remains valuable.
+      - **Boundary**: the classifier is a Python service; orchestration, policy, audit and banking integration stay in Java. The boundary is at the ML inference layer.
+      - **Communication**: gRPC for the performance-critical classification path (strong typing across languages, efficient binary protocol, code generation for both). REST is acceptable if throughput is low, debugging visibility matters or the team knows REST better. If the classifier is offered to agents as a tool, exposing it as an MCP server lets the existing policy, identity and tracing controls apply unchanged.
+      - **Deployment**: separate containers with gRPC, the chapter's recommended balance between isolation and performance, so the classifier scales on its own load profile.
+      - **Observability**: OpenTelemetry tracing in both languages, using the generative AI semantic conventions so attribute names match; Prometheus exporters in both; structured JSON logs with trace ID propagated across the boundary.
+    references:
+      - "ARC-6 §Modern Library Landscape"
+      - "ARC-6 §Boundary Definition"
+      - "ARC-6 §gRPC for Performance"
+      - "ARC-6 §REST for Simplicity"
+      - "ARC-6 §Deployment"
+      - "ARC-6 §Monitoring"
+
+  - id: arc-6-ex3
+    type: design
+    title: "Critique a hybrid design"
+    level: advanced
+    minutes: 25
+    prompt: |
+      Review this hybrid design and list each weakness with the fix.
+
+      - The Java orchestrator sends the whole request to a Python "brain" service, which assembles prompts, calls the model, evaluates the payment policies in Python code and writes the audit log to a local file.
+      - The Java and Python services talk over a bespoke JSON-over-HTTP interface with fields named differently on each side; mismatches are found in testing.
+      - Python tools are exposed to agents through that same bespoke interface rather than through the bank's MCP gateway.
+      - No trace ID crosses the boundary. Java logs are structured JSON; Python logs are plain text.
+      - Every Java service runs a Python sidecar in the same pod "to save latency", including services that never call Python.
+    hints:
+      - "Which concerns belong in the Java layer in the chapter's boundary?"
+    answer: |
+      - **Enterprise concerns in Python.** Policy enforcement and evaluation, audit logging and compliance belong in the Java (enterprise) layer in the chapter's boundary; the Python layer should hold LLM client libraries, prompt engineering, RAG, embeddings and ML models. Move policy and audit out of the "brain"; a local audit file is neither central nor tamper-evident.
+      - **Bespoke untyped interface.** Use gRPC with Protocol Buffers so both sides are generated from one definition and mismatches are caught at compile time.
+      - **Tools outside the protocol boundary.** Expose Python tools as MCP servers behind the MCP gateway, so the same policy, identity and tracing controls apply whichever language sits behind them.
+      - **No trace propagation, inconsistent logs.** Propagate trace context (OpenTelemetry in both languages), use structured JSON logging with trace IDs on both sides, and Prometheus exporters in both.
+      - **Sidecar everywhere.** The sidecar pattern reduces latency but increases deployment complexity and couples lifecycles. The chapter recommends separate containers with gRPC as the default balance; use a sidecar only where measured latency justifies it.
+    references:
+      - "ARC-6 §Boundary Definition"
+      - "ARC-6 §gRPC for Performance"
+      - "ARC-6 §Deployment"
+      - "ARC-6 §Monitoring"

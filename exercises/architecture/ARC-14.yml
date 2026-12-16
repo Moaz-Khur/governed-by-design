@@ -1,0 +1,167 @@
+chapter: ARC-14
+book: architecture
+exercises:
+  - id: arc-14-ex1
+    type: calculation
+    title: "Daily capacity with headroom"
+    level: foundation
+    minutes: 15
+    prompt: |
+      The chapter's sizing method is: daily capacity = peak hourly requests × headroom factor ×
+      peak hours + off-peak hourly requests × off-peak hours. Its illustrative headroom factor is
+      1.5.
+
+      1. Check the chapter's example: 10,000 requests per hour for 8 peak hours and 2,000 per hour
+         for 16 off-peak hours.
+      2. A different agent sees 12,000 requests per hour for 10 peak hours and 1,500 per hour for
+         14 off-peak hours. Calculate its required daily capacity with a headroom factor of 1.5.
+      3. For the agent in part 2, how many requests a day does the headroom add?
+      4. Pods are sized to handle a rate, not a daily total. What hourly rate must the agent in
+         part 2 be able to sustain at peak, including headroom?
+    answer: |
+      1. 10,000 × 1.5 × 8 = 120,000; 2,000 × 16 = 32,000; total **152,000** requests a day, as in
+         the chapter.
+      2. 12,000 × 1.5 × 10 = 180,000; 1,500 × 14 = 21,000; total **201,000** requests a day.
+      3. Without headroom: 12,000 × 10 + 21,000 = 141,000. Headroom adds 201,000 - 141,000 =
+         **60,000** requests a day (all of it in peak hours).
+      4. 12,000 × 1.5 = **18,000 requests an hour** (300 a minute, 5 a second). The daily figure is
+         a baseline; the peak-hour rate with headroom is what drives pod count, the HPA maximum and
+         the provider rate limits you need. The chapter also says headroom should be sized from
+         observed demand variability, so 1.5 is a starting point, not a rule.
+    references:
+      - "ARC-14 §Sizing Calculation"
+      - "ARC-14 §Auto-Scaling Configuration"
+
+  - id: arc-14-ex2
+    type: calculation
+    title: "Is the provider the binding constraint?"
+    level: practitioner
+    minutes: 20
+    prompt: |
+      An agent must handle **15,000 customer requests per hour** at peak (this already includes
+      headroom). Each customer request makes **4 model calls**, and each call uses **2,000 input
+      tokens and 300 output tokens**. The provider counts all input and output tokens towards its
+      tokens-per-minute limit.
+
+      The bank's current limits with the provider are **2,000 requests per minute (RPM)** and
+      **1,500,000 tokens per minute (TPM)**.
+
+      1. Calculate the peak load on the provider in requests per minute and tokens per minute.
+      2. Which limit binds? How many customer requests per hour can the platform serve before it
+         is throttled?
+      3. The operations team proposes doubling the agent's maximum pod count and adding P95
+         latency as an autoscaling signal. Will this help? Explain.
+      4. What should the bank do instead?
+    hints:
+      - "15,000 an hour is 250 a minute."
+    answer: |
+      1. 15,000 / 60 = 250 customer requests a minute. Provider requests: 250 × 4 = **1,000 RPM**.
+         Tokens: each call 2,000 + 300 = 2,300; per customer request 4 × 2,300 = 9,200; per minute
+         250 × 9,200 = **2,300,000 TPM**.
+      2. RPM is fine (1,000 against 2,000). **TPM binds**: 1,500,000 / 9,200 = 163.04, so about
+         **163 customer requests a minute**, or 163 × 60 = **9,780 an hour**. That is below the
+         peak requirement and even below 10,000 an hour without headroom.
+      3. **No.** No amount of internal scaling helps if the provider is throttling. More pods
+         raise concurrency against the same limit. Latency as a scaling signal is worse: when the
+         provider slows or throttles, latency rises, the autoscaler adds pods, and throttling gets
+         worse.
+      4. Negotiate limits (or reserved throughput) to match forecast peaks: at least 2,300,000
+         TPM. Where the business case justifies it, use more than one provider or deployment.
+         Reducing tokens per request (fewer calls, more caching, shorter outputs) also raises the
+         ceiling. Scale pods on queue depth or in-flight model calls rather than latency.
+    references:
+      - "ARC-14 §Scaling Dimensions"
+      - "ARC-14 §Horizontal Scaling Architecture"
+
+  - id: arc-14-ex3
+    type: design
+    title: "Critique a global active-active design"
+    level: advanced
+    minutes: 35
+    prompt: |
+      A bank operates in the UK, the EU and a third jurisdiction, "Country X", whose law requires
+      payment data about its residents to be stored only inside Country X. The platform team
+      proposes:
+
+      - One global active-active deployment in three regions (UK, EU, Country X) behind DNS-based
+        routing to the nearest region.
+      - A single session store and customer data store replicated to all three regions, so that
+        any region can serve any customer after a failover.
+      - If a region's model endpoint fails, the LLM gateway automatically switches to the model
+        endpoint in the next nearest region.
+      - The Horizontal Pod Autoscaler scales the agents on P95 latency, with a minimum of 1
+        replica and no maximum.
+
+      Identify the problems and describe a better architecture.
+    hints:
+      - "Decide the data boundaries before the replication design."
+      - "Is a model-endpoint failover a data transfer?"
+    answer: |
+      **Problems**
+
+      - **Replication ignores data location rules.** Replicating Country X payment data to the UK
+        and EU breaks its local-storage requirement. More generally, the architecture must ensure
+        data does not leave the region where the customer resides when residency rules apply.
+      - **Unapproved transfer on failover.** Failing over to a model endpoint in another
+        jurisdiction sends customer data across a border. The failover path needs the same
+        approval as the primary path; automatic switching bypasses that.
+      - **Latency as the scaling signal.** If the provider is slow, more pods raise concurrency
+        against the same rate limit and make throttling worse.
+      - **Minimum of 1 replica.** Too low for availability; the chapter suggests three as a common
+        production starting point, spread across failure zones.
+      - **No maximum.** Runaway scaling can exhaust budget or infrastructure.
+
+      **Better architecture**
+
+      A set of **regional cells**, each complete within its jurisdiction: its own agents,
+      session store, customer data and approved model endpoints. Only permitted data crosses
+      between cells. Decide the cell boundaries first, because retrofitting them is expensive.
+      Within a cell, active-active across zones (or across regions in the same jurisdiction)
+      gives resilience. DNS failover between cells is automatic only where the data and model
+      path in the surviving cell is approved for those customers; otherwise the service degrades
+      within the cell. Use regional model endpoints, checking what each actually covers. HPA on
+      queue depth or in-flight model calls, minimum 3 across zones, a maximum set from budget
+      and provider limits.
+    references:
+      - "ARC-14 §Regional Considerations"
+      - "ARC-14 §Active-Active Pattern"
+      - "ARC-14 §Auto-Scaling Configuration"
+      - "ARC-14 §Horizontal Scaling Architecture"
+
+  - id: arc-14-ex4
+    type: matching
+    title: "How each component scales"
+    level: foundation
+    minutes: 10
+    prompt: |
+      Match each platform component to how it scales and its main constraint, following the
+      chapter.
+
+      Components: API gateway; orchestration; LLM gateway; session store; vector database.
+
+      Scaling approaches: horizontal; cluster; sharding.
+
+      Constraints: load balancer capacity; stateless, any instance works; provider rate limits;
+      memory per node; query latency versus capacity.
+
+      Then say which scaling signal suits an asynchronous document-processing queue, and why CPU
+      utilisation alone is a weak signal for an agent that mostly waits on a hosted model.
+    answer: |
+      | Component | Scaling | Constraint |
+      |---|---|---|
+      | API gateway | Horizontal | Load balancer capacity |
+      | Orchestration | Horizontal | Stateless; any instance works |
+      | LLM gateway | Horizontal | Provider rate limits |
+      | Session store | Cluster | Memory per node |
+      | Vector database | Sharding | Query latency versus capacity |
+
+      **Asynchronous queue:** scale on queue depth; event-driven autoscalers such as KEDA can do
+      this. If requests are queueing, more capacity is needed even if CPU is not saturated.
+
+      **CPU for a waiting agent:** an agent that calls a hosted model spends most of its time
+      waiting on the network, so CPU can stay low while requests pile up. Queue depth or the
+      number of in-flight model calls is a better signal (and both should be read against the
+      provider's rate limits).
+    references:
+      - "ARC-14 §What Needs to Scale"
+      - "ARC-14 §Horizontal Scaling Architecture"

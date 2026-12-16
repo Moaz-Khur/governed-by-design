@@ -1,0 +1,210 @@
+chapter: ARC-11
+book: architecture
+exercises:
+  - id: arc-11-ex1
+    type: design
+    title: "Fix a log entry for an LLM call"
+    level: foundation
+    minutes: 15
+    prompt: |
+      An engineer shows you this log line, written by the payment agent after a model call:
+
+      ```
+      2026-11-03 14:02:11 payment-agent: called model for customer 40112233 (Jane Smith),
+      prompt="Jane wants to pay £500 to her mum, account 12345678", took 1.8s, OK
+      ```
+
+      1. List what is wrong with it, judged against the chapter's guidance on log structure and
+         on content capture.
+      2. Rewrite it as a structured JSON log entry containing the fields the chapter recommends
+         for every log entry and for LLM operations. Invent plausible values where needed.
+    hints:
+      - "The chapter lists seven fields for every entry and six further items for LLM operations."
+      - "Where should prompt content be recorded, if anywhere?"
+    answer: |
+      **What is wrong**
+
+      - It is free text, not structured JSON, so it cannot be queried reliably at scale.
+      - There is no log level, no trace ID and no span ID, so it cannot be correlated with the
+        trace or with metrics.
+      - It contains the raw customer identifier and the customer's name. The chapter recommends a
+        hashed customer ID, so requests can be followed without exposing the identifier.
+      - It contains the full prompt, including an account number. Content capture should be off
+        in the general telemetry pipeline; prompt and output content belongs only in the audit
+        store, after redaction.
+      - It does not record which model was used, the token counts, the policy checks applied or a
+        specific outcome ("OK" says little).
+
+      **A rewritten entry** (values illustrative)
+
+      ```json
+      {
+        "timestamp": "2026-11-03T14:02:11.482Z",
+        "level": "INFO",
+        "service": "payment-agent",
+        "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736",
+        "span_id": "00f067aa0ba902b7",
+        "customer_id_hash": "sha256:9f2c...e41a",
+        "event_type": "llm_call_completed",
+        "gen_ai.request.model": "provider-model-2026-09-01",
+        "gen_ai.usage.input_tokens": 1840,
+        "gen_ai.usage.output_tokens": 212,
+        "latency_ms": 1800,
+        "policy_checks": ["pii_redaction:pass", "payment_intent_scope:pass"],
+        "outcome": "success"
+      }
+      ```
+
+      The chapter asks for timestamp, level, service, trace ID, span ID, hashed customer ID and
+      event type on every entry, plus model, input and output token counts, latency, policy
+      checks and outcome for LLM operations, using the OpenTelemetry generative AI attribute
+      names where they exist. Accept any attribute naming that is consistent and pinned to a
+      version, since the conventions are still at Development status and names can change. No
+      prompt text appears.
+    references:
+      - "ARC-11 §Log Structure"
+      - "ARC-11 §OpenTelemetry Generative AI Conventions"
+
+  - id: arc-11-ex2
+    type: calculation
+    title: "Read a trace to find where the time goes"
+    level: practitioner
+    minutes: 20
+    prompt: |
+      A customer request took **4,200 ms** end to end. The trace has these spans (durations in
+      milliseconds). Stages run one after another except where marked parallel.
+
+      | Stage | Span | Duration |
+      |---|---|---|
+      | API gateway (root span) | whole request | 4,200 |
+      | Input pipeline | sanitisation | 60 |
+      | | classification | 90 |
+      | Context retrieval (parallel) | customer data query | 120 |
+      | | knowledge base query | 310 |
+      | Agent invocation | model inference 1 | 1,400 |
+      | | tool execution (with MCP server span 520 beneath it) | 600 |
+      | | model inference 2 | 1,300 |
+      | Output pipeline | filtering and enrichment | 250 |
+      | Response delivery | | 40 |
+
+      1. How long does the context retrieval stage add to the request, and why?
+      2. What is the total of the stages from input pipeline to response delivery, and how much of
+         the 4,200 ms is left over for the gateway's own work?
+      3. What share of the total request time is model inference? Give one decimal place.
+      4. Next week the knowledge base query slows to 500 ms, and separately the customer data
+         query slows to 250 ms. By how much does each change, on its own, lengthen the request?
+    hints:
+      - "Parallel spans contribute the duration of the longest one."
+    answer: |
+      1. **310 ms.** The two retrieval queries run in parallel, so the stage takes as long as the
+         slower one (the knowledge base query), not the sum (430 ms).
+      2. Input pipeline 60 + 90 = 150; retrieval 310; agent invocation 1,400 + 600 + 1,300 =
+         3,300; output 250; delivery 40. Total 150 + 310 + 3,300 + 250 + 40 = **4,050 ms**.
+         Gateway's own time 4,200 - 4,050 = **150 ms**.
+      3. Model inference 1,400 + 1,300 = 2,700 ms. 2,700 / 4,200 = **64.3%**. This matches the
+         chapter's observation that model inference spans are usually the longest.
+      4. Knowledge base at 500 ms: the retrieval stage becomes 500 ms, so the request is **190 ms**
+         longer. Customer data at 250 ms: still shorter than the 310 ms knowledge base query, so
+         the request is **0 ms** longer. This is why the trace structure, not the individual span
+         timings, shows which component is responsible for a latency increase.
+    references:
+      - "ARC-11 §Trace Structure"
+
+  - id: arc-11-ex3
+    type: matching
+    title: "Log levels and metric types"
+    level: foundation
+    minutes: 10
+    prompt: |
+      **Part A.** Assign a log level (ERROR, WARN, INFO or DEBUG) to each event, following the
+      chapter's conventions for AI agents.
+
+      1. The model provider returned an error and the call failed after retries.
+      2. A response was blocked because it would have disclosed another customer's data.
+      3. The agent fell back to a degraded mode because the knowledge base was slow.
+      4. A request completed successfully.
+      5. The full list of candidate documents and their similarity scores for a retrieval step.
+
+      **Part B.** Give the metric type (counter, gauge or histogram) the chapter uses for each:
+      latency, throughput, errors, LLM tokens, cost, escalations.
+    answer: |
+      **Part A**
+
+      1. ERROR: a failed LLM call is a failure requiring attention and should alert.
+      2. ERROR: a critical policy violation. (Lesser policy violations are WARN.) Accept WARN only
+         if the answer argues the block itself worked and the violation was not critical, but the
+         chapter's example of a critical violation fits this case.
+      3. WARN: degraded operation that merits attention but is not a failure.
+      4. INFO: normal operations and key events; the default production level.
+      5. DEBUG: detailed processing information, too verbose for production.
+
+      **Part B**
+
+      Latency: histogram (for P50, P95, P99). Throughput: counter. Errors: counter. LLM tokens:
+      counter. Cost: gauge. Escalations: counter.
+    references:
+      - "ARC-11 §Log Levels for AI Agents"
+      - "ARC-11 §Essential Metrics"
+
+  - id: arc-11-ex4
+    type: design
+    title: "Critique an audit logging design"
+    level: advanced
+    minutes: 35
+    prompt: |
+      A platform team proposes the following for audit logging of the bank's AI agents. Critique
+      it against the chapter's control objective: *the firm can reconstruct any AI-assisted
+      interaction and its controls for as long as it may need to answer for it, and can show the
+      record has not been altered.* Then describe a better design.
+
+      - Audit events are written to the same Elasticsearch cluster as operational logs, in an
+        index called `audit-*`.
+      - Each event contains the customer's name, account number, the full prompt and the full
+        model output.
+      - An index lifecycle policy deletes audit indices after 90 days, because "that is what the
+        operational logs use".
+      - Platform administrators can delete documents in any index, which they occasionally do
+        to remove a customer's data on request.
+      - OpenTelemetry content capture is switched on in every service "so that the audit store
+        has everything", and spans are exported to the shared observability backend.
+      - Events record the model's answer, but not which policies were evaluated or what action
+        the agent took.
+    hints:
+      - "The chapter names four properties of audit logs: tamper-evident, retained, complete, queryable."
+      - "How can an individual's data be erased without breaking the audit chain?"
+    answer: |
+      **Weaknesses**
+
+      - **Not tamper-evident.** Administrators can delete or change documents and nothing would
+        show it. Audit records should be hash-chained (each record includes a hash of its
+        predecessor) with the chain head periodically anchored in separate storage, so that any
+        modification can be detected.
+      - **Retention set by the wrong party.** 90 days was copied from operational logs. Retention
+        must meet the firm's record-keeping obligations, which differ by record type and
+        jurisdiction and are set by the firm's records policy, not by the platform team.
+      - **Personal data held directly.** Storing names, account numbers and full content in each
+        record means erasure requires deleting records, which breaks the chain and the evidence.
+        Hold personal data by reference to a store with its own retention and erasure controls,
+        or in pseudonymised form.
+      - **Content leaking into general telemetry.** Switching on content capture everywhere copies
+        personal data into every system that receives telemetry. Content capture should be off
+        in the general pipeline and content recorded only in the audit store, after redaction.
+        The OpenTelemetry Collector can drop or redact content attributes before export.
+      - **Incomplete decision trail.** The audit record must show what data was received, what
+        policies were evaluated, what actions were taken and what outcome resulted. Recording only
+        the answer prevents reconstruction of the controls.
+      - **Shared cluster.** Co-locating audit and operational data under the same administrators
+        and lifecycle tooling makes accidental deletion and over-broad access likely.
+
+      **Better design (outline)**
+
+      A separate append-only audit store; each event carries trace ID, timestamp, agent, model
+      and version, policies evaluated with results, tool actions, outcome, and references (not
+      copies) to redacted content held in a content store with its own retention and erasure;
+      events are hash-chained with periodic anchoring and an offline verification job; retention
+      per record type taken from the records policy; query access for review and regulatory
+      examination; general telemetry carries no content. Erasure deletes the referenced personal
+      data while the chain of hashes and decisions stays intact.
+    references:
+      - "ARC-11 §Audit Requirements"
+      - "ARC-11 §OpenTelemetry Generative AI Conventions"

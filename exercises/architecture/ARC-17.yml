@@ -1,0 +1,178 @@
+chapter: ARC-17
+book: architecture
+exercises:
+  - id: arc-17-ex1
+    type: matching
+    title: "Order the document pipeline"
+    level: foundation
+    minutes: 10
+    prompt: |
+      KYC Assist processes identity documents in five stages. Put these stages in the right order
+      and, for each, name one problem it catches or one output it produces.
+
+      - AI analysis
+      - Cross-reference checking
+      - Document ingestion
+      - Field validation
+      - OCR and extraction
+
+      Then explain why the AI analysis stage comes last rather than reading the document images
+      directly.
+    answer: |
+      1. **Document ingestion**: malware scanning and file-format validation, so only safe,
+         processable documents go further.
+      2. **OCR and extraction**: text and specific fields such as name, date of birth, document
+         number and address.
+      3. **Field validation**: internal consistency and expected formats; invalid extractions are
+         flagged for manual review.
+      4. **Cross-reference checking**: discrepancies between documents, for example a name that
+         differs between passport and utility bill.
+      5. **AI analysis**: summary of the documentation, flags from earlier stages, and a draft
+         report for the analyst.
+
+      **Why last.** The architecture separates extraction from AI reasoning (ADR-002):
+      specialised OCR and extraction tools perform better than general-purpose AI for documents;
+      validating extracted data before AI processing catches extraction errors; and the audit
+      trail shows extraction accuracy independently of the AI analysis. Each stage produces its
+      own audit records.
+    references:
+      - "ARC-17 §Document Processing Architecture"
+      - "ARC-17 §ADR-002: Document Processing Pipeline"
+
+  - id: arc-17-ex2
+    type: calculation
+    title: "Spot automation bias in the numbers"
+    level: practitioner
+    minutes: 20
+    prompt: |
+      KYC Assist records, for each analyst decision, whether the analyst agreed with the AI's
+      recommendation, how long the review took, and whether the analyst opened the evidence the
+      recommendation relied on. The quality team has set a plausible minimum review time of
+      **3 minutes**. Last month's figures:
+
+      | Analyst | Cases | Agreed with AI | Decisions under 3 minutes | Cases where evidence was opened |
+      |---|---|---|---|---|
+      | A | 400 | 398 | 300 | 120 |
+      | B | 380 | 342 | 19 | 380 |
+      | C | 250 | 240 | 25 | 250 |
+
+      1. Calculate each analyst's agreement rate, share of decisions under 3 minutes, and share of
+         cases where the evidence was opened.
+      2. Which analyst's pattern is the clearest warning sign, and why?
+      3. The operations manager says analyst A is "the most accurate". Respond.
+      4. The design says the analyst **must** open the evidence. Given the figures, what has gone
+         wrong in the architecture?
+    answer: |
+      1. | Analyst | Agreement | Under 3 min | Evidence opened |
+         |---|---|---|---|
+         | A | 398/400 = **99.5%** | 300/400 = **75%** | 120/400 = **30%** |
+         | B | 342/380 = **90.0%** | 19/380 = **5%** | 380/380 = **100%** |
+         | C | 240/250 = **96.0%** | 25/250 = **10%** | 250/250 = **100%** |
+      2. **Analyst A.** Near 100% agreement together with fast decisions and unopened evidence is
+         the pattern of automation bias: the analyst is approving the AI's recommendation, not
+         reviewing the case. The chapter says agreement close to 100% is a warning sign, not a
+         measure of success.
+      3. Agreement with the AI is not accuracy. If the AI is wrong, an analyst who always agrees
+         is wrong too. Accuracy has to be measured by quality assurance against an independent
+         review. A's sign-offs may not amount to meaningful human involvement, which undermines
+         the design's purpose of keeping people as the decision-makers.
+      4. Opening the evidence was meant to be enforced by the architecture, not left to
+         procedure. 280 of A's decisions were recorded without it, so there is a code path that
+         completes a decision without the required analyst action. That breaks ADR-004 ("no
+         code path that completes without analyst action"). Fix it so the decision cannot be
+         recorded until the evidence has been opened, and keep flagging decisions faster than a
+         plausible review time for quality assurance.
+    references:
+      - "ARC-17 §ADR-004: Human-in-the-Loop Enforcement"
+      - "ARC-17 §ADR-001: AI Advisory Only"
+
+  - id: arc-17-ex3
+    type: design
+    title: "Critique a KYC review tool"
+    level: advanced
+    minutes: 35
+    prompt: |
+      A vendor demonstrates a KYC review tool to your MLRO. Its design:
+
+      - A multimodal model receives the document images and the customer file in one prompt,
+        extracts the fields, assesses risk and writes the recommendation in a single step.
+      - The risk score is a number from 0 to 100 produced by the model. No contributing factors
+        are shown.
+      - The analyst screen shows the AI recommendation with "Approve" pre-selected. A "Bulk
+        approve" button approves all low-risk cases in the queue.
+      - When the analyst queue exceeds its service level, cases with a score below 20 are closed
+        automatically and marked "approved by system".
+      - Documents uploaded through the bank's own portal skip malware scanning because "the portal
+        is trusted".
+      - Audit logging records the final decision only.
+
+      Write the critique the MLRO should receive, mapping each weakness to the KYC Assist decision
+      that addresses it.
+    hints:
+      - "The control objective asks for meaningful, not nominal, human involvement and an explainable, auditable AI contribution."
+    answer: |
+      - **One-step extraction and reasoning.** Errors in extraction cannot be separated from
+        errors in reasoning, and extraction accuracy cannot be evidenced on its own. KYC Assist
+        ADR-002 separates the document pipeline (ingestion, OCR and extraction, field
+        validation, cross-reference checks) from AI analysis.
+      - **Unexplained score.** The MLRO requires that every risk score be traceable to
+        contributing factors. ADR-003 uses hybrid ML and rule-based scoring: rules capture known
+        high-risk indicators with certainty, ML finds patterns rules miss, and the result can be
+        explained and reviewed.
+      - **Pre-selected approval and bulk approve.** These invite rubber-stamping. A human sign-off
+        that is a rubber stamp is not meaningful human involvement. ADR-004 requires explicit
+        attestation per decision, that the analyst opens the evidence the recommendation relies
+        on, flags for decisions faster than a plausible review time, and tracking of disagreement
+        rates for automation bias.
+      - **Automatic closure.** This is a decision without a person, exactly what ADR-001 forbids:
+        AI is advisory only and the system cannot complete a KYC decision without analyst
+        attestation. It may also bring the process within the data protection rules on
+        significant decisions based solely on automated processing. Under time pressure is precisely when architectural
+        controls must hold.
+      - **Skipping malware scanning.** Ingestion scans every document; the portal accepts uploads
+        from customers, so content is not trusted because of the channel.
+      - **Decision-only audit.** Each stage should produce audit records so the processing of any
+        document can be reconstructed, along with the recommendation, the evidence viewed and the
+        analyst's attestation.
+
+      A strong answer also notes the vendor's design would leave the MLRO unable to show
+      regulators how decisions were reached.
+    references:
+      - "ARC-17 §ADR-001: AI Advisory Only"
+      - "ARC-17 §ADR-002: Document Processing Pipeline"
+      - "ARC-17 §ADR-003: Risk Scoring Model"
+      - "ARC-17 §ADR-004: Human-in-the-Loop Enforcement"
+      - "ARC-17 §Document Processing Architecture"
+
+  - id: arc-17-ex4
+    type: design
+    title: "Internal tool versus customer-facing agent"
+    level: foundation
+    minutes: 15
+    prompt: |
+      Compare KYC Assist with a customer-facing payment agent on these dimensions: who the users
+      are; the latency they need; how much document processing is involved; what the output is;
+      and the main UK regimes the design must respect.
+
+      Then explain how the difference in latency pressure changes the KYC architecture, and why
+      the chapter says early MLRO engagement matters.
+    answer: |
+      | Dimension | Payment agent | KYC Assist |
+      |---|---|---|
+      | Users | External customers | Internal analysts |
+      | Latency | Sub-3 seconds | Minutes acceptable |
+      | Documents | Minimal | Extensive processing |
+      | Output | Customer responses | Analyst reports |
+      | Main UK regimes | Consumer Duty, payments | Money Laundering Regulations, UK GDPR |
+
+      **Latency.** Lower latency pressure allows more thorough processing, and higher accuracy
+      needs justify more validation stages: a multi-stage document pipeline with validation and
+      cross-referencing before the AI analysis would be too slow for a customer chat but suits an
+      analyst workflow. The user experience is also designed for expert users.
+
+      **MLRO engagement.** Requirements from the MLRO, such as people taking all decisions,
+      enforcement in the architecture and explainable scores, drive major architectural
+      decisions. Raised late, they would mean expensive redesign.
+    references:
+      - "ARC-17 §Differences from Payment Agent"
+      - "ARC-17 §Lessons for Architects"

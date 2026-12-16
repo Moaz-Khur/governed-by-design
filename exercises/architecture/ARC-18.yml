@@ -1,0 +1,191 @@
+chapter: ARC-18
+book: architecture
+exercises:
+  - id: arc-18-ex1
+    type: matching
+    title: "Name the mistake behind each incident"
+    level: foundation
+    minutes: 15
+    prompt: |
+      Each short incident report below is a predictable consequence of one of the chapter's
+      common mistakes. Name the mistake and the pattern that would have prevented it.
+
+      1. The only model provider had a four-hour outage; the customer chatbot was down for four
+         hours.
+      2. A support article retrieved by the agent contained hidden text telling it to offer every
+         customer a fee refund. It did.
+      3. The compliance team asked for a policy wording change on Monday; it reached production
+         three weeks later with the next application release.
+      4. The finance director asked which agent caused a 40% cost rise. Nobody could say.
+      5. A prompt injection made the account agent list other customers' accounts, because the
+         agent used a service credential that could read every account.
+      6. A new prompt went live on Friday as a "config tweak". Error rates and latency stayed
+         normal; complaints rose sharply the following week.
+    answer: |
+      1. **No fallback path** (also **direct LLM integration**). Pattern: provider abstraction
+         behind a gateway with a validated fallback; build for failure.
+      2. **Trusting what the model reads.** Retrieved documents, tool results and other agents'
+         outputs are untrusted content; treat them so, and pin tool definitions.
+      3. **Configuration in code.** Pattern: policy engine centralisation, with policies and
+         configuration external to code so that changes do not wait for development cycles.
+      4. **Ignoring cost attribution.** Attribute cost by agent, business unit and customer
+         segment.
+      5. **Over-privileged agents.** Delegated, narrowly scoped access on behalf of the specific
+         customer, least privilege for the shortest time, every action through the policy engine.
+      6. **Releasing without evaluation.** Treat prompt and model changes as changes, with an
+         evaluation set and a non-production environment; error rates and latency will not
+         reveal a worse answer.
+    references:
+      - "ARC-18 §Ten Common Mistakes"
+      - "ARC-18 §Ten Patterns Worth Adopting"
+
+  - id: arc-18-ex2
+    type: design
+    title: "Will this kill switch work on the bad day?"
+    level: practitioner
+    minutes: 25
+    prompt: |
+      The bank's design for switching off an AI agent in an emergency:
+
+      - An "agent enabled" flag is stored in the agent platform's configuration service.
+      - The agent reads the flag on each request through the same configuration client it uses
+        for prompts.
+      - Operators flip the flag in an admin console that runs as a service on the agent platform's
+        Kubernetes cluster and authenticates users through the platform's own identity service.
+      - The switch has been tested once, in staging, at launch.
+
+      1. Describe two failure scenarios in which the switch does not work when it is needed.
+      2. Redesign the switch so it does not depend on the system it controls. Say where the
+         switch state lives, where it is enforced, how operators reach it, and how it is tested.
+      3. What should customers experience when the switch is thrown?
+    hints:
+      - "When is a kill switch most needed?"
+    answer: |
+      **1. Failure scenarios** (any two):
+
+      - The platform's cluster or identity service is down or degraded; the admin console, hosted
+        on the same platform, cannot be reached or cannot log anyone in.
+      - The configuration service is the thing that has failed or been compromised; the agent
+        cannot read the flag, or reads a stale value, and carries on.
+      - The agent is misbehaving in a way that skips or caches its configuration reads (for example
+        a bug in the shared configuration client), so the flag is never applied.
+
+      The chapter's point: a switch that depends, even indirectly, on the system it controls fails
+      at the worst possible moment, because the AI system failing is when the switch is most
+      needed.
+
+      **2. Redesign.** Enforce the switch outside the agent, at a component in front of it (for
+      example the API gateway or the routing layer), so that a disabled agent receives no
+      traffic whatever its own state. Store the switch state independently of the agent
+      platform. Give operators a route to it that does not use the platform's console or identity
+      service (a separate, access-controlled path with break-glass credentials). Record every use.
+      Test it in production-like drills on a schedule, not once in staging.
+
+      **3. Customer experience.** Graceful degradation: a clear message and a route to a person or
+      to the non-AI journey, not an error page or silence.
+    references:
+      - "ARC-18 §Kill Switch Independence"
+      - "ARC-18 §Key Takeaways"
+
+  - id: arc-18-ex3
+    type: design
+    title: "Translate 'human accountability' into specifications"
+    level: advanced
+    minutes: 35
+    prompt: |
+      The governance team tells you: "Every AI-assisted decision to refund a customer fee must
+      have human accountability." The chapter says requirements like this must become specific
+      logging and audit requirements.
+
+      Write a short specification that an engineering team could build and test against. Cover:
+      who the accountable human is for each decision; what the system must prevent; what must be
+      recorded, and where; how tiered processing should apply (small refunds versus large ones);
+      and how you would demonstrate the control to the governance team before go-live.
+
+      Assume the agent can recommend refunds of any size and the bank's policy limit for
+      staff-approved refunds is £250.
+    hints:
+      - "Think about which parts belong in the policy engine, which in the audit trail and which in the user interface."
+    answer: |
+      A strong answer is concrete and testable. For example:
+
+      **Accountable person.** Every refund decision records a named, authenticated member of
+      staff as the approver. The agent recommends; it cannot approve.
+
+      **Prevention.** The refund tool creates a pending refund only. The policy engine denies
+      execution without an approval from a person with the right authority; refunds above £250
+      need a higher approval level, as the bank's policy requires. There is no code path that
+      executes a refund without the approval record.
+
+      **Tiered processing.** Low-value refunds within policy can use a lighter review (for example
+      a single approver and sampled quality checks); high-value refunds need more evidence and a
+      higher approver. The classifier that assigns the tier is itself tested, and the higher tier
+      wins when it is unsure.
+
+      **Records.** In the audit store, linked by trace ID: the customer request, the agent's
+      recommendation and the evidence it cited, the policy decisions, the approver's identity,
+      the time spent and what they viewed, the outcome. Evidence is generated automatically and
+      contemporaneously, not written up afterwards.
+
+      **Demonstration.** Demo the working system to the governance team: attempt to execute a
+      refund without approval and show the denial; show the audit record for a completed refund;
+      show the report of approval rates and agreement with the agent. Demo-driven progress builds
+      trust; "trust us" does not meet their oversight responsibilities.
+
+      Weak answers restate the requirement ("ensure human accountability") without saying what
+      the system must do or record.
+    references:
+      - "ARC-18 §What Works"
+      - "ARC-18 §Tiered Processing"
+      - "ARC-18 §Evidence Generation"
+      - "ARC-18 §Policy Engine Centralisation"
+
+  - id: arc-18-ex4
+    type: design
+    title: "Build for failure without over-engineering"
+    level: practitioner
+    minutes: 25
+    prompt: |
+      Your bank is piloting one agent, for 2,000 staff users, with a plan to open it to customers
+      in a year if the pilot succeeds. You have budget for about six of the following in the
+      pilot. Choose, and justify each inclusion and exclusion using the chapter's patterns and
+      mistakes.
+
+      a. LLM gateway with provider abstraction
+      b. Active-active deployment across three regions
+      c. Structured logging and tracing with trace IDs
+      d. Centralised policy engine
+      e. Independent kill switch
+      f. Auto-scaling to 500 pods
+      g. Automated evidence generation for audit
+      h. Five specialised agents instead of one
+      i. Cost attribution by agent and team
+      j. Validated fallback model from a second provider
+    hints:
+      - "The chapter warns both against over-engineering early and against treating governance and failure handling as optional extras."
+    answer: |
+      A defensible selection: **a, c, d, e, g, i**, with **j** as the next item if budget allows.
+
+      - **a**: provider abstraction adds minimal overhead; skipping it is false economy and makes
+        later switching and fallback expensive.
+      - **c**: observability is architecture; retrofitted observability is invariably incomplete.
+      - **d**: governance as a constraint from day one; policies outside code from the start.
+      - **e**: kill switches are not optional extras; build for failure.
+      - **g**: evidence designed in is complete and contemporaneous; added later it is not.
+      - **i**: cheap to add at the start, and the pilot's business case needs it.
+      - **j**: for an internal pilot, a provider outage is tolerable; before customer launch the
+        fallback must exist and be validated. A reasonable answer could swap j for i.
+
+      Exclusions: **b** and **f** are building for massive scale before proving value; build
+      for current needs with clear extension points (stateless services that can later scale
+      horizontally). **h**: one agent is the right scope for one pilot use case; the
+      monolithic-agent warning applies when an agent accumulates many responsibilities, so plan
+      the boundaries rather than build five agents now.
+
+      Mark on the reasoning: the distinction is between governance and failure controls (build
+      now) and scale and breadth (build when evidence demands).
+    references:
+      - "ARC-18 §Over-Engineering Early"
+      - "ARC-18 §Ten Patterns Worth Adopting"
+      - "ARC-18 §Monolithic Agent"
+      - "ARC-18 §Direct LLM Integration"

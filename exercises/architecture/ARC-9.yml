@@ -1,0 +1,116 @@
+chapter: ARC-9
+book: architecture
+exercises:
+  - id: arc-9-ex1
+    type: matching
+    title: "MCP, A2A or neither?"
+    level: foundation
+    minutes: 10
+    prompt: |
+      In the chapter, MCP connects an AI application to tools, data and prompts (in a bank, agent to internal systems through a gateway), and A2A lets independent agents discover each other and delegate tasks (in a bank, agent to agent across a trust boundary). Not every multi-agent design needs a protocol.
+
+      For each case, choose **MCP**, **A2A** or **framework orchestration (no protocol needed)**, and give a reason.
+
+      1. A customer-service agent needs to read account details and transaction history from internal systems.
+      2. A coordinator agent and three specialist agents, all built in the same framework and deployed on the same platform, by the same team.
+      3. The bank's onboarding agent delegates identity verification to an agent run by an external KYC supplier.
+      4. The retail bank's agent consults a mortgage-rates agent owned by a different business unit and built on a different framework.
+      5. An agent needs to search the bank's product documentation.
+    hints:
+      - "A2A earns its place at trust boundaries."
+    answer: |
+      1. **MCP**: tools and data from internal systems, through the MCP gateway (for example an accounts server).
+      2. **Framework orchestration**: same framework, same platform; the platform's policy and tracing still apply.
+      3. **A2A**: crossing a trust boundary between the bank and a supplier's agent. The remote agent is opaque: the bank sees its declared skills and task results, not its internals.
+      4. **A2A**: a different business unit's platform and a different framework.
+      5. **MCP**: a knowledge server providing access to vector stores of product information.
+    references:
+      - "ARC-9 §Status at December 2026"
+      - "ARC-9 §MCP Architecture for Banking"
+      - "ARC-9 §When to Use A2A"
+
+  - id: arc-9-ex2
+    type: design
+    title: "Critique an MCP deployment"
+    level: practitioner
+    minutes: 30
+    prompt: |
+      A team describes its MCP set-up. List each weakness and the fix, using the chapter's guidance.
+
+      - Agents connect directly to MCP servers. New servers are found in the public MCP Registry and added if they look useful.
+      - The payments MCP server receives the token the agent presents and forwards that same token to the core payments API.
+      - The policy engine allows any tool whose definition carries a "read-only" annotation without further checks.
+      - Tool definitions are fetched from each server at start-up; nobody records what was approved.
+      - One email-triage agent reads inbound customer emails, can look up account data, and has a `send_email` tool, all in the same session.
+      - The audit log records the tool name and timestamp only.
+      - There is one global rate limit for the whole platform.
+    hints:
+      - "Ask of each control: is it enforced by the gateway and policy engine, or does it rely on text a server or the model supplies?"
+      - "Look for the combination of untrusted content, private data and outbound communication."
+    answer: |
+      - **Direct connections and public discovery.** Agents should reach MCP servers only through an MCP gateway that reads an internal registry listing reviewed servers pinned to approved versions. A public registry is useful for discovery, but listing implies no security review.
+      - **Token forwarding.** The server must not pass the client's token downstream; it should obtain its own token for the downstream API. Forwarding creates a confused-deputy problem, and the chapter's wider rule is that each hop receives a token whose audience is that service.
+      - **Trusting annotations.** Annotations such as read-only are hints supplied by the server, not controls. The policy engine must hold its own classification of each tool and evaluate each call at enforcement point 2.
+      - **No pinned definitions.** Tool descriptions are text the model reads, so a malicious or changed definition can inject instructions. Review definitions at onboarding, record a hash of each approved definition, and have the gateway block a server whose definitions change until re-approved.
+      - **Dangerous combination in one session.** An agent that reads untrusted content, accesses private data and can communicate externally in the same session can be manipulated into exfiltrating data. Break the combination by policy, for example by blocking `send_email` in sessions that have read untrusted content, or routing outbound mail for human approval.
+      - **Thin audit.** Log every call with which agent, on behalf of whom, which tool and version, arguments, result, and the policy decision that allowed it.
+      - **One global rate limit.** Apply limits per tool, per agent and per customer.
+
+      Also note: authorisation (who may call the server) and policy (whether this call with these arguments is permitted) are separate decisions, and both are needed.
+    references:
+      - "ARC-9 §MCP Architecture for Banking"
+      - "ARC-9 §Authorisation"
+      - "ARC-9 §Tool Definition"
+      - "ARC-9 §Security Considerations"
+
+  - id: arc-9-ex3
+    type: design
+    title: "Delegating to a supplier's agent over A2A"
+    level: advanced
+    minutes: 30
+    prompt: |
+      Your bank's onboarding agent will delegate identity verification to an agent run by an external KYC supplier, over A2A. The supplier's agent may take several minutes, may ask for more input (for example a clearer document image), and returns a pass, refer or fail result.
+
+      Design the controls. Cover discovery and identity, authority, policy, tracing, failure and cancellation, and how the bank treats the supplier relationship. For each, say what could go wrong without it.
+    hints:
+      - "The chapter lists five controls for A2A and a control objective for relying on another organisation's agent."
+      - "The remote agent is opaque: what can the bank verify, and what can it not?"
+    answer: |
+      A strong answer covers:
+
+      - **Discovery and identity.** Discover the supplier agent from the internal registry, not from an arbitrary URL. Accept only signed Agent Cards from approved publishers, and authenticate as the card's security scheme requires. *Without it*: the bank could be pointed at an impostor agent.
+      - **Delegated authority.** Carry the customer's identity and the calling agent's identity separately. The supplier agent enforces its own authorisation, and a request from another agent never carries more authority than the customer behind it. *Without it*: delegation could add authority, or the supplier could not tell who the request is for.
+      - **Policy.** An A2A call is an action, so enforcement point 2 applies: is this agent allowed to send this customer's data to this supplier for this purpose? Data minimisation applies to what is sent. *Without it*: personal data could be sent beyond what the task needs.
+      - **Tracing.** Propagate trace context across the hop so the full chain, including what was asked and what came back, can be reconstructed. *Without it*: the bank cannot show what the external agent was asked and what it returned.
+      - **Failure and cancellation.** Handle the task lifecycle: working, input required, and terminal states (completed, failed, cancelled, rejected). Set time-outs, route "input required" back to the customer or a human, and treat failure or time-out as "refer", never "pass". The kill switch must be able to cancel open tasks. *Without it*: onboarding could stall or proceed on an incomplete check.
+      - **Opacity.** The bank sees declared skills and task results, not the supplier's internal tools, memory or reasoning, so it must not rely on anything it cannot verify. Treat the result as untrusted input to be validated, and keep the bank's own decision and evidence.
+      - **Third-party management.** Manage the dependency as any other third-party service (due diligence, contract, oversight, exit plan) and include it in the operational resilience mapping if it supports an important business service. The chapter's view is that this is likely to be an outsourcing or third-party arrangement; confirm the classification with the bank's outsourcing and legal teams.
+    references:
+      - "ARC-9 §When to Use A2A"
+      - "ARC-9 §A2A Architecture"
+      - "ARC-9 §Controls for A2A"
+
+  - id: arc-9-ex4
+    type: matching
+    title: "Spot the exfiltration risk"
+    level: foundation
+    minutes: 10
+    prompt: |
+      The chapter warns that an agent which, **in the same session**, (a) reads untrusted content, (b) accesses private data and (c) can communicate externally can be manipulated into exfiltrating that data.
+
+      For each session, say whether it has all three, and if so, which capability you would remove or gate by policy.
+
+      1. A FAQ agent reads public product pages and answers the customer in the chat. It has no access to account data.
+      2. A statement-analysis agent reads PDFs uploaded by the customer, reads the customer's transaction history, and can call a `post_webhook` tool to an external URL.
+      3. A back-office agent reads internal policy documents written by the bank, reads customer records, and can create internal tickets only.
+      4. An email assistant reads inbound customer emails, looks up account balances and can send emails to any address.
+    hints:
+      - "Untrusted content includes anything from outside the bank's control, such as uploads, emails and web pages."
+    answer: |
+      1. **No.** Untrusted content and external replies, but no private data.
+      2. **Yes, all three.** Remove `post_webhook` from this agent, or block it by policy in any session that has read an uploaded document.
+      3. **Not as described.** Internal policy documents are bank-authored, and tickets are internal, so there is no external channel. (Retrieved documents are still treated as untrusted input for prompt-injection purposes; if an internal ticket could reach outsiders, reassess.)
+      4. **Yes, all three.** Block sending to arbitrary addresses in sessions that have read inbound email: restrict recipients to the verified customer address, or route outbound mail for human approval.
+    references:
+      - "ARC-9 §Security Considerations"
+      - "ARC-4 §Trust Boundaries"

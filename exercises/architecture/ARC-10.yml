@@ -1,0 +1,222 @@
+chapter: ARC-10
+book: architecture
+exercises:
+  - id: arc-10-ex1
+    type: matching
+    title: "On the device, on the server, or both?"
+    level: foundation
+    minutes: 15
+    prompt: |
+      A retail bank is adding AI features to its mobile app. For each feature below, say whether
+      the AI processing should run **on the device**, **on the server**, or as a **hybrid** (a local
+      step followed by a server step). Give a one-line reason for each.
+
+      1. Deciding which of five help topics a typed message belongs to, so the app can open the
+         right screen straight away.
+      2. Spotting a sort code, account number or full name in a free-text message before the
+         message is sent anywhere.
+      3. Answering "What are your branch opening hours?" when the phone has no signal.
+      4. Answering "Should I move my savings into your two-year fixed-rate bond?"
+      5. Unlocking the app with the customer's face.
+      6. Explaining why a particular card payment was declined, using the customer's account data.
+    hints:
+      - "Ask two questions for each feature: does it need data or capability the device does not have, and could its output influence a financial decision?"
+      - "The chapter's hybrid pattern starts with a local step on every message."
+    answer: |
+      1. **On the device.** Input classification and intent recognition are small, fast tasks
+         that give immediate routing without a server call.
+      2. **On the device** (as the first step of a hybrid flow). PII detection on the device
+         means sensitive data is found before it leaves the phone. The server must still apply
+         its own checks, because client-side controls can be bypassed.
+      3. **On the device.** Basic Q&A for FAQs from cached responses gives offline capability.
+      4. **On the server.** This is a complex query that could influence a financial decision.
+         It needs the full server-side agent, and the firm needs a server-side record of what was
+         said so that it can evidence good outcomes. If any part were generated on the device,
+         the server would have to record enough (model version, what was shown) to reconstruct
+         the interaction.
+      5. **On the device.** Biometrics are privacy-sensitive and are handled by the platform's own
+         facilities (for example Face ID); the biometric data should not leave the device.
+      6. **Hybrid.** The local model classifies the request and removes or handles PII; the
+         sanitised request then goes to the server, which holds the account data and the
+         capable model.
+
+      A good answer notices that the hybrid pattern is not only for feature 6: the local
+      classification and PII step in the chapter's design runs on every message, and only the
+      queries judged simple stay entirely on the device.
+    references:
+      - "ARC-10 §Use Cases for Client-Side AI"
+      - "ARC-10 §Hybrid Architecture"
+      - "ARC-10 §Security Considerations"
+
+  - id: arc-10-ex2
+    type: design
+    title: "Critique an on-device risk check"
+    level: practitioner
+    minutes: 25
+    prompt: |
+      A product team proposes the following design for the bank's mobile app. Identify every
+      weakness you can find, explain why each matters, and propose a fix.
+
+      - A 30 MB on-device classifier scores each payment request typed into the chat. If it scores
+        the request as "low risk", the app sends the payment instruction straight to the payments
+        API with a flag `risk_checked=true`, and the server skips its own risk check for flagged
+        requests.
+      - New versions of the classifier are downloaded from a content delivery network over HTTPS
+        and loaded at the next app start. There is no other check on the file.
+      - A "spending summary" feature uses the small language model built into the phone's
+        operating system to write a paragraph such as "You could afford to increase your
+        mortgage overpayment by £200 a month." The summary is generated and shown on the device,
+        and nothing about it is sent to the bank.
+      - Latency testing was done on the two newest flagship phones. The feature is enabled for
+        every supported device.
+    hints:
+      - "Which control is primary and which is defence in depth?"
+      - "What would the bank have to show if a customer complained about the spending summary?"
+      - "Who controls the operating system's built-in model?"
+    answer: |
+      A strong answer covers at least the following.
+
+      **Server trusts the client.** Bypass of client-side controls is possible if users modify
+      their devices; a modified app can send `risk_checked=true` for anything. Server-side
+      validation remains essential and must always run. The on-device classifier can only be
+      defence in depth (for example, to warn the customer early), never the primary control.
+
+      **Unsigned model updates.** HTTPS protects the transfer but not the content if the
+      distribution channel or the file is tampered with. Models should be distributed as signed
+      packages, and the app should verify the signature and integrity before installing an
+      update. Downloading the model after installation adds a distribution channel that itself
+      has to be secured.
+
+      **Evidence gap on the summary.** Output that could influence a customer's financial
+      decision (the overpayment suggestion) is generated and shown entirely on the device, so the
+      bank has no record of it. Either move this use case to the server, or record on the server
+      enough to reconstruct the interaction, for example which model version was used and what
+      was shown. A privacy benefit that removes the firm's ability to evidence good outcomes is
+      not a net gain.
+
+      **Platform model is a third-party model.** The bank does not control the operating
+      system's model: the vendor can update it, its behaviour can differ between devices and
+      versions, and it may be absent on older devices. It should be in the model inventory as a
+      third-party model, the specific use (financial suggestions) should be validated, and the
+      feature must work, or degrade safely, when the model is missing.
+
+      **Testing on the wrong devices.** Latency should be measured on the oldest supported
+      devices, not the newest. A classifier that gates every message must be fast on those
+      devices.
+
+      **Model extraction (minor).** If the classifier embeds proprietary risk logic, it can be
+      extracted from the app package; obfuscation and integrity checks help, but the real answer
+      is to keep the decisive logic on the server.
+    references:
+      - "ARC-10 §Security Considerations"
+      - "ARC-10 §Platform Language Models"
+      - "ARC-10 §Model Selection for Client"
+
+  - id: arc-10-ex3
+    type: design
+    title: "Choose an on-device PII detector"
+    level: practitioner
+    minutes: 20
+    prompt: |
+      Your hybrid chat design runs a PII detector on the phone on **every** message before
+      anything is sent to the server. The server also runs its own PII redaction. You have
+      measured three options on the **oldest** phone the app supports:
+
+      | Option | Download size | Latency per message | Recall on your PII test set |
+      |---|---|---|---|
+      | A: small on-device NER model | 25 MB | 20 ms | 92% |
+      | B: larger on-device NER model | 450 MB | 350 ms | 97% |
+      | C: no on-device model; rely on server redaction only | 0 MB | 0 ms on device | 98% (server) |
+
+      Recommend an option and justify it against the chapter's four constraints for client
+      models (size, latency, accuracy, privacy). Say what would change your recommendation.
+    hints:
+      - "This detector gates every message, so its latency is paid on every turn."
+      - "Is the on-device detector the primary control or defence in depth?"
+    answer: |
+      **Recommended: option A, with server-side redaction kept as the primary control.**
+
+      - **Size.** 25 MB is within a normal app download and storage budget. 450 MB (option B)
+        would increase download size and deter users; downloading it later adds a distribution
+        channel that has to be secured.
+      - **Latency.** The detector gates every message, so it has to be far faster than an
+        optional feature. 20 ms is unnoticeable; 350 ms on every message is a visible delay on
+        exactly the devices that matter (the oldest supported).
+      - **Accuracy.** The on-device step need not match cloud accuracy. Its job is to keep most
+        sensitive data on the phone; the server's redaction still runs. 92% is "good enough for
+        its purpose" given that second layer.
+      - **Privacy.** Option C sends every message, PII included, off the device before anything is
+        removed. That gives up the main benefit of client-side processing: data that never
+        leaves the device cannot be compromised in transit or in cloud storage.
+
+      **What would change the recommendation.** If the detector's misses fell on a category the
+      bank must never transmit, the recall gap might justify B for that category, perhaps as an
+      optional download. If the app had to support very old devices where even A is slow, the
+      design must degrade to C rather than block the customer. Whatever the choice, the
+      server-side control must not be relaxed because a client-side check exists.
+    references:
+      - "ARC-10 §Model Selection for Client"
+      - "ARC-10 §Hybrid Architecture"
+      - "ARC-10 §Security Considerations"
+
+  - id: arc-10-ex4
+    type: design
+    title: "Design an evidenced on-device summary feature"
+    level: advanced
+    minutes: 40
+    prompt: |
+      The bank wants a feature that summarises a customer's last month of card spending into
+      three bullet points, generated on the phone so that transaction descriptions never leave
+      the device. The compliance team has two conditions:
+
+      1. The bank must be able to show, for any customer complaint, what the customer was shown
+         and which model produced it.
+      2. The feature must not give the customer a recommendation about a financial product.
+
+      Some phones have a small language model built into the operating system; others do not.
+      The bank can also ship its own small model.
+
+      Describe an architecture that meets both conditions while keeping the privacy benefit.
+      Cover: model choice and fallback when the platform model is absent; how model packages
+      reach the device; what is recorded on the server and what is not; how you would stop the
+      summary drifting into recommendations; and how this feature is governed.
+    hints:
+      - "Recording 'enough to reconstruct the interaction' does not have to mean sending the transactions to the server."
+      - "Server-side controls cannot inspect output that never reaches the server, so think about what can be checked where."
+    answer: |
+      A strong answer covers:
+
+      **Model choice and absence.** Treat the platform model as a third-party model in the model
+      inventory; validate this specific use on it. Because it can change with an operating
+      system update, differ between devices and versions, and be missing on older phones, record
+      the platform model's version on each use and design a fallback: either the bank's own
+      signed on-device model or no summary at all (a plain spending chart). Measure latency on
+      the oldest supported devices.
+
+      **Distribution.** If the bank ships its own model, deliver it as a signed package; the app
+      verifies signature and integrity before installation, and updates are authenticated.
+      Downloading after install is acceptable if that channel is secured.
+
+      **Evidence without moving the data.** Keep the transactions on the device, but send the
+      server a record of each summary shown: a timestamp, the model identity and version (platform
+      or bank model), the prompt template version, and the summary text actually displayed (which
+      is the bank's output, not the raw transaction descriptions). This is "enough to reconstruct
+      the interaction" for complaints. Agree with privacy colleagues whether the displayed text
+      itself needs minimisation. If the business cannot accept sending even the summary text, the
+      conservative option the chapter offers is to keep the use case server-side.
+
+      **Keeping it a summary.** Constrain the prompt to descriptive output; run an on-device output
+      check that rejects text containing product names or advice wording; include this behaviour
+      in the validation tests. Because a client check can be bypassed or can fail silently, the
+      server-side record allows sampling and review after the fact.
+
+      **Governance.** The feature is in the model inventory, has an owner, a validation of the
+      specific use, monitoring of the server-side records, and a way to switch the feature off
+      remotely without an app release.
+
+      A weak answer either sends the transactions to the server (losing the privacy benefit
+      without saying so) or records nothing (losing the evidence).
+    references:
+      - "ARC-10 §Platform Language Models"
+      - "ARC-10 §Security Considerations"
+      - "ARC-10 §Model Selection for Client"

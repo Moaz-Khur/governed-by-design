@@ -1,0 +1,134 @@
+chapter: ARC-8
+book: architecture
+exercises:
+  - id: arc-8-ex1
+    type: calculation
+    title: "Trace a circuit breaker through an incident"
+    level: foundation
+    minutes: 20
+    prompt: |
+      The chapter gives illustrative circuit breaker triggers (starting points, not recommendations):
+
+      - error rate above 5% in a one-minute window;
+      - 99th-percentile latency above 15 seconds in a one-minute window;
+      - more than 10 consecutive failures;
+      - cost rate above 200% of baseline within 15 minutes.
+
+      The breaker is configured so that, once open, it waits 2 minutes and then goes half-open, letting 5 test requests through. If all 5 succeed it closes; if any fails it reopens and waits another 2 minutes.
+
+      Minute-by-minute data for calls to the model provider:
+
+      | Minute | Requests | Errors | p99 latency | Test requests in half-open |
+      |---|---|---|---|---|
+      | 1 | 2,000 | 40 | 6 s | |
+      | 2 | 1,800 | 99 | 14 s | |
+      | 3 | (open) | | | |
+      | 4 | (open) | | | |
+      | 5 | half-open | | | 2 of 5 fail |
+      | 7 | half-open | | | 5 of 5 succeed |
+
+      1. Calculate the error rate for minutes 1 and 2. In which minute does the breaker open, and on which trigger? Does the latency trigger fire?
+      2. Describe the breaker's state from minute 3 to minute 7 and what customers experience while it is open.
+      3. Separately, the 15-minute cost baseline for this agent is £40. Does the cost trigger fire at £85? At £80?
+    hints:
+      - "'Above' means strictly greater than."
+    answer: |
+      1. Minute 1: 40 / 2,000 = **2%**, below 5%, breaker stays closed. Minute 2: 99 / 1,800 = **5.5%**, above 5%, so the breaker **opens at the end of minute 2 on the error-rate trigger**. Latency (14 s) is not above 15 s, so the latency trigger does not fire.
+      2. Minutes 3 and 4: **open**. The breaker fails fast, returning fallback responses immediately without calling the provider, which prevents timeouts and cascading failure. Customers get the defined fallback (for example routing to human agents, static responses for common queries, or a service-unavailable message), not a hanging request. Minute 5: **half-open**, 2 of 5 test requests fail, so it **reopens** for 2 minutes (minutes 5 to 6). Minute 7: half-open again, 5 of 5 succeed, so it **closes** and normal operation resumes.
+      3. £85 / £40 = 212.5% of baseline, above 200%: **fires**. £80 / £40 = exactly 200%, not above: **does not fire**. The cost trigger catches runaway behaviour such as an agent looping on tool calls.
+
+      All thresholds should be tuned from observed behaviour and business requirements.
+    references:
+      - "ARC-8 §Circuit Breaker States"
+      - "ARC-8 §Circuit Breaker Configuration"
+      - "ARC-8 §Fallback Responses"
+
+  - id: arc-8-ex2
+    type: design
+    title: "Design the kill switch for a payment agent with long-running tasks"
+    level: practitioner
+    minutes: 30
+    prompt: |
+      A payment agent runs tasks that can last several minutes: it gathers details, calls a fraud-check agent, waits for the customer to confirm, then calls a payment tool using short-lived credentials. It supports an important business service.
+
+      Design the kill switch. Cover:
+
+      1. the levels of switch you would provide and an example of when each would be used;
+      2. how activation reaches the agent, and what happens if the feature-flag service itself is unavailable;
+      3. who can activate it, and what is recorded;
+      4. what happens to tasks already in flight, including one that is waiting only for the final payment call;
+      5. the fallback for customers, and what must be true of it;
+      6. how you show it works.
+    hints:
+      - "The kill switch must not depend on the AI system, the model provider or a code deployment."
+      - "The chapter has a specific paragraph on work in flight."
+    answer: |
+      A strong answer covers:
+
+      1. **Levels**: global (systemic issue, all agents off); agent (this payment agent misbehaving); feature (for example disable payment initiation but keep status queries); customer (a single customer's case); segment (for example a group of customers affected by a specific issue). Narrow levels allow a proportionate response.
+      2. **Mechanism**: an admin console for authorised staff, a command-line tool for when the console is unavailable, and monitoring automation that can trigger on defined thresholds. All connect to a feature-flag service that is the single source of truth, checked by every request before AI processing. If the flag service is unavailable, clients use the last known state and the safe default for an AI capability is **off**. The switch must not depend on the agent, the model provider or a deployment.
+      3. **Activators**: operations, risk functions and specific Senior Management Function holders, so there is no single point of failure in authorisation; access restricted to authorised people. Every activation is logged with reason, activator and timestamp.
+      4. **Work in flight**: engaging the switch cancels or suspends open tasks, revokes or stops issuing the short-lived credentials the agent uses for tools, and blocks new tool calls at the policy enforcement point. The task waiting for its final payment call therefore cannot complete; the customer is told and routed to the fallback.
+      5. **Fallback**: defined in advance for the agent: a message that acknowledges the limitation and gives alternatives (human agents, app links), with human channels that have the **capacity** to absorb the extra demand.
+      6. **Evidence**: activation time from decision to effect is derived from the harm analysis and impact tolerance and **measured in drills**, on the schedule set by the resilience testing plan and after material change. Results are documented against objectives and the impact tolerance.
+    references:
+      - "ARC-8 §Kill Switch Levels"
+      - "ARC-8 §Implementation Requirements"
+      - "ARC-8 §Technical Implementation"
+      - "ARC-8 §Recovery Time Objectives"
+
+  - id: arc-8-ex3
+    type: calculation
+    title: "Fast failover, slow fallback: does the service stay within tolerance?"
+    level: advanced
+    minutes: 25
+    prompt: |
+      An agent answers payment-status queries for an important business service. All figures below are invented for this exercise.
+
+      - Recovery objectives (from the chapter's illustrative table): for an LLM provider issue, detection takes 1 minute and failover 2 minutes.
+      - In this incident both the primary and secondary providers fail. Detecting the secondary's failure takes a further 1 minute, after which the circuit breaker opens and fallback starts.
+      - The agent normally handles 1,200 queries an hour. In fallback, static responses resolve 40% of queries. The contact centre has spare capacity for 300 queries an hour.
+      - The firm's (invented) impact tolerance for this service: no more than 500 customers may be left without a response for over 2 hours.
+
+      1. How many minutes from the start of the incident until customers are on the fallback path?
+      2. Per hour of fallback, how many queries need a human, and what is the hourly shortfall?
+      3. Assuming fallback starts at the time from part 1 and the shortfall accumulates evenly, how many customers are left unserved after 2 hours of fallback? Is the service within tolerance?
+      4. What spare contact-centre capacity per hour would remove the shortfall? What does this exercise show about the difference between component recovery objectives and an impact tolerance?
+    hints:
+      - "Queries needing a human = demand × (1 − share resolved by static responses)."
+    answer: |
+      1. 1 (detect primary) + 2 (fail over) + 1 (detect secondary) = **4 minutes**.
+      2. Queries needing a human: 1,200 × (1 − 0.40) = **720 an hour**. Spare capacity is 300, so the shortfall is 720 − 300 = **420 an hour**.
+      3. After 2 hours of fallback: 420 × 2 = **840** customers unserved. That exceeds 500, so the service is **outside tolerance**, even though every technical recovery objective was met.
+      4. Spare capacity of **720 an hour** removes the shortfall (or a combination: better static self-service plus extra staff). The lesson is the chapter's: recovery time objectives are set for components, whereas an impact tolerance is set for the business service from the point of view of harm to customers. Component objectives must together keep the service within tolerance, and the fallback channel must have the capacity to absorb demand. This must be tested in severe but plausible scenarios, not assumed.
+    references:
+      - "ARC-8 §Recovery Time Objectives"
+      - "ARC-8 §Implementation Requirements"
+      - "ARC-8 §Multi-Provider Strategy"
+
+  - id: arc-8-ex4
+    type: design
+    title: "Critique a multi-provider resilience plan"
+    level: practitioner
+    minutes: 20
+    prompt: |
+      An architect presents this resilience plan for a customer-facing agent. Identify the weaknesses and what you would ask for.
+
+      - "We have removed concentration risk: our primary and secondary model providers are different companies."
+      - "Both providers' endpoints, and our own platform, run in the same cloud provider's region."
+      - "Failover to the secondary is automatic and silent. We tested the prompts on the primary only; the secondary is 'similar enough'."
+      - "If both fail, the circuit breaker shows a generic error page."
+      - "We will test failover once before go-live."
+    hints:
+      - "A fallback model is also a different model."
+      - "Concentration risk can sit at more than one level."
+    answer: |
+      - **Concentration at the cloud level.** Different model companies on the same cloud region, with the bank's own platform there too, share a dependency. Map these dependencies as part of the important business service mapping.
+      - **Unvalidated fallback model.** A fallback model is a different model: it must be validated for the use case, prompts must work across providers (with tuning or an abstraction layer), and switching to it should be logged as a material event, not silent.
+      - **Poor final fallback.** A generic error page leaves customers without recourse. Define fallback responses per agent that acknowledge the limitation, apologise and give alternatives (human routing, self-service links, branch finder), with capacity to absorb demand.
+      - **One-off testing.** Test recovery and kill switches on the schedule in the firm's resilience testing plan and after material changes, and document actual recovery times against objectives and the impact tolerance.
+      - **Third-party responsibility.** The bank remains responsible for its third-party arrangements with both providers and the cloud platform, whatever oversight regulators apply to those providers directly.
+    references:
+      - "ARC-8 §Multi-Provider Strategy"
+      - "ARC-8 §Fallback Responses"
+      - "ARC-8 §Recovery Time Objectives"

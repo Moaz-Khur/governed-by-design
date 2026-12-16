@@ -1,0 +1,127 @@
+chapter: ARC-3
+book: architecture
+exercises:
+  - id: arc-3-ex1
+    type: matching
+    title: "Procedural or architectural?"
+    level: foundation
+    minutes: 15
+    prompt: |
+      For each control below, say whether it is **procedural** (it relies on people following a process) or **architectural** (the system design enforces it). For each procedural control, propose an architectural implementation that meets the same governance requirement.
+
+      1. Developers are told in the coding standards to call the PII filter before sending text to the model.
+      2. All traffic to the model provider leaves through one gateway; network rules block any other route.
+      3. A monthly spreadsheet records which payments the agent escalated to staff, compiled by the operations team from emails.
+      4. Policy rules are held in a declarative policy store and every request is evaluated at ingress and egress.
+      5. Operations staff are asked to "keep a note" of the reasons whenever they disable the agent.
+      6. High-value transfers are routed by the workflow engine to an approval queue that the agent cannot write to.
+    hints:
+      - "Ask: could this control be skipped through error, time pressure or deliberate intent?"
+    answer: |
+      1. **Procedural.** Make PII filtering part of the mandatory pipeline before the LLM gateway, so there is no code path to the model that skips it (data minimisation implemented as PII filtering and masking before the LLM).
+      2. **Architectural.** Network segmentation ensures model access is only possible through the platform.
+      3. **Procedural.** Generate the evidence automatically: the workflow emits structured events for each escalation to the log pipeline, and the evidence service produces the report.
+      4. **Architectural.** Declarative policies evaluated at enforcement points.
+      5. **Procedural.** Kill-switch activations should be logged automatically with reason, activator and timestamp by the admin console or flag service, so a record exists whether or not anyone remembers.
+      6. **Architectural.** Human oversight implemented as workflow routing and approval queues.
+
+      The chapter's reasoning: procedural controls can be bypassed or forgotten, need manual evidence and reconstruction, and scale linearly with volume; architectural controls produce evidence automatically.
+    references:
+      - "ARC-3 §Why Governance Must Be Architectural"
+      - "ARC-3 §Translating Governance to Architecture"
+      - "ARC-3 §Anti-Bypass Patterns"
+
+  - id: arc-3-ex2
+    type: design
+    title: "Find the bypass paths"
+    level: practitioner
+    minutes: 25
+    prompt: |
+      Review this design for a customer-service agent against the chapter's five principles for unskippable controls (no bypass path, default deny, fail closed, separation of concerns, independent monitoring) and its anti-bypass patterns. List each flaw and the fix.
+
+      - The policy engine call has a 200 ms timeout. On timeout the orchestrator logs a warning and continues, "so that customers are not affected".
+      - Requests the classifier cannot classify are sent down the standard (lowest-control) pipeline.
+      - A request header `X-Debug: true` skips output policy checks. It was added for testing and is still accepted in production.
+      - The kill switch is a value in the agent's prompt configuration ("If SERVICE_DISABLED is true, politely refuse"). Changing it requires a deployment.
+      - The same platform team writes the policies, approves them and runs the policy engine. Policy changes are applied directly to the production store.
+      - The monitoring service runs inside the orchestrator process and can be disabled by an orchestrator configuration flag.
+      - Data scientists can call the model provider's API directly from their laptops using the production key.
+    hints:
+      - "There is at least one flaw per principle."
+      - "Ask of the kill switch: does it depend on the AI system, the model provider or a deployment?"
+    answer: |
+      - **Fail-open on timeout** breaks fail closed. On error or timeout the system must deny and route to fallback.
+      - **Unclassified requests to the standard tier** break default deny. Unclassified requests should be blocked or sent to the most controlled path, not the least.
+      - **Debug header** is an unenforced mode in production. No such modes may exist in production; remove the code path, not just the header.
+      - **Kill switch inside the prompt** depends on the model obeying an instruction and on a deployment. The kill switch must not depend on the AI system working, on the model provider being available, or on code deployment. Use an independent feature-flag service checked by all request processing before the model is called, with fallback routing (human agents, static responses or an unavailable message).
+      - **One team writes, approves and evaluates policies** breaks separation of concerns: those who evaluate should not be able to change the rules. Policy changes need recorded approval and audit (configuration overrides are an anti-bypass risk).
+      - **Monitoring that the main system can disable** breaks independent monitoring. Run it separately, with its own controls.
+      - **Direct laptop access to the model** is a bypass path around the platform. Use network segmentation so the model is reachable only through the platform, and do not issue production keys to individuals.
+    references:
+      - "ARC-3 §Architectural Principles"
+      - "ARC-3 §Anti-Bypass Patterns"
+      - "ARC-3 §Pattern 4: Kill Switch Architecture"
+
+  - id: arc-3-ex3
+    type: design
+    title: "Assign requests to processing tiers"
+    level: practitioner
+    minutes: 20
+    prompt: |
+      The chapter's tiered processing pipeline has three tiers:
+
+      - **Tier 3 (standard)**: low-risk requests, normal processing and standard controls.
+      - **Tier 2 (enhanced)**: additional validation; certain decisions may go to senior review queues.
+      - **Tier 1 (full)**: complete validation, human approval for certain actions, enhanced monitoring throughout.
+
+      Classification triggers include transaction value, customer type (retail, professional or vulnerable), query sensitivity, detected risk indicators, and explicit escalation requests from customers.
+
+      Your bank's (invented) thresholds: payments under £250 to an existing payee are low value; £250 to £5,000 are medium; above £5,000 are high.
+
+      Assign a tier to each request, name the trigger(s) that decide it, and say what the pipeline should do differently.
+
+      1. A retail customer asks for their balance.
+      2. A retail customer sends £60 to an existing payee.
+      3. A retail customer sends £1,200 to a payee added ten minutes ago.
+      4. A customer flagged as being in vulnerable circumstances asks to send £8,000 to a new payee, and the message says someone is waiting with them.
+      5. A customer writes "I want to speak to a person about a complaint".
+    hints:
+      - "More than one trigger can apply; the most severe should decide."
+    answer: |
+      Reasonable assignments (other answers are acceptable if the triggers are applied consistently and justified):
+
+      1. **Tier 3.** Low value (no transaction), low sensitivity. Standard controls.
+      2. **Tier 3.** Low value, existing payee, retail customer.
+      3. **Tier 2.** Medium value and a risk indicator (new payee very recently added). Additional validation, for example confirmation of payee and step-up checks; may route to review.
+      4. **Tier 1.** High value, vulnerable customer, new payee and a risk indicator suggesting possible coercion or scam. Full validation, human approval before any action, enhanced monitoring; the agent should not execute the payment itself.
+      5. **Explicit escalation request** with a sensitive query (complaint). Route to a human rather than having the agent try to resolve it; whether this is labelled Tier 2 or Tier 1, the key point is that the customer's request for a person is honoured and the complaint is recorded.
+
+      A good answer also says that the classifier must default deny: a request it cannot classify should not fall into Tier 3.
+    references:
+      - "ARC-3 §Pattern 3: Tiered Processing Pipeline"
+      - "ARC-3 §Architectural Principles"
+
+  - id: arc-3-ex4
+    type: design
+    title: "Design an audit record that does not depend on model reasoning"
+    level: advanced
+    minutes: 25
+    prompt: |
+      A supervisor asks your bank to show, for a disputed payment made through an AI agent three months ago, exactly which controls applied and that they operated. Your current logs hold the model's free-text "reasoning" and the final reply, and nothing else.
+
+      1. Specify the fields of an audit record that would answer the supervisor, and the record types the agent platform should emit for one interaction.
+      2. Explain why the audit trail should not depend on the model's stated reasoning.
+      3. Explain how you would make the log tamper-evident, and how alteration of one record would be detected.
+    hints:
+      - "The chapter lists what each audit record should include, and what the durable evidence of an interaction is."
+      - "For tamper evidence, the chapter gives two examples."
+    answer: |
+      **1. Fields and record types.** Each record should include: a trace ID linking all steps of the interaction; a timestamp; the component that produced it; sanitised input; sanitised output; the basis for any decision; and the policy checks applied (policy ID, version, result). For one interaction the platform should emit records for: the request at the gateway; input policy evaluation; context retrieved; each tool call with its arguments and result and the policy decision that allowed it; output policy evaluation; and the response delivered. Retention is applied automatically. Reasoning text, where the provider exposes it, is kept as supplementary evidence only.
+
+      **2. Why not reasoning.** Providers differ: some expose intermediate reasoning, some summarise it, some withhold it. Stated reasoning is not always a faithful account of how the output was reached. The durable evidence is what the platform controls: exact inputs, retrieved context, tool calls and results, policy decisions and output.
+
+      **3. Tamper evidence.** Make the store append-only and either hash-chain records or write them to write-once storage. In a hash chain, each record includes the hash of the previous record, and its own hash covers its content plus that previous hash. If anyone edits record *n*, its hash changes and no longer matches the "previous hash" stored in record *n+1*; recomputing the chain from the start reveals the first broken link. Periodically anchoring the latest hash somewhere the platform team cannot alter makes rewriting the whole chain detectable too.
+    references:
+      - "ARC-3 §Translating Governance to Architecture"
+      - "ARC-3 §Pattern 2: Mandatory Audit Trail"
+      - "ARC-3 §Automated Evidence Architecture"

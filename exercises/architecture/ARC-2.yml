@@ -1,0 +1,140 @@
+chapter: ARC-2
+book: architecture
+exercises:
+  - id: arc-2-ex1
+    type: calculation
+    title: "Rework a latency budget"
+    level: foundation
+    minutes: 15
+    prompt: |
+      The chapter illustrates how a three-second end-to-end target might be allocated (the figures show the method; they are not measurements):
+
+      | Component | Budget (ms) |
+      |---|---|
+      | API gateway | 50 |
+      | Context retrieval | 200 |
+      | LLM inference | 2,000 |
+      | Response processing | 100 |
+      | Network overhead | 150 |
+      | Buffer | 500 |
+      | **Total** | **3,000** |
+
+      Your team's traces show that context retrieval calls four sources, taking 120 ms, 90 ms, 150 ms and 60 ms. All other components match their budgets.
+
+      1. If the four sources are called one after another, how long does context retrieval take, and how much buffer remains within 3,000 ms?
+      2. If they are called in parallel (assume the time is that of the slowest call, ignoring coordination overhead), how much buffer remains?
+      3. A model change raises LLM inference to 2,400 ms. For each of the two retrieval designs, does the request still fit within 3,000 ms, and by how much is it under or over?
+    hints:
+      - "Buffer is 3,000 minus the sum of every other component."
+      - "Parallel retrieval costs the time of the slowest source, not the sum."
+    answer: |
+      1. Sequential retrieval: 120 + 90 + 150 + 60 = **420 ms**. Other components: 50 + 2,000 + 100 + 150 = 2,300 ms. Total before buffer 2,720 ms, so **280 ms** of buffer remains (against 500 ms planned).
+      2. Parallel retrieval: **150 ms** (the slowest source). Total before buffer 50 + 150 + 2,000 + 100 + 150 = 2,450 ms, so **550 ms** of buffer remains.
+      3. With 2,400 ms inference:
+         - Sequential: 50 + 420 + 2,400 + 100 + 150 = 3,120 ms, **120 ms over** the target.
+         - Parallel: 50 + 150 + 2,400 + 100 + 150 = 2,850 ms, **150 ms under** the target, with no other buffer.
+
+      This is the chapter's point that context retrieval is the component you control, so it should be optimised aggressively (parallel calls, connection pooling, caching) to leave room for inference. Where responses are streamed, the budget should also be set separately for time to first token.
+    references:
+      - "ARC-2 §Latency Budget"
+      - "ARC-2 §Optimisation Strategies"
+
+  - id: arc-2-ex2
+    type: matching
+    title: "Match legacy systems to integration and data access patterns"
+    level: practitioner
+    minutes: 20
+    prompt: |
+      The chapter describes four integration patterns (API-first, event-driven, database integration via a read replica, and adapter/wrapper) and several data access choices (real-time API, cached or replicated data, cache with a time-to-live, knowledge base with periodic refresh).
+
+      For each system or data need below, choose the pattern or access approach you would use and give a one-line reason. Note one risk you would manage for each.
+
+      1. A payments service with a documented REST API and OAuth 2.0.
+      2. A core banking platform reachable only through a proprietary message protocol, with no modern API.
+      3. A cards platform that produces transaction files in an overnight batch and supports no synchronous queries.
+      4. Six years of transaction history in the data warehouse, needed for "what did I spend on travel last year?" questions.
+      5. A document-processing service that takes several minutes to extract data from an uploaded mortgage document.
+      6. The customer's current available balance before the agent confirms a payment can be made.
+      7. Product terms and fees from published product leaflets.
+    hints:
+      - "Choose the pattern by what the system can actually support, not what you would like it to support."
+      - "For data freshness, ask what harm a stale value would cause."
+    answer: |
+      1. **API-first.** The system has a modern API with existing security controls. Risk: the gateway as a bottleneck, and the API not exposing every function the agent needs.
+      2. **Adapter/wrapper.** An adapter exposes a modern API (and can be exposed as an MCP server) and translates to the legacy protocol; it owns authentication to the legacy system, input validation and rate limiting. Risks: an extra component to maintain, translation overhead, need for legacy expertise, and the legacy system's limited concurrency (queue and rate-limit).
+      3. **Near-real-time cache populated from batch outputs** (the chapter's answer for batch-only systems). Risk: data is only as fresh as the last batch, so the agent must not present it as live.
+      4. **Database integration through a read replica**, read-only, with connection pooling and query limits. Risks: replication lag, schema coupling and access control on a rich data source.
+      5. **Event-driven.** The agent publishes a command, the service processes it, and the agent subscribes for completion. Risks: eventual consistency, harder debugging, and unsuitability for a synchronous answer, so the conversation must handle "I will let you know when it is ready".
+      6. **Real-time API access.** A stale balance could lead the agent to approve or decline a payment wrongly. Risk: latency and load on the source; use timeouts and graceful degradation, never a stale cache for this decision.
+      7. **Knowledge base with refresh when the source documents change.** Risk: outdated terms; set the refresh from how often the item really changes and record the choice.
+    references:
+      - "ARC-2 §Integration Patterns"
+      - "ARC-2 §Real-Time vs Cached Data"
+      - "ARC-2 §Caching Strategy"
+      - "ARC-2 §Handling Legacy System Limitations"
+
+  - id: arc-2-ex3
+    type: design
+    title: "Critique an agent's access to core systems"
+    level: advanced
+    minutes: 30
+    prompt: |
+      A delivery team proposes the following design for a payment-status and payment-initiation agent. Identify every weakness against the chapter's guidance and propose a corrected design.
+
+      - The agent platform uses one service account, `svc-ai-agent`, which has read access to all customers' accounts so that "the agent can answer anything".
+      - When a customer logs into the mobile app and opens the chat, the app's access token is passed unchanged to the agent, which forwards it unchanged to the payments service, the accounts service and a legacy adapter.
+      - Transaction history is read directly from the core banking primary database, because the read replica "lags by a few minutes".
+      - To make payments faster, the agent writes payment instructions into a staging table on the read replica, from which a nightly job picks them up.
+      - Downstream audit logs record the service account name only.
+      - The legacy adapter's interface document is two years old; the team plans to code against it and test in production canary.
+    hints:
+      - "Look at the chapter's authentication flow, its two refinements for agents, and the four authorisation principles."
+      - "Which integration pattern is meant to be read-only?"
+    answer: |
+      **Weaknesses**
+      - **Excess privilege.** A service account with access to all customers breaks least privilege, delegated authority and explicit boundaries. The agent must act with the customer's permissions, never more, and must not be able to reach another customer's data under any circumstances.
+      - **Token passed through unchanged.** The chapter says the customer's original token should not be passed to downstream services; each hop should receive a token whose audience is that service. A token valid everywhere can be replayed anywhere.
+      - **No agent identity.** Downstream calls should record both "which agent" and "on whose behalf". A standard way to do this is an exchanged, narrowly scoped token that carries the customer as subject and the agent as actor (the chapter cites OAuth 2.0 Token Exchange). Logging only the service account loses both.
+      - **Reads from the primary database.** Database integration should use a read replica, separate from transactional systems, with connection pooling and query limits, so the agent's query load cannot affect the core. Replication lag is acceptable for history; real-time needs (such as balances) go through the API.
+      - **Writes through the replica path.** The database pattern is read-only; no writes go through it. Payment initiation should use the payments service's API (or an adapter), subject to the same permissions and controls as the mobile channel.
+      - **Audit trail incomplete.** All access must be logged with customer context.
+      - **Trusting documentation.** Legacy documentation is often wrong. Validate every interface through testing in the stubbed, integration and pre-production environments before any production canary.
+
+      **Corrected design (outline)**
+      - Customer authenticates in the app; the agent session is linked to that session.
+      - The platform exchanges the customer's token for per-service tokens with the right audience and narrow scopes, carrying both customer and agent identities.
+      - Services enforce the same permissions as direct channel access.
+      - History from a read replica; balance and payment initiation through real-time APIs; legacy access only through a tested adapter that owns legacy authentication, validation and rate limiting.
+      - Every call logged with trace ID, agent identity and customer identity.
+      - Integration tests cover connectivity, authentication, function, performance, error handling and security before go-live.
+    references:
+      - "ARC-2 §Authentication Flow"
+      - "ARC-2 §Authorisation Model"
+      - "ARC-2 §Pattern 3: Database Integration"
+      - "ARC-2 §Pattern 4: Adapter/Wrapper Pattern"
+      - "ARC-2 §Integration Testing"
+
+  - id: arc-2-ex4
+    type: scenario
+    title: "Where should the agent sit?"
+    level: foundation
+    minutes: 10
+    prompt: |
+      The chapter describes three placements for an AI agent: the **channel layer** (AI as another channel using existing APIs), the **service layer** (AI as a service called by other services) and **orchestration** (AI coordinating multiple services).
+
+      Choose a placement for each use case and give a one-sentence reason.
+
+      1. A customer asks for their balance and the last five transactions.
+      2. An AML analyst wants a summary of a case file inside the existing case-management tool.
+      3. A customer wants to move money: choose the source account, pass a verification step and execute the payment.
+      4. A customer wants to make a single payment to an existing payee.
+    hints:
+      - "The chapter recommends the channel layer for most use cases, with orchestration used selectively."
+    answer: |
+      1. **Channel layer**: simple queries consume existing APIs, like the mobile app does.
+      2. **Service layer**: AI embedded within an existing internal process augments that flow.
+      3. **Orchestration**: a multi-step journey that coordinates account selection, verification and execution across services.
+      4. **Channel layer**: a single operation such as payment initiation uses direct API calls.
+    references:
+      - "ARC-2 §Architecture Options"
+      - "ARC-2 §Recommended Approach"

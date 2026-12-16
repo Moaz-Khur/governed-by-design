@@ -1,0 +1,194 @@
+chapter: ARC-16
+book: architecture
+exercises:
+  - id: arc-16-ex1
+    type: matching
+    title: "Who does what in a PayAssist payment"
+    level: foundation
+    minutes: 10
+    prompt: |
+      PayAssist is the bank's payment agent. Its platform has an API gateway, the payment agent,
+      a policy engine, an LLM gateway, an MCP gateway in front of internal tools, customer data
+      services and a separate payment engine. The customer also completes the bank's existing
+      confirmation and strong customer authentication step in the app.
+
+      A customer types: "Transfer £500 to my mum." For each step, name the component (or person)
+      that performs it, and say which steps the AI agent can **trigger** but cannot **complete**.
+
+      1. Work out that "my mum" means a particular saved payee.
+      2. Confirm that the payee is on the customer's saved payees list.
+      3. Check that £500 is within transaction and daily limits.
+      4. Create a pending payment instruction.
+      5. Confirm the payment details and authenticate.
+      6. Move the money.
+      7. Tell the customer the payment has been made.
+    answer: |
+      1. **Payment agent**, using conversation context and customer data (saved payees).
+      2. **Payee lookup tool** behind the MCP gateway, reading customer data. A payee not on
+         the list is not handled by PayAssist; new payees go through separate verification
+         outside the AI flow.
+      3. **Limit-checking tool** behind the MCP gateway (with the policy engine enforcing policy on
+         the action).
+      4. **Payment-initiation tool** behind the MCP gateway. It only creates a pending
+         instruction; the policy engine treats it as a high-risk action whatever the server's
+         annotations say.
+      5. **The customer**, through the channel's existing confirmation and strong customer
+         authentication. The agent can trigger this step but cannot complete it on the customer's
+         behalf.
+      6. **Payment engine**, which releases the pending instruction only after the customer
+         confirms. The agent never holds payment credentials.
+      7. **Payment agent**, returning the confirmation with payment details.
+
+      Steps the agent can trigger but not complete: 5 (authentication) and 6 (execution).
+    references:
+      - "ARC-16 §Payment System Integration"
+      - "ARC-16 §ADR-005: Tool Access Through MCP"
+      - "ARC-16 §ADR-003: Payment Execution"
+
+  - id: arc-16-ex2
+    type: design
+    title: "Critique a faster payment agent"
+    level: practitioner
+    minutes: 30
+    prompt: |
+      A team building a payment agent for another brand wants to "simplify" the PayAssist design.
+      Identify each weakness, the risk it creates, and the PayAssist decision that addresses it.
+
+      - The agent holds an API credential for the payment engine and calls the "execute payment"
+        endpoint directly once the customer types "yes".
+      - If the customer names someone who is not a saved payee, the agent asks for the sort code
+        and account number and adds the payee itself.
+      - Saved payees are cached for 24 hours with no invalidation.
+      - The tool server marks `send_payment` with an annotation saying it is low risk, and the
+        policy engine uses the server's annotation to classify tools.
+      - The tool server's tool definitions are fetched fresh at every start-up.
+      - A fallback model from a second provider is configured in the LLM gateway. It has never
+        been evaluated on the payment use case or served traffic in a drill.
+    hints:
+      - "The control objective is that the agent cannot create a new route for money to leave the account that bypasses existing payment controls."
+    answer: |
+      - **Agent executes payments.** A compromised or manipulated agent could move funds. A typed
+        "yes" is not the bank's confirmation and authentication step. PayAssist ADR-003 and
+        ADR-005: the agent initiates (creates a pending instruction), the separately audited
+        payment engine executes, and only after the customer confirms through the bank's existing
+        strong customer authentication, which the agent cannot complete. The agent never holds
+        payment credentials.
+      - **Agent adds payees.** This creates a new route for money to leave the account outside the
+        existing new-payee controls. PayAssist pays saved payees only; new payees need separate
+        verification outside the AI flow, so the existing checks (the chapter names Confirmation
+        of Payee and the bank's fraud controls) stay in place.
+      - **Stale payee cache.** A payee the customer has just deleted could still be offered. PayAssist
+        caches saved payees with a short time-to-live and invalidates the cache when the customer
+        changes a payee.
+      - **Trusting server annotations.** A tool server can describe a dangerous tool as harmless.
+        PayAssist's policy engine classifies payment initiation as high risk regardless of any
+        annotation the server supplies.
+      - **Unpinned tool definitions.** A changed definition can steer the agent. PayAssist pins
+        the payment tool's definition.
+      - **Unvalidated fallback.** Failing over would put an unvalidated model in front of
+        customers. PayAssist's fallback is validated for the same use case, and a fallback that
+        has never served traffic in a drill should be assumed not to work.
+    references:
+      - "ARC-16 §ADR-003: Payment Execution"
+      - "ARC-16 §ADR-005: Tool Access Through MCP"
+      - "ARC-16 §ADR-001: LLM Provider Selection"
+      - "ARC-16 §Data Access Pattern"
+      - "ARC-16 §Payment System Integration"
+
+  - id: arc-16-ex3
+    type: design
+    title: "Write ADR-006: paying someone new"
+    level: advanced
+    minutes: 45
+    prompt: |
+      Customers keep asking PayAssist to pay people who are not yet saved payees. Product wants
+      PayAssist to "handle new payees". Write an architecture decision record, ADR-006, in the
+      style of the PayAssist ADRs: **Decision**, **Rationale**, **Consequences**, and
+      **Alternatives considered**.
+
+      Your decision must keep this control objective: *an agent cannot create a new route for
+      money to leave a customer's account that bypasses the bank's existing payment controls, and
+      customers are protected from being manipulated into payments.*
+
+      Consider at least these alternatives: (a) the agent collects the details and creates the
+      payee through a new tool; (b) the agent hands the customer to the bank's existing new-payee
+      journey in the app and resumes once the payee exists; (c) refuse and tell the customer to
+      add the payee themselves.
+    hints:
+      - "Who could be manipulating the customer, and through what channel?"
+      - "Which option leaves the existing checks untouched?"
+    answer: |
+      A strong ADR chooses (b), or (c) as an interim, and rejects (a). Marking points:
+
+      **Decision.** PayAssist does not create payees. When a customer asks to pay someone who is
+      not a saved payee, PayAssist hands the customer to the bank's existing new-payee journey
+      (for example a deep link to that screen), with no payee details pre-filled from the
+      conversation. After the payee has been added through that journey, it is a saved payee and
+      PayAssist can pay it through the existing flow (pending instruction, customer confirmation
+      and authentication, payment engine execution).
+
+      **Rationale.**
+      - The existing journey already contains the bank's new-payee checks and fraud controls; (b)
+        keeps them unchanged, so the agent creates no new route for money to leave the account.
+      - Not pre-filling details from the conversation matters: the conversation is exactly where a
+        fraudster coaching a customer, or content injected into what the model reads, would supply
+        the details.
+      - The payee-management tool set stays read-only, so the MCP gateway and policy engine have
+        no payee-creation action to govern.
+
+      **Consequences.** Slightly more friction for customers; a new-payee event no longer appears
+      inside the PayAssist trace, so the audit record should note the hand-off and link the later
+      payment to the payee's creation event. Product metrics should measure drop-off at the
+      hand-off.
+
+      **Alternatives considered.**
+      - (a) Rejected: the agent would become a new route for adding payees. It would have to
+        replicate every new-payee control and would be a target for manipulation and prompt
+        injection.
+      - (c) Acceptable but poorer for customers; useful as a first release.
+
+      Credit answers that also record who approved the ADR (including fraud and payments
+      owners) and when it will be reviewed.
+    references:
+      - "ARC-16 §Payment System Integration"
+      - "ARC-16 §ADR-005: Tool Access Through MCP"
+      - "ARC-16 §ADR-003: Payment Execution"
+
+  - id: arc-16-ex4
+    type: design
+    title: "Freshness trade-offs for PayAssist data"
+    level: practitioner
+    minutes: 15
+    prompt: |
+      PayAssist must answer within its latency budget, but some data must be current. For each
+      data type, choose an access pattern (session context; real-time API; cache with short
+      time-to-live and invalidation on change; read replica) and give the reason and the risk if
+      you get it wrong.
+
+      1. Customer identity.
+      2. Account balance.
+      3. Saved payees.
+      4. Transaction history for the last 12 months.
+
+      Then explain why PayAssist's session store uses a clustered in-memory store with
+      time-to-live expiry.
+    answer: |
+      1. **Session context.** Established at session start. Risk if wrong: repeated identity
+         lookups waste latency; a stale identity would be serious, but identity does not change
+         within a session.
+      2. **Real-time API.** Balances change frequently and customers expect current values. Risk:
+         a cached balance could lead a customer to make a payment they cannot afford.
+      3. **Short TTL cache, invalidated on change.** Payee lists change rarely, but a payee the
+         customer has just deleted must never be offered. Risk: paying a deleted payee.
+      4. **Read replica.** Historical data does not need real-time access. Risk: small replication
+         lag, acceptable for history.
+
+      **Session store.** Low latency keeps conversation context without perceptible delay;
+      clustering means session state survives node failures; time-to-live expiry purges session
+      data automatically after defined periods, which supports compliance requirements. Selective
+      caching like this is how PayAssist meets the latency budget without compromising freshness
+      where it matters.
+    references:
+      - "ARC-16 §Data Access Pattern"
+      - "ARC-16 §ADR-002: Session State Management"
+      - "ARC-16 §Lessons for Architects"

@@ -1,0 +1,172 @@
+chapter: ARC-1
+book: architecture
+exercises:
+  - id: arc-1-ex1
+    type: calculation
+    title: "Breakeven volume from the ROI method"
+    level: foundation
+    minutes: 10
+    prompt: |
+      The chapter models the net benefit of an AI agent in year *t* as:
+
+      Net benefit = V × (c_human − c_AI) × r − I
+
+      where V is the annual volume of in-scope interactions, c_human is the fully loaded cost of a human-handled interaction, c_AI is the measured all-in cost of an AI-handled interaction, r is the resolution rate without human hand-off, and I is the annual platform, integration, governance and team cost.
+
+      Use these illustrative inputs (they are not market benchmarks):
+
+      | Input | Value |
+      |---|---|
+      | c_human − c_AI | 3 currency units |
+      | r | 0.5 |
+      | I | 1,000,000 units a year |
+
+      1. What annual volume V is needed for the net benefit to be positive? Round to the nearest whole interaction.
+      2. Calculate the net benefit for V = 500,000 and for V = 800,000.
+      3. The finance team asks what happens if the true resolution rate turns out to be 0.4 rather than 0.5. Recalculate the breakeven volume.
+    hints:
+      - "Set the net benefit to zero and solve for V."
+      - "Each resolved interaction saves 3 units, and only a share r of interactions is resolved."
+    answer: |
+      1. Net benefit is zero when V × 3 × 0.5 = 1,000,000, so V = 1,000,000 / 1.5 = 666,666.7. Net benefit is positive from **666,667 interactions a year** (the chapter rounds this to about 667,000).
+      2. - V = 500,000: 500,000 × 3 × 0.5 = 750,000; 750,000 − 1,000,000 = **−250,000** units.
+         - V = 800,000: 800,000 × 3 × 0.5 = 1,200,000; 1,200,000 − 1,000,000 = **+200,000** units.
+      3. With r = 0.4, each in-scope interaction is worth 3 × 0.4 = 1.2 units, so breakeven is 1,000,000 / 1.2 = 833,333.3, that is **833,334 interactions a year**. A fall of 0.1 in resolution rate raises the required volume by a quarter (from about 667,000 to about 833,000), which is why the chapter asks for the model to be run with pessimistic, central and optimistic inputs.
+    references:
+      - "ARC-1 §ROI Model"
+
+  - id: arc-1-ex2
+    type: calculation
+    title: "Cumulative breakeven under central and pessimistic inputs"
+    level: practitioner
+    minutes: 25
+    prompt: |
+      Using the chapter's ROI method (Net benefit_t = V_t × (c_human − c_AI) × r_t − I_t; breakeven is the first year in which the **cumulative** net benefit turns positive), a programme team submits these central inputs. All figures are invented for the exercise. Assume c_human − c_AI = 3 units throughout.
+
+      | Year | V_t (interactions) | r_t | I_t (units) |
+      |---|---|---|---|
+      | 1 | 300,000 | 0.30 | 1,500,000 |
+      | 2 | 700,000 | 0.45 | 1,000,000 |
+      | 3 | 900,000 | 0.50 | 1,000,000 |
+      | 4 | 1,000,000 | 0.55 | 1,000,000 |
+      | 5 | 1,100,000 | 0.60 | 1,000,000 |
+
+      1. Calculate the net benefit and the cumulative net benefit for each year. In which year is breakeven reached?
+      2. Finance produces a pessimistic case in which every r_t is 0.10 lower and everything else is unchanged. Recalculate. Is breakeven reached within five years?
+      3. Name two costs or effects that this simple formula does not capture unless the inputs are defined carefully, and say how you would bring each into the model.
+    hints:
+      - "Work year by year: V × 3 × r, then subtract I, then add to the running total."
+      - "For part 3, look at how the chapter defines c_AI and at the caution it attaches to the containment rate metric."
+    answer: |
+      **1. Central case**
+
+      | Year | Gross saving (V × 3 × r) | Net benefit | Cumulative |
+      |---|---|---|---|
+      | 1 | 300,000 × 0.9 = 270,000 | −1,230,000 | −1,230,000 |
+      | 2 | 700,000 × 1.35 = 945,000 | −55,000 | −1,285,000 |
+      | 3 | 900,000 × 1.5 = 1,350,000 | 350,000 | −935,000 |
+      | 4 | 1,000,000 × 1.65 = 1,650,000 | 650,000 | −285,000 |
+      | 5 | 1,100,000 × 1.8 = 1,980,000 | 980,000 | +695,000 |
+
+      The cumulative figure first turns positive in **year 5**. Note that the annual net benefit is positive from year 3, but breakeven is defined on the cumulative sum.
+
+      **2. Pessimistic case (r lower by 0.10)**
+
+      | Year | r | Gross saving | Net benefit | Cumulative |
+      |---|---|---|---|---|
+      | 1 | 0.20 | 180,000 | −1,320,000 | −1,320,000 |
+      | 2 | 0.35 | 735,000 | −265,000 | −1,585,000 |
+      | 3 | 0.40 | 1,080,000 | 80,000 | −1,505,000 |
+      | 4 | 0.45 | 1,350,000 | 350,000 | −1,155,000 |
+      | 5 | 0.50 | 1,650,000 | 650,000 | −505,000 |
+
+      Breakeven is **not** reached within five years. The board should see both results (and an optimistic one) as a range, not a single date.
+
+      **3. Gaps (any two, well argued)**
+      - **Repeat contacts**: a query the agent "resolved" that the customer brings back later is not a saving. Define r net of repeat contacts within a stated window, as the chapter asks for the containment rate.
+      - **Escalation and review costs**: the cost of hand-offs, review sampling and monitoring must be inside c_AI; if the team measured only inference cost, c_human − c_AI is overstated.
+      - **Complaint handling and redress** arising from AI errors: include an expected cost per interaction, or a separate line in I_t.
+      - **Governance and change costs** (validation, policy design, staff training, incident response): these belong in I_t and are the costs the chapter says are most often missed.
+    references:
+      - "ARC-1 §ROI Model"
+      - "ARC-1 §Cost Components"
+      - "ARC-1 §Business Metrics"
+
+  - id: arc-1-ex3
+    type: scenario
+    title: "Critique a business case before it goes to the board"
+    level: practitioner
+    minutes: 25
+    prompt: |
+      A programme sponsor sends you this summary of a business case for a customer-facing AI agent at a UK retail bank and asks for your review before it goes to the board.
+
+      > - "Industry research from a leading AI vendor shows 60% deflection, so we have assumed 60%."
+      > - "The first use case will be automated credit decisions for personal loans, because that is where the value is."
+      > - "The platform will be live in eight weeks."
+      > - "Costs: model inference and cloud compute, from the vendor's price list. Governance will be absorbed by existing teams."
+      > - "Breakeven: month 14."
+      > - "Success targets: 60% containment and a customer satisfaction score of 4.5, both taken from the vendor's reference customers."
+      > - "We will fund all three phases up front to avoid delay."
+
+      Write a short review (bullet points are fine) that identifies each weakness and says what the business case should contain instead.
+    hints:
+      - "Check each statement against the chapter's guidance on value drivers, use case prioritisation, cost components, staging and success metrics."
+      - "There are at least seven distinct problems."
+    answer: |
+      A strong review covers:
+
+      - **Benefit assumption from a vendor figure.** The chapter says published figures vary widely, are rarely comparable and are often produced by vendors. Value should be built from the bank's own measured baselines: its cost per contact, the share of contacts routine enough to automate (from sampling real contact reasons) and the measured all-in AI cost per interaction.
+      - **Starting with credit decisions.** Credit decisions are high value but very high risk, and the chapter places them at "defer until mature". Start with low-risk, high-volume uses such as account information, payment status and FAQs, then move to payment initiation once controls are proven.
+      - **Eight-week timeline.** Enterprise deployment in a regulated bank takes months, not weeks, because integration, validation and governance approvals dominate.
+      - **Incomplete costs.** Only inference and compute are counted. The case must include platform development, integration with legacy systems, governance and compliance (validation, policy design, legal review, ongoing monitoring and audit), team costs, change management and training, incident response and continuous prompt refinement. "Absorbed by existing teams" hides real cost.
+      - **Single breakeven date.** The chapter asks for the model to be run with pessimistic, central and optimistic inputs and for the range to be shown, with every input owned by someone who can defend it.
+      - **Copied targets.** Targets must be set from a measured baseline of the current channel and the approved risk appetite, with the approver recorded. Containment should be paired with a repeat-contact measure.
+      - **Missing metric dimensions.** There are no technical metrics (availability of the AI service and of its fallback, latency percentiles, accuracy against a rubric) and no governance metrics (harmful-output incidents, complaint rate, escalation band, control effectiveness including kill-switch drills).
+      - **Up-front funding of all phases.** Fund each phase separately and release the next only when the previous phase's exit criteria (controls proven, metrics met, incidents reviewed) are evidenced.
+      - **No customer outcomes.** The chapter's control objective is that the business case shows how the agent will deliver, and evidence, good customer outcomes, including for customers in vulnerable circumstances, not only how it cuts cost. The case should state which outcomes the agent affects and how they will be monitored.
+    references:
+      - "ARC-1 §Real Value Drivers"
+      - "ARC-1 §Recommended Starting Points"
+      - "ARC-1 §Cost Components"
+      - "ARC-1 §Risk-Managed Expansion"
+      - "ARC-1 §Success Metrics"
+      - "ARC-1 §Key Takeaways"
+
+  - id: arc-1-ex4
+    type: matching
+    title: "Apply the make versus buy decision tree"
+    level: foundation
+    minutes: 15
+    prompt: |
+      The chapter gives a decision tree for each platform component:
+
+      - Is it a competitive differentiator? If yes: build in-house if you have the skills; if not, build with partners or contractors who transfer knowledge.
+      - If not a differentiator: is there a mature market solution? If yes and it meets your regulatory needs, buy. If it does not, buy and customise if it can be extended; otherwise build.
+      - If there is no mature market solution: if the component is core to your AI strategy, build; if not, partner or defer until the market matures.
+
+      Apply the tree to each component and state the outcome.
+
+      | Component | Differentiator? | Mature market solution? | Meets regulatory needs? | Can it be extended? | Core to AI strategy? | In-house skills? |
+      |---|---|---|---|---|---|---|
+      | A. Operational monitoring dashboards | No | Yes | Yes | n/a | n/a | Yes |
+      | B. Knowledge base built from the bank's own product terms | Yes | n/a | n/a | n/a | n/a | Yes |
+      | C. UK payment policy rules for the agent | Yes | n/a | n/a | n/a | n/a | No |
+      | D. Complaint-text classifier (market product cannot log decisions in the form the bank's audit trail needs) | No | Yes | No | Yes | n/a | Yes |
+      | E. Document redaction tool (market product stores data outside approved locations and has no extension points) | No | Yes | No | No | n/a | Yes |
+      | F. Agent evaluation harness for the bank's own use cases | No | No | n/a | n/a | Yes | Yes |
+      | G. Real-time translation for a rarely requested language | No | No | n/a | n/a | No | No |
+    hints:
+      - "Follow the first question for each row, then only the branch it leads to."
+    answer: |
+      - **A**: not a differentiator, mature, meets needs: **buy**. (The chapter's hybrid table also puts monitoring as buy.)
+      - **B**: differentiator with skills: **build in-house**. (Proprietary data.)
+      - **C**: differentiator without skills: **build with partners or contractors who transfer knowledge**.
+      - **D**: not a differentiator, mature, does not meet regulatory needs, can be extended: **buy and customise**.
+      - **E**: not a differentiator, mature, does not meet needs, cannot be extended: **build**.
+      - **F**: no mature solution, core to strategy: **build** to create strategic capability.
+      - **G**: no mature solution, not core: **partner or defer** until the market matures.
+
+      The general lesson is the chapter's: the decision is made component by component, not for the whole platform.
+    references:
+      - "ARC-1 §Make vs Buy Decision Tree"
+      - "ARC-1 §Hybrid Approaches"

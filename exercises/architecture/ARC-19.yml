@@ -1,0 +1,203 @@
+chapter: ARC-19
+book: architecture
+exercises:
+  - id: arc-19-ex1
+    type: calculation
+    title: "Weighted model selection"
+    level: foundation
+    minutes: 20
+    prompt: |
+      The chapter gives illustrative weights for choosing a model: quality 30%, latency 20%,
+      cost 20%, compliance 15%, reliability 15%. Your evaluation team has scored three candidate
+      models from 1 (poor) to 10 (excellent) on each criterion:
+
+      | Model | Quality | Latency | Cost | Compliance | Reliability |
+      |---|---|---|---|---|---|
+      | P | 8 | 6 | 5 | 9 | 8 |
+      | Q | 7 | 9 | 9 | 6 | 7 |
+      | R | 9 | 5 | 4 | 8 | 9 |
+
+      1. Calculate each model's weighted score with the illustrative weights. Which ranks first?
+      2. The model is for an internal analyst tool, so you move 10 percentage points from latency
+         to quality (quality 40%, latency 10%, others unchanged). Recalculate. What happens?
+      3. What do your results suggest about relying on a single weighted score?
+    answer: |
+      **1. Illustrative weights**
+
+      - P: 0.30 × 8 + 0.20 × 6 + 0.20 × 5 + 0.15 × 9 + 0.15 × 8 = 2.40 + 1.20 + 1.00 + 1.35 +
+        1.20 = **7.15**
+      - Q: 0.30 × 7 + 0.20 × 9 + 0.20 × 9 + 0.15 × 6 + 0.15 × 7 = 2.10 + 1.80 + 1.80 + 0.90 +
+        1.05 = **7.65**
+      - R: 0.30 × 9 + 0.20 × 5 + 0.20 × 4 + 0.15 × 8 + 0.15 × 9 = 2.70 + 1.00 + 0.80 + 1.20 +
+        1.35 = **7.05**
+
+      **Q ranks first.**
+
+      **2. Internal-tool weights**
+
+      - P: 3.20 + 0.60 + 1.00 + 1.35 + 1.20 = **7.35**
+      - Q: 2.80 + 0.90 + 1.80 + 0.90 + 1.05 = **7.45**
+      - R: 3.60 + 0.50 + 0.80 + 1.20 + 1.35 = **7.45**
+
+      **Q and R now tie**, with P close behind. A modest, reasonable change of weights changes
+      the decision.
+
+      **3.** The scores are close and sensitive to weights, which the chapter calls an
+      illustrative starting point only, to be adjusted for each use case. Treat the weighted score
+      as a way to structure discussion, check how sensitive the ranking is to the weights, and
+      decide on the evidence behind the scores (especially the evaluation set results for
+      quality). See also the next exercise on compliance.
+    references:
+      - "ARC-19 §Model Selection Criteria"
+
+  - id: arc-19-ex2
+    type: design
+    title: "Should compliance be a weight or a gate?"
+    level: advanced
+    minutes: 25
+    prompt: |
+      In a weighted model comparison (quality 30%, latency 20%, cost 20%, compliance 15%,
+      reliability 15%), model Q won with 7.65 against 7.15 for model P, even though Q scored
+      **6** out of 10 on compliance and P scored **9**. Q's low compliance score reflects that its
+      provider will not agree contractual terms preventing training on the bank's data.
+
+      1. Show by how much Q's advantage on cost and latency outweighed its compliance shortfall
+         in the weighted score. (Q scored latency 9, cost 9; P scored latency 6, cost 5.)
+      2. Argue whether compliance should be a weighted criterion, a pass/fail gate, or both.
+      3. Propose a two-stage selection method and say which criteria belong in each stage.
+    hints:
+      - "Compare the weighted contributions criterion by criterion."
+    answer: |
+      **1. Contributions (Q minus P)**
+
+      - Latency: 0.20 × (9 - 6) = +0.60
+      - Cost: 0.20 × (9 - 5) = +0.80
+      - Compliance: 0.15 × (6 - 9) = -0.45
+      - Quality: 0.30 × (7 - 8) = -0.30
+      - Reliability: 0.15 × (7 - 8) = -0.15
+      - Net: 0.60 + 0.80 - 0.45 - 0.30 - 0.15 = **+0.50** (7.65 - 7.15)
+
+      Q's latency and cost advantage (+1.40) more than covers its compliance shortfall (-0.45).
+
+      **2.** A weighted sum lets a strength in one criterion compensate for a weakness in another.
+      That is acceptable for latency against cost, but not for a requirement the bank must meet
+      regardless, such as processor terms, no training on bank data and approved processing
+      locations (the conditions PayAssist's providers were held to). Those should be **gates**:
+      a model that fails one is not a candidate, however cheap. Compliance aspects that vary in
+      degree (for example how much audit support the provider offers) can still be weighted.
+      So: both.
+
+      **3. Two stages.**
+      - **Stage 1, gates:** contractual and data-handling terms, approved processing locations,
+        minimum quality on the evaluation set for the use case, any minimum reliability
+        commitment the service's impact tolerance requires.
+      - **Stage 2, weighted comparison** among models that pass: quality above the minimum,
+        latency, cost, degree of audit support, operational burden; with weights adjusted to the
+        use case.
+
+      Credit answers that add a re-run whenever a new model or a contract change appears,
+      since the chapter expects the evaluation to be repeated regularly.
+    references:
+      - "ARC-19 §Model Selection Criteria"
+      - "ARC-16 §ADR-001: LLM Provider Selection"
+
+  - id: arc-19-ex3
+    type: design
+    title: "A provider releases a new model: are you ready?"
+    level: practitioner
+    minutes: 25
+    prompt: |
+      Your main provider announces a new, cheaper model that it says matches your current model
+      on most tasks. The business wants it in production within a month.
+
+      Using the chapter's four preparations for model change (provider abstraction, prompt
+      portability, evaluation frameworks, validation readiness), write a readiness checklist with
+      at least eight items, each phrased so it can be answered yes or no. For each preparation,
+      say what goes wrong if it is missing.
+    answer: |
+      An example checklist (accept equivalents):
+
+      **Provider abstraction**
+      1. Can the model be changed through gateway configuration, with no application code change?
+      2. Does the gateway record which model and version served each request?
+      *Missing:* every agent needs a code change and release; switching is slow and risky.
+
+      **Prompt portability**
+      3. Do our prompts avoid model-specific tricks that are undocumented for the new model?
+      4. Have we run our prompts unchanged on the new model and listed the failures?
+      *Missing:* prompts over-optimised for the old model behave unpredictably on the new one.
+
+      **Evaluation frameworks**
+      5. Do we have a current evaluation set for each use case, including risky cases?
+      6. Can we run it against the new model within days and compare with the current model?
+      7. Do we measure quality and policy violations, not just latency and errors?
+      *Missing:* the decision is a guess, and a worse model can pass on speed and cost.
+
+      **Validation readiness**
+      8. Is the model change process documented and repeatable, not a one-time exercise?
+      9. Is the new model in the model inventory with an owner, and is its validation scoped to
+         the use cases that will reach it?
+      10. Is the release planned through the controlled pipeline (evaluation, shadow, canary)?
+      *Missing:* re-validation starts from scratch and the month's deadline forces a choice
+      between delay and an unvalidated model in front of customers.
+
+      Strong answers note that "matches on most tasks" must be tested against the bank's own
+      evaluation set, and that a cheaper model may arrive via routing for some requests first.
+    references:
+      - "ARC-19 §Preparing for Model Changes"
+      - "ARC-19 §Near-Term Developments"
+
+  - id: arc-19-ex4
+    type: design
+    title: "When a customer's own agent calls the bank"
+    level: advanced
+    minutes: 40
+    prompt: |
+      Within two years, the bank expects some customers to send their own AI agents (running on
+      services the bank does not control) to ask about balances, dispute a transaction or set up
+      a payment. The chapter says architects should decide how the bank will **authenticate,
+      authorise and record** requests from agents it does not control, and that designs should be
+      able to adopt emerging standards for agent identity and delegated authorisation rather than
+      bespoke tokens.
+
+      Propose an architecture. Cover:
+
+      1. How the bank tells which customer an agent is acting for, and with what limits.
+      2. Which actions an external agent may perform, and which require the customer directly.
+      3. How the bank's own agents and controls treat content from the external agent.
+      4. What is recorded, and how the design avoids locking in a mechanism that standards may
+         replace.
+
+      Do not assume any specific standard is final.
+    hints:
+      - "Reuse the patterns from the PayAssist and protocol-boundary decisions: delegated, narrowly scoped access, policy at the boundary, and the agent prepares while existing controls execute."
+    answer: |
+      A strong answer covers:
+
+      1. **Delegation.** The customer grants a delegation from within the bank's own
+         authenticated channel: scoped (for example read balances; raise disputes), time-limited
+         and revocable, issued to an identified agent. The external agent presents it with each
+         request. The bank's identity layer checks the agent's identity and the delegation; the
+         policy engine evaluates every request against the scope.
+      2. **Action tiers.** Read-only queries within scope can be served. Disputes can be raised
+         but follow the bank's existing process. Payments: the external agent can at most prepare
+         a pending instruction that the customer must confirm through the bank's own strong
+         authentication; it never completes authentication and cannot add payees. Questions of
+         mandate, liability and fraud remain open, so start narrow.
+      3. **Untrusted content.** Everything the external agent sends is untrusted input, like
+         retrieved documents or tool results: it passes the input pipeline, cannot change the
+         bank agent's instructions, and its claims are verified against bank data.
+      4. **Records and adaptability.** Record the agent's identity, the delegation used, the
+         scope evaluated, the policy decisions and the outcome in the audit trail, linked by
+         trace ID; give customers a view of what their agents did. Put the protocol and identity
+         handling at a boundary component (the gateway) so that a standard can be adopted there
+         without changing the agents behind it, and keep the mapping of control objectives to
+         each regime as configuration and documentation.
+
+      Weak answers treat the external agent as the customer (full session access) or invent a
+      bespoke long-lived API key per customer.
+    references:
+      - "ARC-19 §Medium-Term Developments"
+      - "ARC-19 §Near-Term Developments"
+      - "ARC-19 §Aligning Technology and Regulatory Roadmaps"
+      - "ARC-18 §Protocol Boundaries Between Components"

@@ -1,0 +1,112 @@
+chapter: ARC-4
+book: architecture
+exercises:
+  - id: arc-4-ex1
+    type: matching
+    title: "Classify sources by trust level"
+    level: foundation
+    minutes: 10
+    prompt: |
+      The chapter defines three trust levels:
+
+      | Trust level | Required handling |
+      |---|---|
+      | Untrusted | Validate, sanitise, classify before use; never treat as instructions |
+      | Semi-trusted | Filter, validate, constrain |
+      | Trusted | Log (trust but verify) |
+
+      Assign a trust level to each source and say what handling it needs before use.
+
+      1. A message typed by the customer.
+      2. A PDF bank statement from another bank, uploaded by the customer.
+      3. The model's response proposing to call `initiate_payment` for £900.
+      4. A product leaflet retrieved from the vector store.
+      5. The result returned by another agent the coordinator consulted.
+      6. A decision returned by the policy engine.
+      7. A web page the agent fetched to check an exchange rate.
+    hints:
+      - "Anything the model reads can carry instructions the model may follow."
+    answer: |
+      1. **Untrusted**: validate, sanitise, classify.
+      2. **Untrusted**: external data and a document the model will read; it may contain hidden instructions (indirect prompt injection).
+      3. **Semi-trusted**: an LLM response. It must be filtered and validated, and the action must be authorised by the policy engine using the authenticated identities of customer and agent, never on the strength of the model's text.
+      4. **Untrusted**: retrieved documents are untrusted even if internal, because their content is text the model reads.
+      5. **Untrusted**: tool and agent results.
+      6. **Trusted**: an internal system; log the decision.
+      7. **Untrusted**: external data.
+    references:
+      - "ARC-4 §Trust Boundaries"
+
+  - id: arc-4-ex2
+    type: matching
+    title: "Put the request flow in order"
+    level: foundation
+    minutes: 15
+    prompt: |
+      The steps below, from the chapter's request processing and tool execution flows, are shuffled. Put them in order, name the component that performs each step, and mark every step at which a request or action can be **blocked**.
+
+      a. The output pipeline filters harmful content and PII, validates and adds required disclosures.
+      b. The session manager retrieves or creates conversation context.
+      c. The policy engine evaluates whether a tool call with these parameters is permitted.
+      d. The API gateway authenticates, rate-limits and routes the request.
+      e. The context service retrieves relevant data and the prompt is assembled.
+      f. The input pipeline validates format, sanitises against prompt injection, classifies by risk tier and enriches with customer context.
+      g. The session manager updates context and the response is returned.
+      h. The policy engine evaluates input policies.
+      i. The LLM gateway calls the model provider.
+      j. The policy engine evaluates output policies.
+      k. The tool service authenticates to the banking system, executes the tool, validates and logs the result.
+
+      Assume the model's first response contains one tool call, and the second response is the reply to the customer.
+    hints:
+      - "Tool execution is a separate flow that starts when a model response includes a tool call, and returns its result to the agent core."
+    answer: |
+      1. **d** API gateway (can block: authentication, rate limit).
+      2. **b** Session manager.
+      3. **f** Input pipeline, orchestration layer (can block on invalid input).
+      4. **h** Policy engine, input policies (can block, modify or escalate).
+      5. **e** Context service and agent core.
+      6. **i** LLM gateway (first call: response contains a tool call).
+      7. **c** Policy engine, tool call authorisation (can block; enforcement point 2).
+      8. **k** Tool service; result returned to the agent core.
+      9. **i** LLM gateway again, now with the tool result, producing the reply.
+      10. **a** Output pipeline (can block or modify).
+      11. **j** Policy engine, output policies (can block, modify or escalate).
+      12. **g** Session manager; response to the customer.
+
+      Steps a and j may reasonably be presented in either order as long as both happen before delivery; the chapter describes the output pipeline first, then output policies.
+    references:
+      - "ARC-4 §Request Processing Flow"
+      - "ARC-4 §Tool Execution Flow"
+
+  - id: arc-4-ex3
+    type: design
+    title: "Critique a first-cut agent deployment"
+    level: advanced
+    minutes: 30
+    prompt: |
+      A team has deployed its first agent to Kubernetes. Review the description against the chapter's reference architecture and list each problem with the fix.
+
+      - The orchestrator calls the model provider directly using an API key stored as a plain Kubernetes Secret. Pods in the namespace have unrestricted outbound internet access.
+      - Each agent connects directly to any MCP server whose URL is in its configuration file. Developers add URLs as needed.
+      - The system prompt says: "Only perform payments for the logged-in customer. Check the customer ID in the conversation before calling `make_payment`." There is no other authorisation check.
+      - Conversation history is held in the orchestrator pod's memory, so the orchestrator runs as a single replica.
+      - Policy rules are written in Java inside the orchestrator and change with each release.
+      - Model provider endpoints in the US and the UK are both configured; the orchestrator picks whichever responds faster.
+    hints:
+      - "Consider the LLM gateway, tool service and MCP gateway, agent registry, policy engine, session manager, scalability and data boundaries."
+    answer: |
+      - **Direct provider calls and open egress.** Route all model calls through an LLM gateway (provider abstraction, retries, fallbacks, usage tracking). Restrict outbound traffic with NetworkPolicy or service-mesh egress controls so only the LLM gateway can reach model providers. Hold the key in an external secrets manager and inject it at run time, rather than as a plain Kubernetes Secret.
+      - **Direct MCP connections from configuration.** The tool service should be an MCP gateway: a single proxy through which every agent reaches every approved MCP server, where tool-level policy, credential handling and logging happen. Servers come from an internal registry populated only after review; an agent or tool not in the registry should not be reachable.
+      - **Authorisation in the prompt.** Authorisation must be decided outside the model, by the policy engine, using the authenticated identity of the customer and agent. Model output is semi-trusted and content it reads can carry injected instructions. The payment tool call must pass the policy engine and the tool service's tool-level authorisation; customer isolation is a data boundary.
+      - **In-memory session state, single replica.** Externalise session state to the session manager backed by a distributed cache (for example Redis), keep the orchestrator stateless and scale it horizontally. A single replica is also an availability risk.
+      - **Policy in application code.** Use a declarative policy language evaluated by a separate policy engine, versioned and auditable, so policies can be reloaded without redeploying the services that enforce them.
+      - **Location chosen by speed.** Record a location attribute for each data store and model endpoint (the location boundary) so that data-residency and transfer requirements are enforced by routing rather than by convention.
+    references:
+      - "ARC-4 §LLM Gateway"
+      - "ARC-4 §Tool Service"
+      - "ARC-4 §Agent Registry"
+      - "ARC-4 §Trust Boundaries"
+      - "ARC-4 §Data Boundaries"
+      - "ARC-4 §Horizontal Scaling"
+      - "ARC-4 §Kubernetes Deployment"
