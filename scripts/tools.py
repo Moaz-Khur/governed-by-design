@@ -228,10 +228,11 @@ def render(data: dict, book: str) -> str:
             f"\\section*{{{tex(controls[control])}}}",
             "",
             "{\\small",
-            # Column widths plus the three inter-column gaps must stay within \\textwidth.
+            # Column widths plus the three inter-column gaps must stay within \\textwidth,
+            # and the Chapters column must fit its own header.
             "\\begin{longtable}{@{}>{\\raggedright\\arraybackslash}p{0.22\\textwidth}"
-            ">{\\raggedright\\arraybackslash}p{0.45\\textwidth}"
-            ">{\\raggedright\\arraybackslash}p{0.08\\textwidth}"
+            ">{\\raggedright\\arraybackslash}p{0.43\\textwidth}"
+            ">{\\raggedright\\arraybackslash}p{0.10\\textwidth}"
             ">{\\raggedright\\arraybackslash}p{0.13\\textwidth}@{}}",
             "\\toprule",
             "Tool & What it helps with & Chapters & Licence \\\\",
