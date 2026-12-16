@@ -36,3 +36,11 @@
   roles: [technical-reviewer]
   volumes: [uk]
   chapters: [GOV-9, ARC-5, IMP-5]
+
+- github: hunkyukang
+  name: 강훈규
+  credit_as: null
+  affiliation: null
+  roles: [code]
+  volumes: [uk]
+  chapters: []

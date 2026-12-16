@@ -16,6 +16,8 @@
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
+\usepackage{CJKutf8}  % Hangul in contributor names (scripts/credits.py emits \hangul{...})
+\newcommand{\hangul}[1]{\begin{CJK}{UTF8}{nanummj}#1\end{CJK}}
 \usepackage{microtype}
 
 % Graphics and colors
