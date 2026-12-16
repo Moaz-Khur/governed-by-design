@@ -1,0 +1,188 @@
+chapter: GOV-10
+book: governance
+exercises:
+  - id: gov-10-ex1
+    type: matching
+    title: "Rank evidence by weight"
+    level: foundation
+    minutes: 10
+    prompt: |
+      Internal Audit wants to know whether the output filter on a customer agent works. The first line offers six pieces of evidence:
+
+      - **A.** A signed statement from the Head of Operations that the filter is effective.
+      - **B.** A system-generated log, written to immutable storage at the moment of each event, recording every output the filter blocked.
+      - **C.** A dated report of last quarter's adversarial tests against the filter, with test cases and results.
+      - **D.** A documented quality review of 200 sampled interactions.
+      - **E.** An analysis, written after a complaint last month, of what the filter probably did at the time.
+      - **F.** Notes of the daily operations call, written on the day, recording filter alerts discussed.
+
+      Rank them from strongest to weakest, and explain in one sentence each why the strongest and the weakest sit where they do.
+    hints:
+      - "The chapter's hierarchy runs: automated, contemporaneous records, testing evidence, sample reviews, self-assessment, after-the-fact reconstruction."
+    answer: |
+      Ranking (strongest first): **B, F, C, D, A, E**.
+
+      - B (automated, system-generated, immutable) is strongest: it is contemporaneous and hard to alter after the fact.
+      - F (contemporaneous record) and C (dated testing evidence) are both strong in the chapter's hierarchy. Placing C before F is acceptable if justified.
+      - D (sample review) is moderate.
+      - A (self-assessment) is weaker: it is an assertion, not proof.
+      - E (after-the-fact reconstruction) is weakest: it cannot show what was known or done at the time.
+
+      The principle: generate automated, contemporaneous evidence wherever possible.
+    references:
+      - "GOV-10 §Evidence Hierarchy"
+
+  - id: gov-10-ex2
+    type: checklist
+    title: "Can this log record answer the audit trail questions?"
+    level: practitioner
+    minutes: 20
+    prompt: |
+      A customer complains that the bank's savings agent told them they could withdraw early from a fixed-term saver without penalty. They were later charged a penalty. This is the only record the bank holds for the conversation:
+
+      ```
+      interaction_id: 7f3a9c21
+      timestamp: 2026-11-03T14:22:07Z
+      customer_id: 9b1e...(hashed)
+      session_id: s-55120
+      agent_id: savings-helper v2.3
+      input_text: "Can I take money out of my fixed saver early?"
+      llm_model: provider-large-2026-09
+      llm_latency_ms: 1840
+      output_text: "Yes, you can withdraw at any time without penalty."
+      confidence: 0.62
+      ```
+
+      The chapter lists seven questions you should be able to answer for any interaction from your records. For each question, say whether this record answers it, and if not, what is missing. Then list the fields you would add to the logging specification.
+    hints:
+      - "The seven questions: who was the customer, what did they ask, what information did the agent use, what did it respond, were any controls activated, was the response appropriate, and what was the outcome."
+    answer: |
+      | Question | Answered? | Comment |
+      |---|---|---|
+      | Who was the customer? | Yes, if the firm can map the hashed ID back to the customer under controlled access | Hashing protects privacy; the mapping must exist and be controlled. |
+      | What did they ask? | Yes | `input_text`. |
+      | What information did the agent use? | **No** | No record of the context retrieved (for example which product terms document, which version), the prompt template or the tools invoked. This is the key gap: the firm cannot tell whether the agent had the right terms and ignored them, or retrieved the wrong ones. |
+      | What did the agent respond? | Yes | `output_text`. |
+      | Were any controls activated? | **No** | No record of input sanitisation, output filtering, policy checks or escalation. With confidence at 0.62 the firm cannot tell whether a confidence threshold should have fired. |
+      | Was the response appropriate? | **No** (not from this record) | Needs quality metrics and sample review. On the face of it the response appears wrong. |
+      | What was the outcome? | **No** | No outcome fields (goal achieved, follow-up required). |
+
+      Fields to add, drawn from the chapter's structured logging list: prompt template used; context retrieved (documents and versions); tools invoked; channel and input metadata; response type; control details (input sanitised, output filtered, policy check results, escalation triggered); outcome details (customer goal achieved, follow-up required); and a trace ID with span IDs so the steps can be reconstructed in sequence.
+
+      A strong answer notes the chapter's test: if you cannot answer these questions for a randomly selected interaction, the audit trail is incomplete.
+    references:
+      - "GOV-10 §Audit Trail Completeness"
+      - "GOV-10 §Structured Logging"
+      - "GOV-10 §Tracing"
+
+  - id: gov-10-ex3
+    type: scenario
+    title: "Answer the supervisor's fairness question with evidence"
+    level: practitioner
+    minutes: 30
+    prompt: |
+      At a supervisory meeting, the FCA asks the bank's Chief Risk Officer: *"Show me how you know this AI agent is treating customers fairly."* The agent handles about 40,000 customer conversations a month about current accounts.
+
+      The CRO's first draft answer reads: *"The agent was built by a reputable vendor, it passed our model validation, and we have had very few complaints."*
+
+      (a) Explain why this answer is weak.
+
+      (b) List the evidence pack the CRO should be able to put on the table instead, grouped under the four things the chapter says you should be able to do when a regulator asks.
+
+      (c) The supervisor then asks why the agent gave a particular answer to one customer. Explain what the bank can and cannot explain about that, and how it should frame its reply.
+    hints:
+      - "The chapter says: present outcomes you measured, explain how you detected and addressed issues, demonstrate the controls with evidence they work, and provide a sample interaction for review."
+      - "For (c), think about the chapter's section on explainability limitations and practical explainability."
+    answer: |
+      **(a)** It is assertion, not evidence. Vendor reputation and a one-off validation say nothing about outcomes in operation; a low complaint count is not proof of fair treatment, because many customers who receive poor outcomes never complain.
+
+      **(b)** Evidence pack:
+
+      1. *Outcomes measured:* outcome data by customer group (for example resolution rates, escalation rates, satisfaction), comparison of AI agent and human outcomes, complaint analysis, and evidence of fair treatment across groups including vulnerable customers.
+      2. *Issues detected and addressed:* incident records (detection, root cause, remediation, prevention), threshold breaches from the monthly risk report, and actions taken.
+      3. *Controls demonstrated, with evidence they work:* control inventory, control activation logs, test results with dates, monitoring configuration and alert history.
+      4. *Sample interaction for review:* an appropriately anonymised interaction log with its trace, plus the sample review framework (random, targeted, exception and outcome-based samples) and recent findings.
+
+      **(c)** The bank *can* explain, from its records: what the customer asked, what information the agent retrieved, what prompt was sent and which tools were used, what response was produced, which controls were applied, and the outcome. It *cannot* fully explain the model's internal reasoning, cannot trace the output to specific training data, and should not claim the same input would always give the same output.
+
+      The reply should be framed as practical explainability: "here is our process, here are the controls, here is the evidence they work, here is the outcome data", supported by the full record of that interaction. A strong answer is candid about the limits rather than overclaiming.
+    references:
+      - "GOV-10 §The Regulator's Question"
+      - "GOV-10 §Explainability Limitations"
+      - "GOV-10 §Practical Explainability"
+      - "GOV-10 §Sample Review Framework"
+
+  - id: gov-10-ex4
+    type: scenario
+    title: "A former customer asks you to delete their agent transcripts"
+    level: advanced
+    minutes: 30
+    prompt: |
+      A customer closed their current account two years ago. They now ask the bank to delete every transcript of their conversations with the bank's AI agent.
+
+      Assume the bank's legal and records teams have set, and documented, this retention schedule for AI agent records (these are the firm's own decisions, not regulatory figures):
+
+      | Record type | Retention |
+      |---|---|
+      | Customer interaction logs and decision records | 7 years after the relationship ends |
+      | Control logs | 5 years |
+      | Performance metrics | 2 years |
+
+      The interaction logs contain the customer's name, account number, and in two conversations the customer mentioned a health condition.
+
+      (a) How should the bank respond to the request, and on what basis?
+
+      (b) What should the bank already have in place so that keeping these records is defensible under the UK GDPR storage limitation principle?
+
+      (c) Internal Audit also notes that the logs are stored immutably. Is there a conflict between immutability and deletion? How is it resolved?
+    hints:
+      - "The chapter's privacy considerations: minimum necessary personal data, pseudonymisation, deletion requests subject to regulatory retention exceptions, documented justification."
+      - "There is no single UK retention period for AI agent records; the firm derives each period from the rules that apply to the underlying activity."
+    answer: |
+      **(a)** The bank should not simply delete, nor simply refuse. The right to erasure has exceptions, including where the firm must keep data to comply with a legal obligation or may need it for legal claims. The bank should check its documented justification for keeping interaction logs (derived from the record-keeping, complaint-handling and other rules that apply to the underlying activity, plus potential legal claims), confirm that the records are still within the period, and reply explaining what it is keeping, why, and until when. Anything it holds without such a justification (for example derived copies in analytics stores) should be deleted. It should also check whether the records it keeps contain more personal data than needed.
+
+      **(b)** In place already: a retention schedule with the justification for each period documented and validated by legal and records teams; data minimisation, so logs hold only the personal data necessary; pseudonymisation where possible (for example hashed customer IDs with controlled re-identification); a process for handling deletion requests subject to retention exceptions; automated deletion at the end of each period. The health information is special category data and deserves particular attention: whether it needs to be kept in readable form, and whether it can be masked or redacted.
+
+      **(c)** Immutability means records cannot be *modified* after creation; it does not mean they are kept forever. The chapter lists both immutability and automated deletion after the retention period as requirements. They are reconciled by designing storage that prevents alteration during the retention period and then deletes in a controlled, logged way at expiry (or earlier where no retention exception applies).
+    references:
+      - "GOV-10 §Retention Requirements"
+      - "GOV-10 §Retention Implementation"
+      - "GOV-10 §Privacy Considerations"
+
+  - id: gov-10-ex5
+    type: scenario
+    title: "Write the incident record"
+    level: practitioner
+    minutes: 25
+    prompt: |
+      On a Tuesday at 09:00 an engineer deployed a configuration change to a customer agent. The change switched off the output check that compares fee information against the bank's current tariff. Until 15:00 that day, the agent quoted the old overdraft fee in 1,400 conversations. The issue was found at 15:20 when a complaints handler noticed three complaints in an hour quoting the same wrong figure. The check was switched back on at 15:45.
+
+      (a) Classify the incident using the chapter's incident categories. More than one may apply.
+
+      (b) Draft the incident record, using each field the chapter says to record. Where the scenario does not give you the information, say what you would need to find out.
+
+      (c) Name one way the bank's monitoring should have caught this sooner, and say what this incident shows about the "monitored" criterion for controls.
+    hints:
+      - "The fields are: incident ID, detection details, description, impact assessment, root cause analysis, response, remediation, prevention measures, lessons learned."
+    answer: |
+      **(a)** Control failure (a control did not operate when it should), accuracy (incorrect fee information), and potentially customer harm (if customers acted on the wrong fee) and compliance (if the bank's disclosure obligations were not met).
+
+      **(b)** Incident record:
+
+      - *Incident ID:* unique reference.
+      - *Detection:* detected at 15:20 by a complaints handler noticing three similar complaints in an hour; not detected by automated monitoring. Six hours twenty minutes from start to detection.
+      - *Description:* configuration change at 09:00 disabled the tariff check; agent quoted the old overdraft fee in 1,400 conversations until 15:00; check restored at 15:45.
+      - *Impact assessment:* 1,400 conversations affected. Need to find out: how many distinct customers, whether any took decisions (for example went overdrawn) on the wrong fee, whether any vulnerable customers were affected, and the financial detriment.
+      - *Root cause:* need to find out why a change could disable a control without detection: change approval, testing and deployment gating. (Why the agent was quoting old fees at all is a second root cause question.)
+      - *Response:* check restored at 15:45.
+      - *Remediation:* identify and contact affected customers, correct the information, put right any detriment.
+      - *Prevention:* treat control configuration as protected (changes need approval and automated tests in the deployment pipeline); alert if a control is disabled.
+      - *Lessons learned:* recorded and fed into the control framework.
+
+      A strong answer also notes that the incident record should capture what the new operational incident reporting regime will need, so that a reportable incident can be reported on time.
+
+      **(c)** Control-level monitoring should have shown the tariff check's activations falling to zero after 09:00, or alerted on the configuration change itself. The incident shows a control that was defined and implemented but not monitored can fail silently, which is exactly why the chapter's control criteria include continuous monitoring.
+    references:
+      - "GOV-10 §What to Record"
+      - "GOV-10 §Incident Categories"
+      - "GOV-9 §Control Testability"

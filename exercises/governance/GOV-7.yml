@@ -1,0 +1,159 @@
+chapter: GOV-7
+book: governance
+exercises:
+  - id: gov-7-ex1
+    type: scenario
+    title: "What personal data is in this conversation, and what should the LLM see?"
+    level: foundation
+    minutes: 15
+    prompt: |
+      A customer writes to a bank's AI agent:
+
+      > "Hi, this is Sarah Jones, account ending 4532. I need to send £5,000 to my sister today. I've been off work with depression and I'm behind on my rent."
+
+      To answer, the current design sends the LLM provider: the message; the customer's full profile (name, date of birth, home address, National Insurance number, credit score); the last 24 months of transactions; the device identifier and session ID.
+
+      1. List the personal data in the customer's message, and identify any **special category** data.
+      2. Which data protection principle does the current design most obviously strain, and why?
+      3. Propose a minimised set of data to send to the LLM for this request, and say what should happen to the health information.
+      4. Apart from data protection, what does the message suggest the agent should do for this customer?
+    hints:
+      - "Ask what the LLM actually needs to help schedule a payment."
+      - "Health information mentioned in passing is still health information."
+    answer: |
+      1. Personal data in the message: name (Sarah Jones), partial account number (4532), payment amount and payee relationship (sister), employment situation (off work), financial difficulty (behind on rent). **Special category data: health** (depression). Additional conditions under Article 9 UK GDPR apply to processing it.
+      2. **Data minimisation**: the design sends far more than needed (National Insurance number, date of birth, address, credit score, two years of transactions) for a payment request. Purpose limitation and storage limitation are also strained if the provider retains it.
+      3. A minimised set: the message (ideally with unnecessary identifiers masked or pseudonymised), the customer's existing payees (or just whether the sister is an existing payee), available balance, and payment limits. Not needed: NI number, date of birth, address, credit score, full transaction history. Device and session identifiers can be kept internally for logging rather than sent. The health information should be handled under a documented Article 9 condition, not sent to the provider unless necessary, and logged and retained with care; PII filtering should detect it.
+      4. The message shows **vulnerability indicators** (health, financial difficulty) and a large payment to a family member. The agent should adapt, offer human support, and the payment may warrant extra checks. A strong answer links this to the Consumer Duty and notes that supporting vulnerable customers is not prevented by data protection law, but must be done lawfully.
+    references:
+      - "GOV-7 §Personal Data in AI Agent Interactions"
+      - "GOV-7 §UK GDPR Application"
+      - "GOV-7 §Privacy by Design for AI Agents"
+
+  - id: gov-7-ex2
+    type: scenario
+    title: "Choose the lawful basis"
+    level: practitioner
+    minutes: 25
+    prompt: |
+      A bank's retail AI agent processes personal data for three purposes. For each, propose the most appropriate lawful basis from **contract**, **legitimate interests** or **consent**, and justify it.
+
+      - **(a)** Answering a customer's questions about their own current account and making payments they request.
+      - **(b)** Keeping conversation transcripts and having analysts review samples to measure and improve the agent's accuracy.
+      - **(c)** A marketing team proposal: use transcripts to infer customers' life events and target product offers.
+
+      Then, for (b), set out the three-step legitimate interests assessment in a few lines per step. Finally, explain why consent is usually a poor choice for (a).
+    hints:
+      - "Ask whether the processing is necessary to deliver what the customer contracted for."
+      - "Would customers reasonably expect (c)?"
+    answer: |
+      - **(a) Contract.** The processing is necessary to perform the account contract: answering about the customer's account and executing requested payments.
+      - **(b) Legitimate interests**, with a documented assessment. Quality assurance of a customer-facing system is a legitimate interest and is not strictly necessary to perform any single contract.
+      - **(c)** This is a **new purpose**. Purpose limitation means transcripts collected for service cannot simply be repurposed. Inferring life events for marketing is intrusive and customers would not reasonably expect it, so legitimate interests is unlikely to survive the balancing test; consent (meeting the full standard) or not doing it are the realistic options. Privacy notice transparency is also needed.
+
+      **LIA for (b):**
+      1. **Purpose**: ensuring the agent gives accurate, safe answers; this benefits customers and supports regulatory obligations.
+      2. **Necessity**: is reviewing transcripts necessary, or could less intrusive means work (shorter retention, pseudonymised samples, smaller samples)? Use the less intrusive way if it achieves the same result.
+      3. **Balancing**: customers would reasonably expect quality checks if told in the privacy notice; safeguards include access controls, pseudonymisation, retention limits and exclusion of special category data where possible. Document the conclusion.
+
+      **Why not consent for (a):** consent must be freely given, so customers must be able to refuse and still get service. If the agent is how the service is delivered, refusal is not a real option. It must also be specific, informed, unambiguous and as easy to withdraw as to give; withdrawal mid-conversation would make the service unworkable. Contract fits the purpose.
+
+      A strong answer may also note that the new "recognised legitimate interests" basis is unlikely to be the main basis for a customer service agent.
+    references:
+      - "GOV-7 §Identifying Your Lawful Basis"
+      - "GOV-7 §Legitimate Interests Assessment"
+      - "GOV-7 §Consent Considerations"
+
+  - id: gov-7-ex3
+    type: scenario
+    title: "Is a human really involved?"
+    level: advanced
+    minutes: 30
+    prompt: |
+      A bank wants an AI agent to **reduce credit card limits** for customers showing signs of over-indebtedness. Three process designs are proposed:
+
+      - **Design 1:** The agent decides. Each morning a team of two approves the day's batch of about 500 decisions in a single click, typically within ten minutes.
+      - **Design 2:** The agent decides. Cases where the agent's confidence is low (about 10%) go to a credit officer who reviews them. The other 90% are executed automatically.
+      - **Design 3:** The agent recommends. A trained credit officer reviews each case's data and the recommendation, has authority to decide otherwise, and in practice overrides about 12% of recommendations.
+
+      1. Is reducing a customer's credit limit likely to be a significant decision for automated decision-making purposes? Why?
+      2. For each design, say whether the decisions are solely automated (no meaningful human involvement), fully or in part.
+      3. For any decisions that remain solely automated, what safeguards does the chapter say must be in place?
+      4. What evidence would you want to keep to show that Design 3's human involvement is meaningful, now and over time?
+    hints:
+      - "Reviewing only exceptions does not change the status of the cases nobody looked at."
+      - "An override rate is evidence, but a very low or falling one may be a warning sign."
+    answer: |
+      1. **Likely yes.** A credit decision affecting the customer's access to credit has a significant financial effect; the chapter treats credit decisions as likely caught. (The answer always depends on the facts.)
+      2. Designs:
+         - **Design 1: solely automated.** Approving 500 decisions in one click in ten minutes is token, purely formal involvement; nobody reviews the cases.
+         - **Design 2: solely automated for the 90%** that are never reviewed. Human review of the low-confidence 10% may be meaningful for those cases, but does not change the status of the unreviewed decisions.
+         - **Design 3: likely meaningful human involvement.** Trained reviewers look at each case, have authority, and do override. The decisions are probably not solely automated, provided this holds in practice.
+      3. Safeguards for solely automated significant decisions (as the chapter summarises them): give the customer information about the decision, and let them make representations, obtain human intervention by the bank and contest the decision. In practice: a disclosed route to a human reviewer with authority to change the outcome, and records good enough to explain the decision on request. The firm must also not rely on the recognised legitimate interests basis for such decisions, and special category data brings tighter limits. Consumer Duty and equality law apply whichever design is chosen.
+      4. Evidence for Design 3: reviewer training records and decision authority; time spent per case; override rates by reviewer and over time (and reasons); quality checks of reviewer decisions; evidence reviewers see the underlying data, not just the agent's recommendation; monitoring for automation bias (for example override rates drifting towards zero, or review times falling sharply).
+
+      Before relying on this in practice, read Articles 22A to 22D of UK GDPR and the ICO's automated decision-making guidance directly; the reasoning about meaningful involvement does not depend on their exact wording.
+    references:
+      - "GOV-7 §Meaningful Human Involvement"
+      - "GOV-7 §Which AI Agent Decisions Are Caught"
+      - "GOV-7 §Required Safeguards"
+      - "GOV-7 §Compliance Options"
+
+  - id: gov-7-ex4
+    type: checklist
+    title: "Does this agent need a DPIA?"
+    level: foundation
+    minutes: 15
+    prompt: |
+      A proposal describes a new AI agent:
+
+      - It will handle about 2 million retail customer conversations a year.
+      - It uses a hosted LLM from a provider that processes data outside the UK.
+      - It will flag customers who mention financial difficulty or health problems to a specialist team.
+      - It gives each conversation a "satisfaction risk" score used to prioritise follow-up calls.
+      - It does not make credit or account decisions.
+
+      1. Using the DPIA triggers described in the chapter, list each trigger that applies and the fact that triggers it.
+      2. List the six sections a DPIA for this agent should contain.
+      3. Name four AI-specific risks the DPIA should address, each with a mitigation.
+    hints:
+      - "The chapter lists five trigger types: automated decisions with significant effects, large scale, sensitive data, innovative technology, evaluation or scoring."
+    answer: |
+      1. Triggers that apply:
+         - **Large-scale processing**: about 2 million conversations a year.
+         - **Sensitive data**: health and financial difficulty information.
+         - **Innovative technology**: LLMs are novel technology with emerging risks.
+         - **Evaluation or scoring**: the "satisfaction risk" score assesses customers.
+         - Automated decision-making with significant effects: **probably not** on the facts given (no credit or account decisions), though the flagging and scoring should be checked. A DPIA is clearly needed anyway; and when in doubt, doing one is advisable.
+         - The international transfer is not itself a DPIA trigger in the chapter's list but must be covered in the DPIA and the transfer rules applied.
+      2. Sections: processing description (what the agent does, data flows, LLM provider role); necessity and proportionality (why AI, what alternatives were considered); risk assessment; mitigation measures; consultation (DPO, and data subjects where appropriate); sign-off.
+      3. Any four, for example: inaccuracy (output validation, human review of significant decisions); bias (bias testing, outcome monitoring); unauthorised disclosure (access controls, output filtering); excessive retention (retention periods, automated deletion); LLM provider data use (contractual restrictions, provider assessment); prompt injection (input sanitisation, security controls); opacity (logging, audit trails, explainability).
+    references:
+      - "GOV-7 §When DPIA Is Required"
+      - "GOV-7 §DPIA Contents"
+      - "GOV-7 §AI-Specific Risks to Address"
+
+  - id: gov-7-ex5
+    type: reflection
+    title: "Test your own privacy notice and AI journey"
+    level: practitioner
+    minutes: 30
+    prompt: |
+      Take your organisation's current customer privacy notice (or a public one from a bank you use) and an AI-assisted customer journey you can try (yours or a public one).
+
+      1. Check the notice for each item the chapter says customers must be told: that AI is used; the purposes; the categories of data; recipients, including LLM providers; international transfers; rights, including on automated decisions; retention periods for AI interaction data. Mark each present, vague or missing.
+      2. Walk through the journey and check the four in-journey transparency points: told at the start that it is AI; told when handed to a human; told when handed back to AI; told when a significant decision was automated.
+      3. Write the two changes you would make first, and draft the wording for one of them.
+    hints:
+      - "Vague counts as missing if a customer could not tell from it that their words are sent to a third-party AI provider."
+    answer: |
+      A strong answer covers:
+
+      - An item-by-item check of the notice, with specific quotes or page references, and honest marking. Common findings: AI described only generically; LLM providers not named as recipients or category of recipient; transfers mentioned for "service providers" generally but not linked to AI; no retention period specific to AI transcripts; nothing about rights on automated decisions.
+      - The four in-journey points tested in practice, with observations such as no clear handover message, or no indication when the customer returns to the AI.
+      - Priorities justified by risk, for example naming the provider category and transfer first because customers' messages leave the firm, or the in-journey AI disclosure because the Consumer Duty's consumer-understanding outcome points the same way.
+      - Draft wording in plain English, comparable in style to the chapter's example notice: says AI is used, data is shared with an AI provider, how long it is kept, and that the customer can ask for a human and for human review of decisions affecting their account.
+    references:
+      - "GOV-7 §What Customers Must Be Told"
+      - "GOV-7 §Privacy Notice Language"
+      - "GOV-7 §In-Journey Transparency"

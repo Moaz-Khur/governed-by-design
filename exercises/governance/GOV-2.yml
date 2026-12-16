@@ -1,0 +1,158 @@
+chapter: GOV-2
+book: governance
+exercises:
+  - id: gov-2-ex1
+    type: matching
+    title: "Six questions, six frameworks"
+    level: foundation
+    minutes: 10
+    prompt: |
+      Every AI agent in a UK bank should be assessed against six screening questions. Match each question to the framework it engages.
+
+      **Questions**
+
+      1. Does it contain a "model"?
+      2. Does it support an important business service?
+      3. Does it rely on third-party services such as an LLM provider?
+      4. Does it interact with retail customers?
+      5. Does it make decisions affecting customers, so that someone must be named as accountable?
+      6. Does it process personal data?
+
+      **Frameworks**
+
+      - A. Consumer Duty (FCA Principle 12 and PRIN 2A)
+      - B. UK GDPR and the Data Protection Act 2018
+      - C. PRA SS1/23 model risk management
+      - D. Senior Managers and Certification Regime (SM&CR)
+      - E. Operational resilience (PRA SS1/21, FCA PS21/3)
+      - F. PRA SS2/21 outsourcing and third-party risk (SYSC 8 for FCA solo-regulated firms)
+
+      Then answer: for a typical customer-facing banking agent, how many of the six frameworks would you expect to apply at once?
+    hints:
+      - "One framework per question."
+    answer: |
+      1 - C (SS1/23)
+      2 - E (operational resilience)
+      3 - F (SS2/21 / SYSC 8)
+      4 - A (Consumer Duty)
+      5 - D (SM&CR)
+      6 - B (UK GDPR / DPA 2018)
+
+      For most customer-facing banking agents the answer to all six questions is yes, so **all six frameworks apply at the same time**. The point of the exercise is that there is no single "AI rule" to satisfy: the firm has to show each existing framework has been applied.
+    references:
+      - "GOV-2 §How Existing Frameworks Apply to AI Agents"
+
+  - id: gov-2-ex2
+    type: scenario
+    title: "Screen three agents against the six frameworks"
+    level: practitioner
+    minutes: 30
+    prompt: |
+      A UK bank's AI Governance Forum has three agents to screen. Apply the six screening questions (model; important business service; third-party dependency; retail customers; decisions affecting customers needing named accountability; personal data) to each. For each agent, state yes, no or "depends" for each question with a one-line reason, then name the one framework you think the Forum should look at hardest.
+
+      - **Agent A: policy assistant.** Used only by staff in the credit risk team. Answers questions about the bank's internal credit policy documents. Uses a hosted LLM from an external provider. Staff are told not to paste customer details into it. It takes no actions.
+      - **Agent B: payment assistant.** Retail customers use it in the mobile app. It answers payment queries and schedules payments to existing payees. It handles about 40% of all payment queries. It uses a hosted LLM from an external provider.
+      - **Agent C: complaint router.** Reads incoming complaint emails from retail customers, classifies them and routes each to a handling team, setting a priority. It runs an open-weight model that the bank hosts on its own infrastructure.
+    hints:
+      - "A self-hosted model still came from somewhere, and still runs on something."
+      - "An instruction not to paste customer data is a control, not a guarantee."
+      - "Routing and prioritising a complaint is a decision about a customer, even if no money moves."
+    answer: |
+      Model answer (reasonable variations accepted where the reasoning is sound):
+
+      **Agent A (policy assistant)**
+      - Model: yes. An LLM processes input into output; under SS1/23-style tiering it would likely sit in a low tier.
+      - Important business service: probably no; it supports internal staff, not an external service.
+      - Third party: yes, hosted LLM provider. Materiality is likely low, but the dependency still needs assessing.
+      - Retail customers: no direct interaction.
+      - Decisions affecting customers: no direct decisions, though wrong policy answers could indirectly affect credit decisions.
+      - Personal data: depends. Staff names and usage logs are personal data, and staff may paste customer data despite the instruction.
+      - Hardest look: **third-party/data handling**, because data leaving the bank to a provider is the main exposure.
+
+      **Agent B (payment assistant)**
+      - Yes to all six. It contains a model; it supports payments, likely an important business service (handling 40% of payment queries means its failure affects delivery); it depends on an external provider; it serves retail customers; it acts on customers' money; it processes personal and financial data.
+      - Hardest look: **operational resilience** (can the payment service stay within tolerance if the agent or provider fails?), closely followed by Consumer Duty. Answers naming Consumer Duty with good reasoning are acceptable.
+
+      **Agent C (complaint router)**
+      - Model: yes.
+      - Important business service: depends on whether complaint handling is an important business service for this bank; routing failure could still cause harm.
+      - Third party: yes, though less obviously. The model weights come from a third party and the hosting infrastructure may also be third-party. There is no LLM API provider, which reduces but does not remove this question.
+      - Retail customers: yes, the complaints come from retail customers, so the Consumer Duty consumer-support outcome is engaged.
+      - Decisions affecting customers: yes. Routing and priority determine how quickly and by whom a complaint is handled.
+      - Personal data: yes, complaint emails contain personal data and may contain special category data (for example health information).
+      - Hardest look: **Consumer Duty** (mis-routed or deprioritised complaints, especially from vulnerable customers) and **UK GDPR** (sensitive data in emails).
+
+      Marking: credit answers that avoid treating "self-hosted" as "no third-party risk", and that recognise "no action" does not mean "no governance".
+    references:
+      - "GOV-2 §How Existing Frameworks Apply to AI Agents"
+      - "GOV-2 §Why It Applies to AI Agents"
+      - "GOV-2 §LLM Provider Risk Considerations"
+
+  - id: gov-2-ex3
+    type: checklist
+    title: "Pre-contract questions for an LLM provider"
+    level: foundation
+    minutes: 20
+    prompt: |
+      Your bank plans to send retail customer conversations to an external LLM provider. Before procurement signs anything, you are asked to produce a one-page checklist.
+
+      Write a checklist with **six** questions, one for each of these risk areas: data residency, data retention, model updates, service continuity, sub-processing and security. For each question, add one line saying why the answer matters to a bank.
+
+      Then list the **five** third-party requirements the checklist feeds into (the things a bank must do for a material third-party dependency).
+    hints:
+      - "Think about where data goes, how long it stays, what changes without your control, and what happens when the service stops."
+    answer: |
+      | Area | Question | Why it matters |
+      |---|---|---|
+      | Data residency | Where is customer data processed, and does it leave the UK or EEA? | Determines transfer rules under UK GDPR and jurisdictional risk. |
+      | Data retention | Does the provider keep prompts and responses, and for how long? | Retained data is ongoing exposure; affects retention and data subject rights. |
+      | Model updates | How are we told about model changes, and can we control timing? | A model change can change the agent's behaviour without any change on our side. |
+      | Service continuity | What SLAs apply, and what compensation is available for outages? | Provider outage becomes our outage; links to impact tolerances. |
+      | Sub-processing | Does the provider use sub-processors, and where are they? | Extends the data and resilience chain beyond the contracted party. |
+      | Security | What certifications does the provider hold, and what penetration testing has been done? | Evidence that the provider can protect our customers' data. |
+
+      The five requirements this feeds into:
+      1. **Due diligence** on the provider's security, resilience and compliance posture.
+      2. **Contractual protections**: audit rights, data handling terms, exit provisions.
+      3. **Concentration risk** assessment: dependence on a single provider.
+      4. **Exit planning**: ability to move to an alternative provider.
+      5. **Ongoing monitoring** of provider performance, changes and incidents.
+
+      The assessment should be completed for each provider before production deployment.
+    references:
+      - "GOV-2 §LLM Provider Risk Considerations"
+      - "GOV-2 §SS2/21: Outsourcing and Third-Party Risk"
+
+  - id: gov-2-ex4
+    type: reflection
+    title: "Who is accountable for your agent?"
+    level: practitioner
+    minutes: 30
+    prompt: |
+      Choose an AI agent that is live, piloted or planned in your organisation (or use a hypothetical retail payment assistant).
+
+      Fill in this accountability map for it:
+
+      | Question | Your answer (role and, if possible, SMF) | Where is it documented? |
+      |---|---|---|
+      | Who is accountable for the agent's decisions? | | |
+      | Who is accountable for the agent's controls? | | |
+      | Who is accountable for the agent's development? | | |
+      | Who is accountable for customer outcomes? | | |
+
+      Then answer: if the agent caused harm tomorrow, what contemporaneous evidence could the accountable senior manager point to that they had taken reasonable steps? What is missing?
+    hints:
+      - "Check whether the Statement of Responsibilities or the Management Responsibilities Map actually mentions AI agents, or only 'technology' in general."
+    answer: |
+      A strong answer covers:
+
+      - A named senior manager function for decisions, with the responsibility written into a Statement of Responsibilities rather than assumed.
+      - A clear view on whether the controls owner is the same SMF or a different one, and why.
+      - Development typically sitting with the CTO/CIO function, and customer outcomes with the business line owner.
+      - A check of the Management Responsibilities Map: does it show AI agent oversight explicitly?
+      - Evidence of reasonable steps: approval records, risk assessment, management information received and acted on, incident reviews, challenge recorded in minutes.
+      - Honest identification of gaps, for example AI not mentioned in any Statement of Responsibilities, or no management information reaching the senior manager.
+      - Awareness that "the AI did it" is not an answer, that a senior manager cannot claim not to have known agents were being deployed in their area, and that SM&CR detail is under reform so the current position should be checked, though named senior-manager accountability is not expected to change.
+    references:
+      - "GOV-2 §Accountability Mapping"
+      - "GOV-2 §SM&CR: Senior Managers and Certification Regime"

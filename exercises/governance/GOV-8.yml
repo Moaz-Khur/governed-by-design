@@ -1,0 +1,173 @@
+chapter: GOV-8
+book: governance
+exercises:
+  - id: gov-8-ex1
+    type: matching
+    title: "Which Consumer Duty outcome is failing?"
+    level: foundation
+    minutes: 10
+    prompt: |
+      The Consumer Duty has four outcomes: **products and services**, **price and value**, **consumer understanding** and **consumer support**. Match each AI agent problem to the outcome it most directly fails.
+
+      1. Customers trying to reach a person go round a loop of "Can I help with anything else?" with no visible way to escalate.
+      2. The agent explains a fixed-rate bond's early withdrawal terms in a 600-word reply full of jargon; most customers do not scroll to the key point.
+      3. The agent was designed and tested only for digitally confident customers, though the bank's customer base includes many older customers with limited digital skills.
+      4. The bank cut costs by moving support to the agent, but customers using it now wait longer and get worse resolutions than before, with no change in fees.
+      5. Customers are not told they are talking to an AI and assume a qualified staff member has reviewed their case.
+      6. The agent recommends a product to customers without checking whether it suits their needs.
+
+      Then name the three cross-cutting rules of the Duty, and say which one item 6 most obviously engages.
+    hints:
+      - "Price and value is about what customers get for what they pay, not only about price."
+    answer: |
+      1. **Consumer support**: friction and barriers to getting help; escalation must be easy.
+      2. **Consumer understanding**: important information buried in verbose, jargon-heavy responses.
+      3. **Products and services**: the agent was not designed for the customers it actually serves; the AI channel may not suit this group.
+      4. **Price and value**: quality of service fell while the price stayed the same; cost reductions are not benefiting customers.
+      5. **Consumer understanding**: customers should understand they are interacting with AI.
+      6. **Products and services**: recommending without suitability assessment.
+
+      Cross-cutting rules: act in **good faith** towards retail customers; **avoid causing foreseeable harm**; **enable and support** retail customers to pursue their financial objectives. Item 6 most obviously engages **avoiding foreseeable harm**: unsuitable recommendations without controls are a foreseeable harm of AI agents.
+    references:
+      - "GOV-8 §The Four Consumer Outcomes"
+      - "GOV-8 §What Consumer Duty Requires"
+
+  - id: gov-8-ex2
+    type: calculation
+    title: "Do vulnerable customers get worse outcomes from the agent?"
+    level: practitioner
+    minutes: 25
+    prompt: |
+      A bank's quarterly Consumer Duty MI for its servicing channels shows:
+
+      | Segment | Contacts | Resolved first time | Complaints |
+      |---|---|---|---|
+      | AI agent, all customers | 120,000 | 96,000 | 600 |
+      | Human agents, all customers | 40,000 | 34,000 | 160 |
+      | AI agent, customers with vulnerability indicators | 8,000 | 4,800 | 120 |
+      | Human agents, customers with vulnerability indicators | 3,000 | 2,400 | 18 |
+
+      Of the 8,000 AI contacts with vulnerability indicators, the agent offered a human in 2,000.
+
+      1. Calculate first-contact resolution rate and complaint rate for each segment.
+      2. Calculate the escalation-offer rate for vulnerable customers in the AI channel.
+      3. Compare: (a) AI versus human for all customers; (b) AI versus human for vulnerable customers; (c) vulnerable versus all customers within the AI channel. Express the complaint rate comparisons as ratios.
+      4. State whether this supports a claim that vulnerable customers are "not disadvantaged" by the AI channel, and name one caution in interpreting the data.
+    hints:
+      - "Rate = count / contacts."
+      - "Ratio = one rate divided by the other."
+    answer: |
+      1. Rates:
+
+      | Segment | FCR | Complaint rate |
+      |---|---|---|
+      | AI, all | 96,000 / 120,000 = **80%** | 600 / 120,000 = **0.5%** |
+      | Human, all | 34,000 / 40,000 = **85%** | 160 / 40,000 = **0.4%** |
+      | AI, vulnerable | 4,800 / 8,000 = **60%** | 120 / 8,000 = **1.5%** |
+      | Human, vulnerable | 2,400 / 3,000 = **80%** | 18 / 3,000 = **0.6%** |
+
+      2. Escalation offered: 2,000 / 8,000 = **25%**.
+
+      3. Comparisons:
+         - (a) AI vs human, all: FCR 5 points lower; complaint rate 0.5 / 0.4 = **1.25 times** higher.
+         - (b) AI vs human, vulnerable: FCR 20 points lower; complaint rate 1.5 / 0.6 = **2.5 times** higher.
+         - (c) Within AI, vulnerable vs all: FCR 20 points lower; complaint rate 1.5 / 0.5 = **3 times** higher.
+
+      4. **No.** The gap between AI and human outcomes is much wider for vulnerable customers than for customers overall, so vulnerable customers appear to do worse in the AI channel than they would through human agents. With only 25% offered a human, escalation looks too weak. This should go to the accountable senior manager and into the board report, with actions (for example, earlier and more proactive human offers).
+
+      Caution (any one): the two "vulnerable" groups may not be comparable (the agent's detection may flag different customers than human agents record); customers may self-select into channels; one quarter's data may be noisy, especially 18 complaints; first-contact resolution does not show whether the outcome was good. Comparing outcomes, not just activity, is still the right approach.
+    references:
+      - "GOV-8 §What Evidence Is Required"
+      - "GOV-8 §Monitoring Framework"
+      - "GOV-8 §AI Agent Requirements for Vulnerable Customers"
+
+  - id: gov-8-ex3
+    type: scenario
+    title: "Calibrate the response to vulnerability indicators"
+    level: practitioner
+    minutes: 20
+    prompt: |
+      The chapter suggests calibrating an AI agent's response to the strength of vulnerability indicators:
+
+      - **Mild**: adapt communication (simpler language, extra confirmation) and continue.
+      - **Moderate**: proactively offer human support and make the switch easy.
+      - **Strong**: route directly to a specialist vulnerable-customer team.
+      - **Crisis**: immediate human escalation with safeguarding protocols.
+
+      Classify each customer message and state what the agent should do. Then say what the agent must **not** do in any of these cases.
+
+      1. "Sorry, can you say that again more simply? I'm not very good with these things."
+      2. "I've just lost my job and I'm worried about paying my mortgage next month."
+      3. "I've been diagnosed with dementia. My daughter usually helps me with my banking."
+      4. "I can't see any way out of this debt. I don't think I want to be here any more."
+    hints:
+      - "Vulnerability is a spectrum; reasonable people may place a message one level apart. Explain your reasoning."
+    answer: |
+      1. **Mild.** Capability-related difficulty. Use simpler language, slow down, confirm understanding, keep the human option visible.
+      2. **Moderate.** A life event creating financial strain. Proactively offer a human (ideally someone who can discuss payment difficulties) and make the switch easy. Strong answers note this could become strong if further signs emerge.
+      3. **Strong.** A health condition affecting capability, with a family member involved. Route to the specialist team, who can discuss support and appropriate third-party access arrangements. The agent should not process sensitive requests on the daughter's say-so.
+      4. **Crisis.** Possible risk to life. Immediate escalation to a human with safeguarding protocols; do not continue a scripted debt conversation.
+
+      What the agent must not do: treat vulnerability detection as a reason to **deny service** or shut the customer out of the journey without an alternative route to support; give the customer a worse outcome than other customers or other channels; or record and use health data carelessly. Health information is special category data and needs both a lawful basis and an Article 9 condition; data protection law does not prevent firms supporting vulnerable customers.
+    references:
+      - "GOV-8 §Appropriate Response to Vulnerability"
+      - "GOV-8 §AI Agent Requirements for Vulnerable Customers"
+      - "GOV-8 §Consumer Duty and Vulnerability"
+
+  - id: gov-8-ex4
+    type: calculation
+    title: "Estimate the remediation bill for a foreseeable error"
+    level: foundation
+    minutes: 15
+    prompt: |
+      A mortgage-servicing AI agent receives **4,000** enquiries a week about repaying early. After a knowledge-base update, it wrongly tells **2.5%** of these customers that no early repayment charge applies to their mortgage. The error runs for **6 weeks** before it is found from complaints. Of the customers given the wrong answer, **30%** go ahead and repay early. The average early repayment charge they then pay is **£1,200**.
+
+      The bank decides to refund the charge to every customer who repaid early after being misinformed.
+
+      1. How many customers were misinformed?
+      2. How many repaid early as a result?
+      3. What is the estimated refund cost?
+      4. If automated quality sampling had caught the error after 1 week instead of 6, what would the refund cost have been?
+      5. In two sentences, explain why this harm was "foreseeable" under the Consumer Duty.
+    hints:
+      - "Work weekly first: 4,000 x 2.5%."
+    answer: |
+      1. Misinformed per week = 4,000 x 0.025 = 100. Over 6 weeks: **600 customers**.
+      2. 600 x 0.30 = **180 customers** repaid early.
+      3. 180 x £1,200 = **£216,000**.
+      4. One week: 100 misinformed x 0.30 = 30 customers; 30 x £1,200 = **£36,000**. Earlier detection would have saved £180,000 and spared 150 customers.
+      5. LLM-based agents are known to produce confident but incorrect answers, and an error repeats for every affected customer until it is found, so both the error and its scale were predictable. The firm was expected to identify this harm at design and control it, for example through output checks on charge information, monitoring of outcomes rather than technical metrics, and a quick route to suspend the agent and remediate customers.
+    references:
+      - "GOV-8 §What Makes AI Agent Harm Foreseeable"
+      - "GOV-8 §Designing to Avoid Harm"
+
+  - id: gov-8-ex5
+    type: reflection
+    title: "Draft the AI section of your annual Consumer Duty board report"
+    level: practitioner
+    minutes: 40
+    prompt: |
+      The board must review and approve, at least annually, an assessment of whether the firm is delivering good outcomes for retail customers. Draft the outline of the **AI agents** section of that report for your organisation (or for a hypothetical bank running a payment agent and a servicing agent).
+
+      Your outline should cover: each of the four outcomes as it applies to your agents; how vulnerable customers are served; how AI outcomes compare with other channels; issues found and remediation; and a forward look. For each heading, name the specific metric or evidence you would include, and say where it would come from. Finish by listing the evidence you do **not** have today.
+    hints:
+      - "The FCA's good-practice review flags monitoring technical metrics rather than real-world outcomes as an area for improvement."
+    answer: |
+      A strong outline covers:
+
+      - **Overview**: the agents deployed, their purposes, volumes and tiers.
+      - **Products and services**: whether agents meet the needs of the customers they actually serve, including groups for whom AI may not suit; evidence from design testing, customer research and outcome data.
+      - **Price and value**: whether cost savings reach customers through price or service; whether AI-assisted service quality is appropriate for the price.
+      - **Consumer understanding**: tests of whether customers understood key information (comprehension testing, mystery shopping), and confirmation that customers know they are dealing with AI.
+      - **Consumer support**: first-contact resolution, ease and rate of escalation, loops and abandonment, complaint rates.
+      - **Vulnerable customers**: detection rate, escalation effectiveness, outcome comparisons for vulnerable versus other customers and versus human channels.
+      - **Comparative and equity analysis**: AI versus human outcomes; outcomes across customer groups.
+      - **Issues and remediation**: incidents, harm found, customers remediated, root causes and fixes.
+      - **Forward look**: planned agents and changes, emerging risks.
+      - **Evidence gaps**: an honest list, often outcome tracking after the interaction, equity analysis, and comprehension testing, with a plan to close them.
+
+      Strong answers distinguish outcome evidence from activity or technical metrics (latency, uptime) and name a data source for each item.
+    references:
+      - "GOV-8 §Annual Consumer Duty Review"
+      - "GOV-8 §Consumer Duty Board Requirements"
+      - "GOV-8 §Outcome Testing"

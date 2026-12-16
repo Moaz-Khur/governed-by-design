@@ -1,0 +1,134 @@
+chapter: GOV-1
+book: governance
+exercises:
+  - id: gov-1-ex1
+    type: matching
+    title: "Match each AI agent failure to its risk category"
+    level: foundation
+    minutes: 10
+    prompt: |
+      A bank's risk team uses six risk categories for AI agents: **Conduct**, **Operational**, **Compliance**, **Reputational**, **Financial crime** and **Model** risk.
+
+      Match each incident below to the category it is *primarily* an example of. Use each category once.
+
+      1. A customer types "move everything to savings". The agent transfers the whole current-account balance, and the customer's direct debits then fail.
+      2. A fraudster, posing as a customer, persuades the agent through a series of carefully worded messages to approve a payment to a new payee that the bank's rules would normally hold.
+      3. Over six months, analysis shows the agent escalates customers with non-Anglicised names to a slower manual queue far more often than other customers with similar requests.
+      4. The agent recommends a fixed-rate savings bond to a customer without checking whether the customer may need access to the money within the term.
+      5. A screenshot of the agent making an offensive joke about a customer's postcode circulates widely on social media.
+      6. The agent completes a change of address without carrying out the verification step the bank's procedures require for that request.
+
+      For each, write one sentence explaining your choice.
+    hints:
+      - "Ask what kind of harm comes first: harm to the customer's interests, a broken process, a breached requirement, damaged trust, crime, or a systematic flaw in outputs."
+      - "Item 3 is about a pattern across many customers, not a single bad answer."
+    answer: |
+      1. **Operational risk.** The agent interpreted an instruction literally and disrupted the customer's service. The chapter uses almost this example ("transfer everything" emptying an account).
+      2. **Financial crime.** The agent was manipulated into approving a fraudulent transaction. It also illustrates the adversarial vulnerability characteristic: the attack looks like an ordinary conversation.
+      3. **Model risk.** A systematic bias in outputs that consistently underserves a group. It has conduct consequences too, but the root is a systematic flaw in the model's behaviour.
+      4. **Conduct risk.** Unsuitable recommendation made without assessing the customer's needs.
+      5. **Reputational risk.** Offensive behaviour that damages trust in the bank well beyond the one customer.
+      6. **Compliance risk.** The agent's action breached a required verification step.
+
+      Marking note: accept a secondary category if the explanation shows the reader understands the overlap (for example, item 3 as conduct risk with model risk as the root cause), but the primary mapping above follows the chapter's table.
+    references:
+      - "GOV-1 §Risk Categories"
+      - "GOV-1 §Why AI Agents Require Special Attention"
+
+  - id: gov-1-ex2
+    type: calculation
+    title: "How many customers before anyone notices?"
+    level: foundation
+    minutes: 15
+    prompt: |
+      A payment assistant handles **1,200 payment conversations per hour**, evenly spread across a 16-hour service day (06:00 to 22:00). After a configuration change at 09:00, a fault causes the agent to give a wrong "payment will arrive" date in **3%** of payment conversations. The agent keeps responding normally, so nothing fails visibly.
+
+      Calculate how many customers receive the wrong date before the fault is stopped, under each of these detection arrangements:
+
+      - **(a)** The fault is only spotted from customer complaints, and the agent is stopped at 15:00 the same day.
+      - **(b)** Automated quality sampling detects the fault and the agent is suspended 45 minutes after the change.
+      - **(c)** No monitoring catches it; a weekly manual review finds it and the agent is stopped at 09:00 exactly seven days later. Assume the same volume and error rate on every day, and that the service runs 06:00 to 22:00 each day.
+
+      Then write two sentences on what the comparison tells a board about the "scale of impact" characteristic of AI agents.
+    hints:
+      - "Affected customers = conversations per hour x hours exposed x error rate."
+      - "For (c), count the service hours, not the calendar hours, between 09:00 on day 1 and 09:00 on day 8."
+    answer: |
+      Wrong dates per hour = 1,200 x 0.03 = **36 customers per hour**.
+
+      - **(a)** 09:00 to 15:00 = 6 hours. 6 x 36 = **216 customers**.
+      - **(b)** 45 minutes = 0.75 hours. 0.75 x 36 = **27 customers**.
+      - **(c)** Service hours from 09:00 day 1 to 09:00 day 8:
+        - Day 1: 09:00 to 22:00 = 13 hours.
+        - Days 2 to 7: 6 full days x 16 hours = 96 hours.
+        - Day 8: 06:00 to 09:00 = 3 hours.
+        - Total = 13 + 96 + 3 = 112 hours. 112 x 36 = **4,032 customers**.
+
+      Interpretation: a flaw in an AI agent repeats for every affected customer until it is detected, and because the agent keeps producing plausible output there is no obvious failure to trigger an alarm. Detection speed, not just error rate, is what determines how many customers are harmed, which is why the chapter asks "How many customers could be affected before we detect a problem?"
+    references:
+      - "GOV-1 §Why AI Agents Require Special Attention"
+      - "GOV-1 §Questions for Challenge"
+
+  - id: gov-1-ex3
+    type: scenario
+    title: "\"It is just a better chatbot\": respond to the board paper"
+    level: practitioner
+    minutes: 30
+    prompt: |
+      A business sponsor submits a board paper for a new customer agent. The agent will understand free-text requests, look up the customer's payees, schedule payments of up to £2,000 without a human step, and answer product questions. The paper contains these statements:
+
+      > "This is an upgrade of our existing FAQ chatbot, so it will follow the same light-touch sign-off."
+      > "Testing showed 98% of answers correct on our scripted test set, so the agent is safe."
+      > "If the model makes a mistake, the model provider is responsible."
+      > "The FCA has no AI rules, so there is no specific regulatory exposure."
+      > "We expect to save £4m a year, in line with industry figures."
+
+      As the second-line reviewer, write a short challenge note (about 300 words) that responds to each statement, drawing on how AI agents differ from traditional software and from FAQ chatbots.
+    hints:
+      - "The FAQ bot answers; this agent acts. What does that change?"
+      - "What does a scripted test set not cover for a probabilistic system?"
+      - "Who can be accountable under SM&CR?"
+    answer: |
+      A strong note covers each statement:
+
+      - **"Upgrade of the FAQ chatbot."** Not so. The FAQ bot is a passive responder; this agent takes consequential actions (scheduling payments without a human step). That moves it from informational to transactional, so governance must be proportionate to the higher risk, not inherited from the FAQ bot.
+      - **"98% correct on scripted tests, so safe."** AI agents are probabilistic: the same input can produce different outputs, and they may give plausible but wrong answers rather than failing visibly. A scripted happy-path set does not cover unusual phrasing, edge cases or adversarial inputs (prompt injection). The note should ask for adversarial testing, ongoing monitoring for performance, bias and drift, and evidence of how errors are caught before they reach customers. It may also point out that 2% wrong at scale is many customers.
+      - **"The provider is responsible."** Accountability cannot be outsourced. Under SM&CR a named senior manager remains accountable for the agent in their area; the technology and its provider cannot be the accountable party. The paper should name the accountable executive.
+      - **"No AI rules, so no exposure."** UK regulators have not issued AI-specific rules, but existing frameworks apply in full: model risk (SS1/23 as requirement or benchmark), operational resilience, outsourcing and third-party risk, the Consumer Duty, SM&CR and UK GDPR. There is no regulatory holiday.
+      - **"£4m in line with industry figures."** The size of the saving is firm-specific. The board should ask for a business case built from the bank's own contact volumes and channel costs, including model and infrastructure costs, retained human capacity for escalation and fallback, and the cost of governance and controls.
+
+      Good answers end with the chapter's challenge questions, for example: what is the worst realistic outcome, and what happens if the provider has an outage?
+    references:
+      - "GOV-1 §What Makes Them Different from Traditional Software"
+      - "GOV-1 §Why AI Agents Require Special Attention"
+      - "GOV-1 §Existing Frameworks Apply"
+      - "GOV-1 §Why Banks Are Pursuing AI Agents"
+
+  - id: gov-1-ex4
+    type: reflection
+    title: "Run the challenge questions on a proposal in your firm"
+    level: practitioner
+    minutes: 40
+    prompt: |
+      Pick one AI agent proposal, pilot or live deployment in your own organisation (or, if you have none, a plausible one such as a mortgage-enquiry agent).
+
+      1. Answer the chapter's twelve challenge questions for it, grouped under: understanding the proposal (problem solved, financial impact, autonomous actions); risk assessment (worst realistic outcome, customers affected before detection, provider outage or discontinuation); governance and controls (accountable SM&CR executive, controls against customer harm, detection of unexpected behaviour); evidence and assurance (how you would demonstrate safety to regulators, testing including adversarial testing, ongoing monitoring).
+      2. Mark each answer as **clear and evidenced**, **asserted but not evidenced**, or **unknown**.
+      3. Identify the two weakest answers and say what evidence would close each gap.
+    hints:
+      - "Be honest about 'unknown'. The exercise is most useful where the answers are uncomfortable."
+      - "Evidence means something you could show a supervisor: a document, a test result, a dashboard, a named person in a Statement of Responsibilities."
+    answer: |
+      A strong answer covers:
+
+      - All twelve questions answered specifically for the chosen agent, not generically.
+      - A clear statement of what the agent can do **autonomously**, since this drives the rest of the assessment.
+      - A concrete estimate of exposure before detection (volume x error rate x time to detect), linked to monitoring capability.
+      - A named accountable executive, or an honest note that none is yet named.
+      - Recognition that "the provider is responsible" or "testing passed" is not an adequate answer on its own.
+      - Honest grading, with at least some "asserted" or "unknown" answers in most real cases.
+      - For the two weakest answers, specific evidence to close the gap (for example: adversarial test report; monitoring dashboard with thresholds; updated Statement of Responsibilities; provider exit plan; business case built from the firm's own cost data including governance costs).
+      - Awareness that governance should enable confident deployment, so the gaps are framed as conditions to proceed rather than reasons to stop.
+    references:
+      - "GOV-1 §Questions for Challenge"
+      - "GOV-1 §The Governance-First Approach"

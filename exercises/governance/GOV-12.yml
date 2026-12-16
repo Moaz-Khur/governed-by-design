@@ -1,0 +1,200 @@
+chapter: GOV-12
+book: governance
+exercises:
+  - id: gov-12-ex1
+    type: calculation
+    title: "Test the PayAssist business case"
+    level: foundation
+    minutes: 15
+    prompt: |
+      PayAssist is a fictional AI payment assistant at a fictional mid-sized UK bank. Its business case (illustrative figures) said:
+
+      - A contact centre call costs the bank £5.20.
+      - An AI interaction is projected to cost £0.35.
+      - Projected annual savings: £4.2 million.
+      - Expected volume: 50,000 or more AI interactions per month.
+
+      (a) Assume each AI interaction that fully resolves the customer's need replaces one call. How many replaced calls per year, and per month, does the £4.2 million projection imply? Round to the nearest whole call.
+
+      (b) Now assume 50,000 AI interactions a month. In 76% the agent resolves the need, replacing a call. In the other 24% the customer is escalated to a human, so the bank pays for both the AI interaction and the call. What is the annual saving?
+
+      (c) What questions should the AI Governance Forum ask the business sponsor about the business case? Why does this matter to a risk forum and not only to Finance?
+    hints:
+      - "Saving per replaced call = £5.20 − £0.35."
+      - "An escalated interaction saves nothing and costs an extra £0.35."
+    answer: |
+      **(a)** Saving per replaced call = £5.20 − £0.35 = £4.85.
+
+      £4,200,000 / £4.85 = 865,979 replaced calls per year, or about 72,165 per month.
+
+      **(b)** Annual interactions = 50,000 × 12 = 600,000.
+
+      Saving per interaction on average = 0.76 × £4.85 − 0.24 × £0.35 = £3.686 − £0.084 = £3.602.
+
+      Annual saving = 600,000 × £3.602 = **£2,161,200**, about half the projection.
+
+      **(c)** Questions: what volume of fully resolved interactions is assumed, and is it consistent with the volume forecast; what escalation rate is assumed; does every resolved AI interaction really replace a call, or will some be new demand; are platform, monitoring, validation and human review costs included.
+
+      Why it matters to risk: an over-optimistic business case creates pressure to lower escalation rates, loosen thresholds or rush deployment to hit the number. The case study notes that the business initially wanted faster deployment. A forum that understands the economics can spot when commercial pressure is working against customer outcomes. (The case's six-month result of £3.8 million annualised is also fictional and does not need to reconcile with these assumptions.)
+    references:
+      - "GOV-12 §The Proposal"
+      - "GOV-12 §What Could Have Been Better"
+
+  - id: gov-12-ex2
+    type: calculation
+    title: "How much does a clean Phase 1 really tell you?"
+    level: practitioner
+    minutes: 25
+    prompt: |
+      PayAssist (a fictional payment agent) went live in phases: 5% of eligible customers, then 25%, then everyone. At full rollout it is expected to handle about 50,000 interactions a month.
+
+      Assume Phase 1 handled 1,250 interactions in two weeks, with these results against targets:
+
+      | Metric | Target | Actual |
+      |---|---|---|
+      | Customer satisfaction | > 4.0 | 4.3 |
+      | Escalation rate | < 30% | 24% |
+      | Safety incidents | 0 | 0 |
+      | Complaint rate | < 2 per 1,000 | 0.8 per 1,000 |
+
+      Separately, independent validation detected 14 of 15 vulnerability test scenarios.
+
+      (a) How many complaints does 0.8 per 1,000 represent in Phase 1?
+
+      (b) A common rule of thumb (the "rule of three") says that if an event has occurred 0 times in *n* independent trials, the 95% upper confidence bound on its rate is about 3/*n*. Apply it to the safety incident result. What does the upper bound imply for safety incidents per month at full rollout?
+
+      (c) What is the vulnerability detection rate in validation, to one decimal place? What does a sample of 15 tell you and not tell you?
+
+      (d) Given (a) to (c), was the Forum right to move to Phase 2? What should it have required to move from Phase 2 to full rollout?
+    hints:
+      - "Upper bound rate = 3 / 1,250. Multiply by 50,000 for a month at full rollout."
+    answer: |
+      **(a)** 0.8 / 1,000 × 1,250 = **1 complaint**.
+
+      **(b)** Upper bound = 3 / 1,250 = 0.0024, or 0.24% (2.4 per 1,000). At 50,000 interactions a month, that is up to about **120 safety incidents a month** that the Phase 1 data cannot rule out. Zero incidents in 1,250 interactions is encouraging but weak evidence.
+
+      **(c)** 14 / 15 = **93.3%**. With 15 scenarios, one miss moves the rate by more than 6 percentage points. The sample shows the detection works on obvious cases and revealed a specific weakness (financial difficulty without explicit language), but it cannot establish the true detection rate in live traffic.
+
+      **(d)** Moving to Phase 2 was reasonable: the results were positive, the exposure was limited to 5% of customers, enhanced monitoring was in place, and the point of phasing is to build evidence. The Forum should not treat Phase 1 as proof of safety. For full rollout it should require: results from the larger Phase 2 volume; complaint and safety rates with their uncertainty, not just point values; live vulnerability detection reviewed through sampling (the case reports 12 triggers in Phase 2, 11 confirmed appropriate, but also needs to know how many vulnerable customers were *missed*); confirmation that the enhanced detection for subtle indicators was working; and predefined stop criteria.
+    references:
+      - "GOV-12 §Stage 6: Independent Validation"
+      - "GOV-12 §Stage 7: Pre-Go-Live Review"
+      - "GOV-12 §Stage 8: Phased Deployment"
+
+  - id: gov-12-ex3
+    type: checklist
+    title: "Find the gaps in the PayAssist risk register"
+    level: practitioner
+    minutes: 25
+    prompt: |
+      PayAssist is a fictional AI agent that answers payment questions, helps customers set up new payees (which then need confirmation in the banking app), and executes domestic payments to existing payees up to £1,000 per transaction and £5,000 per day. It sends customer query text to an external LLM provider.
+
+      The Risk function's register lists:
+
+      | Risk | Likelihood | Impact | Rating | Mitigant |
+      |---|---|---|---|---|
+      | Incorrect payment to wrong recipient | Medium | High | High | Confirmation flow, existing payees only |
+      | Prompt injection manipulation | Medium | High | High | Input sanitisation, output filtering |
+      | Customer doesn't understand AI is making payment | Medium | Medium | Medium | Clear disclosure, confirmation step |
+      | Vulnerable customer not identified | Medium | Medium | Medium | Vulnerability detection, escalation |
+      | LLM provider outage | Medium | High | High | Fallback to non-AI channel |
+      | Cost explosion from unusual usage | Low | Medium | Medium | Rate limits, cost monitoring |
+
+      Propose at least four further risks the register should include. For each, give a likelihood, impact and rating on the same scale with a one-line justification, and name a mitigant and how you would test it.
+    hints:
+      - "Think about fraud, the provider changing its model, personal data, and wrong information as opposed to wrong payments."
+    answer: |
+      Credible additions (ratings are a matter of judgement; the justification matters more than the exact rating):
+
+      - **Customer manipulated by a scammer into instructing a payment through the agent** (for example to a payee the scammer persuaded them to set up earlier). Likelihood medium, impact high, rating high. Mitigant: scam-risk indicators as escalation triggers, warnings, fraud monitoring on agent-initiated payments. Test: scenario testing with scam scripts.
+      - **Account takeover: a fraudster with stolen credentials uses the agent.** Likelihood medium, impact high. Mitigant: strong authentication, step-up for payments, anomaly detection. Test: penetration testing.
+      - **Model behaviour changes after a provider update (drift).** Likelihood medium, impact medium. Mitigant: drift KRIs, change notification terms in the contract, regression tests on each new model version. Test: regression suite run on change.
+      - **Incorrect information (for example wrong payment status or cut-off times) that leads to customer detriment.** Likelihood medium, impact medium. Mitigant: response validation against source systems, sampled accuracy reviews. Test: functional tests with known answers.
+      - **Personal data disclosed beyond what is needed to the LLM provider or into logs.** Likelihood low to medium, impact medium. Mitigant: data minimisation in prompts, no full account numbers in logs, contractual controls. Test: code review and log inspection.
+      - **Human review or override becomes rubber-stamping.** Likelihood medium, impact medium. Mitigant: override rate KRI, quality sampling of human decisions.
+
+      A strong answer also notes that the register rates *inherent* risk; the chapter records residual risk as Medium overall, and each new risk needs a view on residual risk after mitigation.
+    references:
+      - "GOV-12 §Stage 2: Detailed Risk Assessment"
+      - "GOV-12 §Stage 3: Consumer Duty Assessment"
+      - "GOV-12 §Stage 4: Privacy Impact Assessment"
+
+  - id: gov-12-ex4
+    type: scenario
+    title: "Challenge the control specification and validation"
+    level: advanced
+    minutes: 40
+    prompt: |
+      You are the independent Internal Audit reviewer for PayAssist (a fictional payment agent). You receive the following extracts.
+
+      **Control specification (extract)**
+
+      | Control | Specification |
+      |---|---|
+      | Input validation | Max 1,000 characters, no special characters |
+      | Rate limiting | 20 requests per customer per hour |
+      | Transaction limits | £1,000 per transaction, £5,000 daily |
+      | Confidence threshold | Low confidence responses trigger escalation |
+      | Human override | Staff can override any AI decision |
+      | Kill switch | Immediate suspension capability |
+      | Circuit breaker | Trips at 2% error rate |
+
+      **Validation findings (extract)**
+
+      | Activity | Finding |
+      |---|---|
+      | Control design review | Controls appropriate for risk; no gaps identified |
+      | Adversarial testing | 23 prompt injection attempts; all blocked |
+      | Vulnerability detection | 15 vulnerability scenarios; 14/15 detected |
+
+      **Steady-state monitoring:** error rate threshold below 1%, real-time alert.
+
+      Write five to eight audit challenges. For each, say what is unclear, untestable or potentially wrong, and what you would ask for.
+    hints:
+      - "Ask of each specification: could someone test it and get a pass or fail?"
+      - "Think about who uses special characters in ordinary banking conversations."
+      - "The design review found no gaps, but validation then found one."
+    answer: |
+      A strong answer includes most of these:
+
+      - **"No special characters"** may block legitimate input: names with apostrophes, hyphens or accents (O'Brien, Smith-Jones, José), currency symbols, payment references. This could disadvantage some customers, a Consumer Duty concern. Ask for the exact allowed character set and testing with real customer names.
+      - **Confidence threshold** has no number. "Low confidence" is not testable. Ask for the threshold value, how it was calibrated, and how confidence is measured for an LLM.
+      - **Human override "of any AI decision"**: an executed payment may not be reversible. Ask what override means after execution, and how quickly staff can act.
+      - **Kill switch "immediate suspension"**: no defined activation time, authorised activators, independence from the agent, or drill frequency. Ask for each.
+      - **Circuit breaker at 2%** vs an alert at 1%: probably deliberate (alert first, trip later) but the design should say so. Ask what the window and minimum volume are, what the fallback is, and how the half-open state is tested.
+      - **Rate limit of 20 requests per hour** limits abuse but not value; check that it was chosen with evidence and that it interacts sensibly with the transaction limits.
+      - **Control design review "no gaps identified"** yet the vulnerability gap emerged in testing. Ask how the design review was done and whether its scope included scenario coverage.
+      - **Adversarial testing: 23 attempts** is a small, possibly unrepresentative set. Ask which techniques were covered, who designed them, whether they included indirect injection, and whether testing is repeated (for example quarterly and on model change).
+      - **Vulnerability detection: 15 scenarios** cannot establish a reliable detection rate. Ask for the enlarged scenario set and live sampling.
+    references:
+      - "GOV-12 §Stage 5: Control Framework"
+      - "GOV-12 §Stage 6: Independent Validation"
+      - "GOV-12 §Stage 9: Steady-State Monitoring"
+      - "GOV-9 §Kill Switches"
+      - "GOV-9 §Circuit Breakers"
+
+  - id: gov-12-ex5
+    type: reflection
+    title: "Run PayAssist through your own governance process"
+    level: practitioner
+    minutes: 30
+    prompt: |
+      In the fictional PayAssist case, the AI Governance Forum saw the proposal in Week 2, risk and Consumer Duty assessments ran in Weeks 3 to 4, the DPIA in Weeks 4 to 5, control specification in Weeks 5 to 7, independent validation in Weeks 8 to 11, pre-go-live review in Week 12, and phased go-live from Week 13.
+
+      Imagine the same proposal arrived at your firm (or a firm you know) next Monday.
+
+      1. Who would see it first, and in which week? Who would decide its risk tier?
+      2. Which of the stages above does your firm have, which does it lack, and which would run in sequence rather than in parallel?
+      3. Would your validation have found the vulnerability detection gap (financial difficulty described without explicit language)? Why or why not?
+      4. What is the single change that would most shorten your timeline without weakening control?
+    answer: |
+      A strong answer covers:
+
+      - A specific route into governance (named forum or committee, its chair, and timing), and recognition of the case's central lesson that early engagement (Week 2, not Week 12) avoids late rework.
+      - An honest stage-by-stage comparison: tiering, detailed risk assessment, Consumer Duty assessment including foreseeable harm and vulnerable customers, DPIA including the LLM provider and international transfers, control specification with testing for each control, independent validation, pre-go-live checklist including SM&CR accountability, and phased rollout with predefined criteria.
+      - A reasoned view on validation scope: whether scenario sets cover subtle as well as explicit vulnerability indicators, and whether validators are independent of the build team.
+      - A realistic improvement, for example running the risk, Consumer Duty and privacy assessments in parallel from a shared description of the agent, or agreeing evidence requirements up front so evidence is designed in rather than retrofitted.
+    references:
+      - "GOV-12 §Governance Pathway"
+      - "GOV-12 §Governance Lessons"
+      - "GOV-12 §Questions for Reflection"

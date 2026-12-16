@@ -1,0 +1,162 @@
+chapter: GOV-14
+book: governance
+exercises:
+  - id: gov-14-ex1
+    type: matching
+    title: "Name the mistake"
+    level: foundation
+    minutes: 10
+    prompt: |
+      Match each situation to one of the chapter's common mistakes: late governance engagement; binary governance decisions; over-governance of low-risk AI; under-governance of high-risk AI; evidence retrofitting; rubber-stamp human review; ignoring LLM provider changes; inadequate exit planning; monitoring without response; governance as blocker, not enabler.
+
+      1. A dashboard shows an amber drift alert every day for three months. Nobody owns it.
+      2. A team discovers that two business units have quietly built AI agents on personal cloud accounts because "governance would never approve it".
+      3. A branch opening hours chatbot is sent through the same independent validation, six-month pilot and board approval as a payment agent.
+      4. Eight months after launch, the auditors ask for control activation logs. The team starts writing scripts to infer them from application logs.
+      5. The provider announces it will retire the model version the agent uses in 60 days. The firm has no tested alternative and no contract right to stay on the old version.
+      6. A proof of concept is declared a success and then presented to the risk committee, which finds it has no audit trail and calls the model directly with no policy layer.
+      7. A proposal for a novel agent has been "awaiting full approval" for nine months because the committee wants evidence of performance in production before it will approve anything.
+      8. A team classifies a loan-decisioning assistant as Tier 2 "to keep the timeline", and nobody asks whether it should be Tier 1.
+    hints:
+      - "Two of the ten mistakes are not used."
+    answer: |
+      1. Monitoring without response.
+      2. Governance as blocker, not enabler (the result is shadow AI outside governance visibility).
+      3. Over-governance of low-risk AI.
+      4. Evidence retrofitting.
+      5. Inadequate exit planning (with an element of ignoring LLM provider changes; exit planning is the primary gap because there is no alternative to move to).
+      6. Late governance engagement.
+      7. Binary governance decisions.
+      8. Under-governance of high-risk AI.
+
+      Not used: rubber-stamp human review; ignoring LLM provider changes (if item 5 was matched to exit planning).
+    references:
+      - "GOV-14 §Ten Common Mistakes"
+
+  - id: gov-14-ex2
+    type: scenario
+    title: "Challenge three tier classifications"
+    level: practitioner
+    minutes: 25
+    prompt: |
+      The chapter says the tiering factors that matter most are **customer impact**, **autonomy level**, **volume** and **reversibility**, and that the question "are we sure this shouldn't be Tier 1?" should be asked of every Tier 2 classification.
+
+      Three proposals arrive at your AI Governance Forum with the sponsor's proposed tier:
+
+      - **Proposal A (sponsor says Tier 3):** an agent on the public website answering questions about branch opening hours and how to order a new card. It has no access to customer data and cannot take actions.
+      - **Proposal B (sponsor says Tier 2):** an agent that automatically refunds disputed fees of up to £50 to customers' accounts, without human review, about 8,000 times a month.
+      - **Proposal C (sponsor says Tier 2):** an agent that drafts final responses to customer complaints. A complaint handler reviews each draft and sends it. About 3,000 complaints a month.
+
+      For each, assess the four factors, say whether you agree with the proposed tier, and give the challenge question you would put to the sponsor.
+    hints:
+      - "Reversibility cuts both ways: a refund in the customer's favour is easy for the customer but may not be easy for the bank to recover."
+      - "For C, think about what the chapter says about nominal human review."
+    answer: |
+      Answers may differ on the final tier; the reasoning is what matters.
+
+      **A.** Customer impact: informational only. Autonomy: none. Volume: possibly high. Reversibility: wrong opening hours are easily corrected. *Agree with Tier 3.* Challenge: "Can it ever be led into giving advice or handling personal data, and what stops that?" Over-governing it would waste resources and harm governance's credibility.
+
+      **B.** Customer impact: direct financial outcome, though in the customer's favour. Autonomy: executes actions without review. Volume: high (8,000 a month, so up to £400,000 a month). Reversibility: refunds are hard to reverse once paid, and errors may be inconsistent between customers, raising fair treatment issues; fraud or manipulation (customers learning how to trigger refunds) is possible. *Tier 2 may be defensible with strong limits and monitoring, but should be challenged.* Challenge: "What stops systematic over-refunding or inconsistent treatment, how would we detect it, and what is the cumulative limit?"
+
+      **C.** Customer impact: complaint outcomes directly affect customers and may involve redress. Autonomy: advisory, with human review. Volume: high. Reversibility: a poor final response can be challenged but harms the customer in the meantime. *Challenge strongly: possibly Tier 1.* The human review is only a control if it is meaningful; at 3,000 a month, there is a real risk of rubber-stamping. Challenge: "How will we know handlers are genuinely reviewing drafts, not just sending them? What are the agreement-rate and review-time controls?"
+    references:
+      - "GOV-14 §Tiering Framework Enabled Proportionality"
+      - "GOV-14 §Under-Governance of High-Risk AI"
+      - "GOV-14 §Over-Governance of Low-Risk AI"
+      - "GOV-14 §Rubber-Stamp Human Review"
+
+  - id: gov-14-ex3
+    type: scenario
+    title: "Turn a \"not yet\" into a conditional approval"
+    level: practitioner
+    minutes: 25
+    prompt: |
+      A retail bank's mortgage team proposes an agent that answers existing mortgage customers' questions about their balance, rate end date and overpayment allowance, using the customer's own account data. It cannot change anything on the account. The AI Governance Forum has deferred the decision three times, saying it "needs evidence that the agent performs well with real customers" before it can approve. The team says it cannot produce that evidence without being allowed to go live.
+
+      Draft the Forum's decision as a conditional, phased approval. Include:
+
+      - the conditions that must be met before any customer uses it;
+      - the phases, with the share of customers in each;
+      - the evidence and criteria for moving from one phase to the next;
+      - the conditions under which the agent would be stopped.
+    hints:
+      - "The chapter's typical phases: initial pilot (5 to 10%), scaled pilot (25 to 30%), full deployment."
+      - "What makes a governance team comfortable approving a deployment it cannot fully prove in advance?"
+    answer: |
+      A strong decision includes:
+
+      - **Recognition of the problem:** binary decisions stall novel systems that cannot produce evidence without running. Conditional approval with phased authorities lets evidence accumulate under control.
+      - **Pre-launch conditions:** tier agreed (and justified); control specification approved including authentication and context boundaries so the agent only sees the customer's own data; output controls on accuracy of figures (for example, figures taken from source systems, not generated); easy route to a human; tested kill switch that does not depend on the agent; structured logging, trace IDs and control activation logging designed in; KRIs and thresholds defined with response procedures; named accountable owner.
+      - **Phases:** initial pilot at 5 to 10% of eligible customers (does it work in production?), scaled pilot at 25 to 30% (does it scale without degradation?), full deployment (does it sustain performance?).
+      - **Progression criteria** set in advance, for example sampled accuracy of figures, complaint rate, escalation rate, customer satisfaction, zero data-boundary breaches, each with a threshold, plus a minimum period and volume, and a named decision-maker for each step.
+      - **Stop conditions:** any wrong balance or rate figure confirmed in sampling above a defined level; any cross-customer data exposure; breach of red thresholds; with authority to suspend clearly allocated.
+      - **Framing:** the decision explains what is needed for "yes" at each stage, consistent with the chapter's advice that governance should focus on "how can we".
+    references:
+      - "GOV-14 §Binary Governance Decisions"
+      - "GOV-14 §Phased Rollout Built Confidence"
+      - "GOV-14 §Kill Switches Enable Confident Deployment"
+      - "GOV-14 §Governance as Blocker, Not Enabler"
+
+  - id: gov-14-ex4
+    type: checklist
+    title: "The provider is retiring your model in 60 days"
+    level: advanced
+    minutes: 30
+    prompt: |
+      Your bank's customer service agent, rated Tier 1, uses a specific model version from an external LLM provider. The provider announces that this version will be retired in 60 days and customers will be moved automatically to a newer version. The bank has:
+
+      - validation evidence for the current version only;
+      - no automated regression test suite for the agent;
+      - a contract that allows the provider to change models with 30 days' notice;
+      - no tested alternative provider.
+
+      Produce a checklist for the Chief Risk Officer covering (a) what to do in the next 60 days and (b) what to change so this is routine next time. For each item, name the owner function.
+    hints:
+      - "Two of the chapter's mistakes apply: ignoring LLM provider changes and inadequate exit planning."
+    answer: |
+      **(a) Next 60 days**
+
+      - Treat the change as a trigger for re-validation; plan the re-validation scope with Model Risk (owner: Model Risk).
+      - Build a regression test set quickly from logged interactions with known correct answers, prompt injection cases and vulnerability scenarios; run it against the new version (owner: Technology with Model Risk).
+      - Compare output distributions (length, sentiment, confidence, topic) and accuracy between versions on the same inputs; agree acceptance criteria in advance (owner: Model Risk).
+      - Check controls still work with the new version: output filters, confidence thresholds, escalation triggers (owner: Technology, with second line challenge).
+      - Prepare a rollout plan with a phased switch if the provider allows it, enhanced monitoring and tightened thresholds for the first weeks, and a decision on whether to suspend if acceptance criteria are not met (owner: business owner with Risk).
+      - Brief the governance forum and accountable senior manager; record the decision and evidence (owner: business owner).
+
+      **(b) Make it routine**
+
+      - Monitor provider change announcements and route them to a defined process (owner: Technology / third-party management).
+      - Maintain an automated regression suite and run it on every model change (owner: Technology).
+      - Define re-validation triggers in the model risk policy (owner: Model Risk).
+      - Renegotiate contract terms on notice periods, version pinning and change information (owner: Procurement and Legal).
+      - Make an exit plan a deployment requirement and test portability to an alternative provider periodically (owner: Technology with Risk).
+      - Add drift KRIs that would detect an unannounced change (owner: Risk with Operations).
+    references:
+      - "GOV-14 §Ignoring LLM Provider Changes"
+      - "GOV-14 §Inadequate Exit Planning"
+      - "GOV-14 §Monitoring Caught Drift"
+
+  - id: gov-14-ex5
+    type: reflection
+    title: "How would your technology teams describe you?"
+    level: practitioner
+    minutes: 30
+    prompt: |
+      The chapter closes with self-assessment questions for governance teams. Answer these for your own governance function (or one you know well), giving one concrete example for each:
+
+      1. In the last year, at what stage did you typically first hear about AI projects? Give an example of a project where the architecture was already fixed when you saw it.
+      2. Does your tiering framework actually produce different requirements for different tiers? Name one requirement that differs.
+      3. How would technology teams describe working with you? When you last said "no", did you say what would achieve "yes"?
+      4. What is the biggest gap in your team's AI literacy, and how will you close it in the next six months?
+    answer: |
+      A strong answer covers:
+
+      - Honest evidence about when governance first engages, with a specific example and what it cost to retrofit, linked to a concrete change (for example a mandatory governance checkpoint before development starts, which means visibility, not approval).
+      - A tiering framework that is genuinely differentiated, with at least one requirement that changes by tier (for example validation depth, pilot length, approval level).
+      - A candid view of the relationship, recognising misunderstandings on both sides (technology thinking governance just slows it down; governance thinking "if we don't understand it, it's risky" or "more controls equals more safety"), and examples of explaining what would achieve "yes".
+      - A specific literacy gap (for example how LLMs produce confident but incorrect outputs, or what drift monitoring can detect) with a realistic plan: training, paired working with technology teams, practice in forums.
+      - Awareness that these lessons are the authors' practitioner judgements, so the reader's own evidence matters more than agreement with the chapter.
+    references:
+      - "GOV-14 §Questions for Governance Teams"
+      - "GOV-14 §Common Misunderstandings"
+      - "GOV-14 §Developing AI Literacy"

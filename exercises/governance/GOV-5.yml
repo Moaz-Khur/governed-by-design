@@ -1,0 +1,191 @@
+chapter: GOV-5
+book: governance
+exercises:
+  - id: gov-5-ex1
+    type: calculation
+    title: "99.5% available, but within tolerance?"
+    level: foundation
+    minutes: 15
+    prompt: |
+      A bank has an illustrative internal service standard for its Payment Assistant AI agent:
+
+      > "The Payment Assistant AI agent must be available with full functionality 99.5% of the time. Disruptions must not exceed one hour. If full functionality cannot be restored within thirty minutes, fallback to human-assisted payment processing must be activated."
+
+      Its LLM provider's contract offers **99.9%** monthly availability.
+
+      1. How much downtime per 30-day month does 99.5% availability allow? Give the answer in hours and minutes.
+      2. How much downtime per 30-day month does the provider's 99.9% allow, in minutes?
+      3. In one month the agent has a single outage lasting 3 hours 20 minutes, and is otherwise fully available. Has it met the 99.5% target? Has it met the rest of the standard? Fallback was activated after 50 minutes.
+      4. In two sentences, explain why an availability percentage alone is not an impact tolerance for the important business service the agent supports.
+    hints:
+      - "A 30-day month has 720 hours."
+      - "Read every sentence of the standard, not just the percentage."
+    answer: |
+      1. 720 hours x 0.5% = **3.6 hours = 3 hours 36 minutes**.
+      2. 720 hours x 0.1% = 0.72 hours = **43.2 minutes**.
+      3. 3 hours 20 minutes is less than 3 hours 36 minutes, so the **99.5% target is met** (availability = (720 - 3.33) / 720 = 99.54%). But the standard is **breached twice**: the disruption exceeded **one hour**, and fallback was activated at **50 minutes**, later than the **30-minute** trigger.
+      4. An availability percentage averages disruption over a period, so a single long outage can pass the percentage while customers are without service for hours. Impact tolerances are set for the important business service, as the maximum tolerable disruption measured by time and other relevant metrics; the agent's own targets must be derived from that service tolerance, and what matters is whether customers can still get the service (via fallback) within it.
+
+      A good answer may add that the provider's 99.9% SLA does not guarantee the agent's 99.5%: the agent depends on other things too (cloud, internal systems, data), and SLA compensation does not substitute for resilience.
+    references:
+      - "GOV-5 §Tolerance Components"
+      - "GOV-5 §Impact Tolerances Defined"
+      - "GOV-5 §LLM Provider Resilience Assessment"
+
+  - id: gov-5-ex2
+    type: calculation
+    title: "Walk an outage against the impact tolerance"
+    level: practitioner
+    minutes: 30
+    prompt: |
+      **Important business service:** customer payments. **Impact tolerance (illustrative):** no customer should be unable to make an urgent payment for more than **four hours**.
+
+      An AI payment agent is the main channel for urgent payment requests from app users. The bank's illustrative internal recovery targets are: detect failure within **5 minutes**; assess within **10 minutes of detection**; if automatic fallback fails, activate manual fallback within **15 minutes of assessment**.
+
+      **Incident timeline**
+
+      - 10:00 The LLM provider has an outage. Automatic failover to a secondary provider does not work because the secondary was never configured for this agent.
+      - 10:22 Operations notice the failure after a spike in customer complaints.
+      - 10:40 Impact assessed.
+      - 11:30 Manual fallback activated: customers are directed to a telephone team.
+      - 14:30 The provider recovers and the agent is restored.
+
+      **Capacity:** urgent payment demand from the agent's customers is **900 per hour**. The telephone team can complete **600 urgent payments per hour**. Assume that a customer who cannot get through to the telephone team cannot make their urgent payment until the agent is restored.
+
+      1. For each internal target, state the actual time taken and whether it was met.
+      2. How many urgent payment requests could not be made between 10:00 and 11:30?
+      3. How many urgent payment requests could not be served between 11:30 and 14:30?
+      4. In the worst case, how long was a customer unable to make an urgent payment? Was the service within tolerance?
+      5. Name the three most important gaps for the post-incident review.
+    hints:
+      - "The tolerance is about the service, so the question is the longest any customer waited, not how long the agent was down."
+      - "A fallback with too little capacity is only a partial fallback."
+    answer: |
+      1. Internal targets:
+         - Detection: 10:00 to 10:22 = **22 minutes**, target 5: **missed**.
+         - Assessment: 10:22 to 10:40 = **18 minutes**, target 10: **missed**.
+         - Manual fallback: 10:40 to 11:30 = **50 minutes**, target 15: **missed**.
+      2. 10:00 to 11:30 is 1.5 hours with no channel: 1.5 x 900 = **1,350 requests**.
+      3. 11:30 to 14:30 is 3 hours; shortfall is 900 - 600 = 300 per hour: 3 x 300 = **900 requests** not served.
+      4. Worst case: a customer who first tried at 10:00, could not get through to the telephone team at 11:30 or after, and could only pay when the agent returned at 14:30: **4 hours 30 minutes**. That exceeds the four-hour tolerance, so the service was **outside tolerance**. (Even a customer who first tried at 11:30 and could not get through waited 3 hours, which shows how close the bank ran.)
+      5. Gaps:
+         - Automatic failover was never configured or tested: the secondary provider existed on paper only.
+         - Detection relied on complaints, not automated monitoring.
+         - The manual fallback lacked capacity for the volume the agent normally handles, so it could not keep the service within tolerance on its own.
+
+      Strong answers add that this scenario should have been found in testing (controlled failover tests), that the dependency map should show the agent's share of the service's volume, and that the bank should consider whether the incident is reportable to its regulators.
+    references:
+      - "GOV-5 §Setting Appropriate Tolerances"
+      - "GOV-5 §Recovery Time Objectives"
+      - "GOV-5 §Fallback Requirements"
+      - "GOV-5 §Scenario Testing Methodology"
+
+  - id: gov-5-ex3
+    type: matching
+    title: "Pick the right fallback"
+    level: foundation
+    minutes: 10
+    prompt: |
+      The chapter describes four kinds of fallback: **automatic fallback**, **manual fallback**, **degraded service** and **complete bypass**. Match each failure below to the most appropriate one and give a one-line reason.
+
+      1. The LLM provider's API starts returning errors; the agent's health checks fail within seconds.
+      2. After a provider update, the agent keeps answering normally but tells some customers the wrong payment cut-off times. All health checks pass.
+      3. The product knowledge base is unavailable, so the agent cannot answer product questions, but balance checks and payments still work.
+      4. The regulator directs the bank to suspend the agent pending a review expected to take several weeks.
+    hints:
+      - "Can the system detect this failure by itself?"
+    answer: |
+      1. **Automatic fallback.** The failure is self-detected (health checks), so the system can route to a non-AI path or secondary provider without people.
+      2. **Manual fallback.** The agent does not detect its own failure because it keeps responding, just incorrectly. Staff must recognise the problem (from monitoring, sampling or complaints) and redirect customers. A strong answer adds that the agent should be suspended, not just bypassed for some customers.
+      3. **Degraded service.** Partial failure: keep the working functions running and route product questions elsewhere.
+      4. **Complete bypass.** A prolonged suspension means the service must be delivered entirely without the agent, for weeks; this needs to have been planned and tested.
+    references:
+      - "GOV-5 §Fallback Requirements"
+      - "GOV-5 §AI-Specific Scenarios"
+
+  - id: gov-5-ex4
+    type: checklist
+    title: "Complete the dependency map"
+    level: practitioner
+    minutes: 20
+    prompt: |
+      A first-line team has submitted this dependency map for a retail payment agent that supports the customer payments important business service:
+
+      > Dependencies: (1) LLM provider API; (2) core banking system.
+
+      You also learn the following about how the agent runs:
+
+      - It runs in containers on a cloud platform, in one region.
+      - It authenticates customers through the bank's identity service before payments.
+      - It reads product answers from a knowledge base and follows a policy document that sets what it may do.
+      - It gets live FX rates from an external market data feed.
+      - It writes logs to a logging service and reads API keys from a secrets vault.
+      - Its behaviour is controlled by a configuration service.
+      - Out of hours, a two-person on-call team can suspend it; a contact centre takes calls when it is down.
+      - The LLM provider itself runs on a major cloud provider.
+
+      Rewrite the map using the chapter's five levels (LLM provider, cloud infrastructure, internal systems, data sources, supporting services), and then list anything that falls under the additional documentation categories of **people** and **facility** dependencies. Finally, identify two **concentration** questions the map raises.
+    hints:
+      - "The provider's own dependencies are indirect dependencies, but you still need to know them."
+    answer: |
+      **Level 1: LLM provider**: provider API, including model availability, endpoint accessibility and rate limits.
+
+      **Level 2: Cloud infrastructure**: container platform, network connectivity, storage/databases, in a **single region**.
+
+      **Level 3: Internal systems**: core banking (transactions and customer data), identity/authentication service.
+
+      **Level 4: Data sources**: knowledge base, policy document, external FX rate feed (also a third-party dependency).
+
+      **Level 5: Supporting services**: logging and monitoring, secrets vault, configuration service.
+
+      **People**: the on-call team with authority to suspend; contact centre staff for fallback (their capacity matters).
+
+      **Facility**: the cloud region and data centres; contact centre premises.
+
+      **Indirect / third-party**: the LLM provider's own cloud provider; the FX data provider.
+
+      **Concentration questions**
+      - Does the LLM provider run on the **same cloud provider or region** as the bank's own platform? If so, one cloud outage could take out both and the fallback with them.
+      - How many other agents use the **same LLM provider** or the same single region, so that one failure takes down several services at once?
+
+      A strong answer notes that a two-item map would leave most failure modes untested and makes the self-assessment's "mapping completeness" question impossible to answer honestly.
+    references:
+      - "GOV-5 §The Dependency Chain"
+      - "GOV-5 §Mapping Requirements"
+      - "GOV-5 §Concentration Risk Assessment"
+
+  - id: gov-5-ex5
+    type: scenario
+    title: "Design a test for silent model behaviour change"
+    level: advanced
+    minutes: 40
+    prompt: |
+      Your bank's annual operational resilience testing so far covers only "LLM provider outage". The CRO asks you to add a **model behaviour change** scenario for the payment agent: the provider updates the model without notice and the agent starts giving subtly wrong answers while staying available.
+
+      The payment service's impact tolerance is four hours (no customer unable to make an urgent payment for longer). The agent handles about 40% of payment queries.
+
+      Design the scenario test using the chapter's six steps: define the scenario; identify impacts; test the response; measure recovery time; compare to tolerance; identify gaps. For step 1, specify exactly what is injected and when. For steps 3 and 4, say what you would measure and how. State what result would count as a pass.
+    hints:
+      - "The hard part is detection: nothing goes down."
+      - "Recovery here may mean suspension plus fallback, not repair of the model."
+    answer: |
+      A strong design covers:
+
+      **1. Define**: in a production-like environment, swap the model behind the agent for a version (or prompt variant) that gives wrong cut-off times or wrong payee confirmations in a defined share of conversations (say 5%) from a stated start time, while all health checks pass. Unannounced to the operations team if possible.
+
+      **2. Impacts**: customer payments service; customers given wrong information or wrong actions; 40% of payment queries potentially affected; vulnerable customers; downstream complaints and remediation.
+
+      **3. Test the response**: does monitoring (quality sampling, drift detection, outcome metrics) detect it without relying on complaints? Does the circuit breaker or the on-call team suspend the agent? Is manual fallback activated, and does it have capacity? Is investigation started (compare with the baseline, check provider change notices)?
+
+      **4. Measure**: time from injection to detection; detection to suspension; suspension to fallback in place; number of affected conversations before suspension; capacity of the fallback channel versus 40% of demand.
+
+      **5. Compare to tolerance**: can every customer still make an urgent payment within four hours, through the agent or the fallback? Also compare with internal targets (for example detection within five minutes).
+
+      **6. Gaps**: for example, monitoring that only tracks technical metrics (latency, errors) and would never notice wrong but well-formed answers; no contractual notice of model changes; fallback capacity too small.
+
+      **Pass**: detection by automated monitoring within the internal target, suspension and fallback in place well within the four-hour tolerance, the number of affected customers within the firm's appetite, and a documented investigation path. A test that is only "passed" because the testers told operations in advance should be recorded as a desktop exercise, not a live test.
+    references:
+      - "GOV-5 §AI-Specific Scenarios"
+      - "GOV-5 §Scenario Testing Methodology"
+      - "GOV-5 §Recovery Procedures"
+      - "GOV-5 §Testing Frequency"

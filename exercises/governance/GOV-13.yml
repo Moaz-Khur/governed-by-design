@@ -1,0 +1,191 @@
+chapter: GOV-13
+book: governance
+exercises:
+  - id: gov-13-ex1
+    type: scenario
+    title: "\"It is only advisory\": answer the board member"
+    level: foundation
+    minutes: 15
+    prompt: |
+      A fictional challenger bank plans "KYC Assist", an AI agent that extracts data from identity documents, cross-references sources, produces a risk score and drafts a KYC report. A human analyst makes every onboarding decision. The agent will support over 2,000 reviews a month.
+
+      At a board meeting, a non-executive director says: *"The analyst makes the decision, so the AI is only advisory. Why is this Tier 1, and why do we need the MLRO involved from week one and a six-month pilot? That seems excessive."*
+
+      Draft a reply of about 200 words.
+    hints:
+      - "Tiering looks at the consequences of getting it wrong, not only at who presses the button."
+      - "What happens to an advisory tool's influence if analysts come to trust it?"
+    answer: |
+      A strong reply makes these points:
+
+      - **Consequences drive the tier.** A missed high-risk case could mean onboarding someone involved in money laundering, with regulatory sanction and potential criminal consequences. The regulatory sensitivity is very high even though the customer impact is indirect.
+      - **Advisory does not mean low influence.** If analysts come to rely on the AI's score, the AI effectively makes the decision. The case's validation found analysts spending only 4 minutes on cases the AI rated green, which shows the risk is real.
+      - **The MLRO's requirements shape the design.** Engaging the MLRO from week one meant requirements such as documented independent judgment on every case, conservative flagging and full audit trails were built in, not bolted on.
+      - **The firm must be able to show decisions are human decisions.** If a case is later questioned, the bank needs evidence that judgment was applied, not just AI acceptance.
+      - **The pilot builds evidence.** Six months of side-by-side comparison with non-AI-assisted reviews lets the bank show that high-risk detection did not fall. The case's own lesson is that six months is not excessive for a high-stakes application.
+    references:
+      - "GOV-13 §Initial Risk Assessment"
+      - "GOV-13 §Stage 1: MLRO Engagement"
+      - "GOV-13 §Key Takeaways"
+
+  - id: gov-13-ex2
+    type: calculation
+    title: "Spot rubber-stamping in analyst data"
+    level: practitioner
+    minutes: 25
+    prompt: |
+      The fictional bank's anti-rubber-stamping controls include:
+
+      - an alert if an analyst's agreement rate with the AI exceeds 95%;
+      - an alert if a decision is made in less than 5 minutes;
+      - a target analyst override (disagreement) rate of 10% to 25%, where too low suggests rubber-stamping;
+      - periodic blind testing, where analysts receive cases in which the AI is deliberately wrong.
+
+      Each case is either agreed with or overridden. One month's data for four analysts:
+
+      | Analyst | Cases | Agreed with AI | Decisions under 5 min | Blind tests caught |
+      |---|---|---|---|---|
+      | A | 180 | 150 | 4 | 4 of 4 |
+      | B | 220 | 214 | 61 | 1 of 4 |
+      | C | 160 | 118 | 0 | 4 of 4 |
+      | D | 200 | 191 | 2 | 4 of 4 |
+
+      (a) Calculate each analyst's agreement rate and override rate (to one decimal place) and the team's overall rates.
+
+      (b) Which analysts trigger which controls?
+
+      (c) What would you conclude about each analyst, and what action would you take? What does the team figure hide?
+    hints:
+      - "Override rate = (cases − agreed) / cases × 100."
+      - "Look at all four columns together before concluding anything about an individual."
+    answer: |
+      **(a)**
+
+      | Analyst | Agreement | Override | Under 5 min |
+      |---|---|---|---|
+      | A | 150/180 = 83.3% | 16.7% | 4 (2.2%) |
+      | B | 214/220 = 97.3% | 2.7% | 61 (27.7%) |
+      | C | 118/160 = 73.8% | 26.3% | 0 |
+      | D | 191/200 = 95.5% | 4.5% | 2 (1.0%) |
+      | **Team** | 673/760 = 88.6% | 11.4% | 67 |
+
+      **(b)**
+      - A: minimum review time alert on 4 decisions only; otherwise within all ranges.
+      - B: agreement rate alert (above 95%), override rate below range, 61 minimum-time alerts, and missed 3 of 4 blind tests.
+      - C: override rate slightly above the 25% top of range; no other triggers.
+      - D: agreement rate alert (above 95%), override rate below range; review times normal and all blind tests caught.
+
+      **(c)**
+      - **B** shows every sign of rubber-stamping: high agreement, fast decisions, and failure to catch cases where the AI was deliberately wrong. Action: review a sample of B's decisions (including all fast ones), retraining, closer supervision, and consider whether workload pressure is a cause.
+      - **D** has high agreement but takes time and catches every blind test. This may reflect a case mix where the AI is usually right. Investigate before concluding; a high agreement rate alone is a prompt to look, not proof.
+      - **C** overrides slightly more than the target range. This is not rubber-stamping; it may indicate the AI performs poorly on C's case types, or that C is over-cautious. Review a sample of C's overrides to learn which.
+      - **A** is in a healthy range; check the four fast decisions.
+
+      The team's 11.4% override rate sits inside the 10% to 25% target and looks healthy, which hides B's behaviour entirely. Agreement and override rates must be monitored per analyst, alongside review time and blind test results.
+    references:
+      - "GOV-13 §Anti-Rubber-Stamping Controls"
+      - "GOV-13 §Stage 7: Pilot Design"
+
+  - id: gov-13-ex3
+    type: calculation
+    title: "Choose a conservative flagging threshold"
+    level: advanced
+    minutes: 30
+    prompt: |
+      In validation of a fictional KYC agent, 2% of truly high-risk cases were scored medium by the AI. The MLRO has required that discrepancy detection be conservative, preferring false positives to false negatives. Every case is still reviewed by a human analyst, but cases the AI flags as high risk also go to a senior analyst for four-eyes review, which takes 30 minutes each.
+
+      The bank handles 2,000 reviews a month, of which about 160 are truly high risk. The model team offers three threshold settings, with monthly figures from back-testing:
+
+      | Setting | True high-risk cases flagged high | False positives (flagged high, not truly high risk) |
+      |---|---|---|
+      | X | 150 | 90 |
+      | Y | 157 | 220 |
+      | Z | 160 | 520 |
+
+      (a) For each setting, calculate the AI's miss rate on truly high-risk cases (to two decimal places) and the extra senior analyst hours per month caused by false positives.
+
+      (b) Which setting would you recommend to the MLRO, and why? Consider what else protects against a miss, and what happens to senior reviewers' attention as false positives grow.
+
+      (c) What additional controls would you pair with your choice?
+    hints:
+      - "Miss rate = (160 − flagged) / 160 × 100."
+      - "Extra hours = false positives × 0.5."
+    answer: |
+      **(a)**
+
+      | Setting | Missed | Miss rate | False-positive hours |
+      |---|---|---|---|
+      | X | 10 | 10/160 = 6.25% | 90 × 0.5 = 45 hours |
+      | Y | 3 | 3/160 = 1.88% | 220 × 0.5 = 110 hours |
+      | Z | 0 | 0.00% | 520 × 0.5 = 260 hours |
+
+      **(b)** X is inconsistent with the MLRO's requirement: it misses 10 high-risk cases a month and is worse than the validation finding. Between Y and Z, a reasonable answer may choose either if it is justified:
+
+      - *For Z:* it meets "prefer false positives to false negatives" literally and the cost (about 260 hours, roughly one and a half full-time senior analysts) is modest against the consequence of a miss.
+      - *For Y plus extra triggers:* Z flags 680 cases a month as high risk, of which more than three in four are false. When most flags are false, reviewers may start to discount them, which is the same rubber-stamping risk the bank is trying to control. Y keeps the flags meaningful, and each analyst still reviews every case, so an AI miss is not the end of the line. Adding specific high-risk triggers for the known gaps (as the case did) can close most of the remaining misses.
+
+      A strong answer recognises that the AI is advisory and human review is the main defence, and that the choice must be validated, documented and signed off by the MLRO, not made by the model team.
+
+      **(c)** Paired controls: specific additional high-risk triggers for the case types the AI misses; MLRO review of cases where the AI scored low or medium but a suspicion report was raised; immediate escalation of any missed high-risk case; monitoring of the false positive rate and of senior review time per flag; periodic recalibration against outcomes; blind testing.
+    references:
+      - "GOV-13 §Stage 1: MLRO Engagement"
+      - "GOV-13 §Stage 5: Independent Validation"
+      - "GOV-13 §SAR Filing Considerations"
+      - "GOV-13 §Process Controls"
+
+  - id: gov-13-ex4
+    type: checklist
+    title: "Review a proposed change against the bank's safeguards"
+    level: practitioner
+    minutes: 20
+    prompt: |
+      Six months after full deployment of a fictional KYC agent, the vendor proposes four changes "to improve efficiency":
+
+      1. On cases the AI scores green, hide the button that lets the analyst raise an internal suspicion report, to reduce clutter. Analysts could still email the MLRO's team.
+      2. Use the bank's past suspicious activity report decisions as training data so the model learns what leads to a report.
+      3. Remove the requirement for the analyst to write "I have independently verified [X] and conclude [Y]" when they agree with the AI; keep it only for disagreements.
+      4. Drop the 10% senior-analyst quality sample to 2%, because the override rate has been stable at 18%.
+
+      The bank's safeguards, set at launch, include: the AI must not inhibit suspicious activity reporting and analysts can always report regardless of the AI's assessment; reporting decisions are excluded from AI training data; analysts document independent judgment on every case, including an independent basis when agreeing with the AI; 10% of decisions are sampled by a senior analyst; and the MLRO has the right to suspend if concerns emerge.
+
+      For each proposed change, state whether it should be accepted, rejected or modified, and why.
+    answer: |
+      1. **Reject.** Hiding the in-workflow route to report on green cases makes reporting harder exactly where the AI has said there is no concern. That inhibits reporting and breaks the safeguard that analysts can always report regardless of the AI's assessment. Friction matters: "they could still email" is not equivalent.
+      2. **Reject.** The bank's safeguard excludes reporting decisions from AI training data. Training on them would also risk the model learning to anticipate, and in effect steer, reporting decisions that must remain human judgments, and raises confidentiality concerns about suspicious activity reports.
+      3. **Reject.** Agreement is precisely where rubber-stamping occurs. Requiring an independent basis for agreement is the main documentary evidence that the decision was a human decision. Removing it weakens the bank's ability to defend decisions to a regulator.
+      4. **Reject or modify.** A stable override rate at team level can hide individual rubber-stamping. Sampling is one of the controls that detects it. Any reduction should be evidence-based (for example, sampling findings over time, per-analyst metrics, blind test results), risk-weighted towards high-risk and fast decisions, and approved by the MLRO, not justified by a single aggregate metric.
+
+      A strong answer notes that all four changes would reduce the evidence of meaningful human review, and that any change to these controls should go through the MLRO and the governance forum.
+    references:
+      - "GOV-13 §Human Judgment Documentation"
+      - "GOV-13 §Anti-Rubber-Stamping Controls"
+      - "GOV-13 §SAR Filing Considerations"
+      - "GOV-13 §Stage 6: MLRO Sign-Off"
+
+  - id: gov-13-ex5
+    type: reflection
+    title: "Validating AI when outcomes take years"
+    level: advanced
+    minutes: 35
+    prompt: |
+      The chapter asks risk functions: *"How do we validate AI in processes where outcomes take years to materialise?"* In KYC, you may not learn for years that an onboarded customer was laundering money.
+
+      For a KYC or other financial crime agent in your firm (or the fictional KYC Assist):
+
+      1. What can you measure now that stands in for the long-term outcome? Name at least three measures and what each can and cannot tell you.
+      2. How would you design the comparison between AI-assisted and non-AI-assisted reviews so that it is fair?
+      3. What would make you suspend the agent, and who has the authority to do it?
+      4. What would you put in front of your MLRO each month?
+    answer: |
+      A strong answer covers:
+
+      - **Proxy measures** with their limits: agreement with a manual-review benchmark on high-risk detection (only as good as the benchmark); historical back-testing against past decisions and past suspicious activity reports (past decisions may themselves be wrong); red team cases with known answers (only tests what the red team thought of); later events such as reports filed after onboarding on cases the AI scored low (slow and incomplete); analyst override and agreement rates per analyst (behavioural, not accuracy); bias analysis of scores across groups.
+      - **Fair comparison:** random allocation of cases to AI-assisted and non-assisted routes (the case piloted on 30% of reviews), comparable case mix, the same downstream quality review for both, enough time and volume, and awareness that analysts in both arms may change behaviour because they know they are being observed.
+      - **Suspension criteria** defined in advance: any confirmed missed high-risk case, evidence of systematic bias, rubber-stamping across the team, a material model change by a provider, with the MLRO holding the right to suspend (as in the case).
+      - **Monthly MLRO pack:** high-risk detection against benchmark, missed cases and near misses, cases scored low where a report was raised, per-analyst override, review time and blind test results, sampling findings, bias metrics, changes made to the agent.
+      - Recognition that validation is continuing, not a one-off: quarterly validation review and annual revalidation, as in the case.
+    references:
+      - "GOV-13 §Stage 5: Independent Validation"
+      - "GOV-13 §Stage 7: Pilot Design"
+      - "GOV-13 §Stage 9: Full Deployment"
+      - "GOV-13 §Questions for Reflection"

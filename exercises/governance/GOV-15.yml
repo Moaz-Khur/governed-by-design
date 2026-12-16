@@ -1,0 +1,175 @@
+chapter: GOV-15
+book: governance
+exercises:
+  - id: gov-15-ex1
+    type: matching
+    title: "Scheduled, likely or possible?"
+    level: foundation
+    minutes: 10
+    prompt: |
+      The chapter separates developments that are scheduled or that UK authorities have said they will make from the authors' own speculation, which it grades by how likely the authors think each one is.
+
+      Sort the ten items below into three groups, as the chapter presents them:
+
+      - **A.** Expected UK developments (scheduled, or stated by an authority)
+      - **B.** Authors' speculation: likely or probable
+      - **C.** Authors' speculation: possible, less certain
+
+      1. A consultation on an ICO statutory code of practice on AI and automated decision-making
+      2. AI-specific capital requirements
+      3. Stronger human oversight requirements
+      4. Further designations under the critical third parties regime
+      5. Mandatory AI inventory requirements
+      6. Mandatory external audit of AI
+      7. The revised PRA supervisory statement on outsourcing and third-party risk (SS2/21) taking effect
+      8. Certification of AI systems before deployment
+      9. UK rules on telling customers they are interacting with AI
+      10. Requirements addressing concentration on particular AI providers
+
+      Then explain in two or three sentences why a board paper should keep these groups apart.
+    hints:
+      - "The chapter labels its speculative section as the authors' view and says none of it is based on a published proposal unless the text says so."
+    answer: |
+      - **A (expected):** 1, 4, 7.
+      - **B (likely or probable, authors' view):** 3, 5, 9, 10.
+      - **C (possible, less certain):** 2, 6, 8.
+
+      Why keep them apart: a board allocates money and attention differently to a dated obligation than to a guess. Mixing them either creates false urgency (treating speculation as a deadline) or false comfort (treating a scheduled change as optional). Each item in group A should carry its primary source and date, checked at the time of the paper; items in B and C should be labelled as judgement and used for scenario planning and "no-regret" investment, such as an inventory and meaningful human oversight, which are good practice whatever happens.
+    references:
+      - "GOV-15 §Expected UK Developments"
+      - "GOV-15 §Possible Future Requirements"
+
+  - id: gov-15-ex2
+    type: scenario
+    title: "Should we wait for the rules?"
+    level: practitioner
+    minutes: 25
+    prompt: |
+      At a board strategy day, the Chief Operating Officer says: *"There are no AI-specific rules for banks in the UK. Let's hold back our AI governance spending until the regulators tell us what they want, then build exactly that."*
+
+      (a) Draft a reply of about 200 words for the Chief Risk Officer.
+
+      (b) The chapter describes three regulatory scenarios: "status quo plus", "prescriptive requirements" and "international convergence". For each, state in one or two sentences what it would mean for the bank's AI governance, and name one investment that would pay off under all three.
+    hints:
+      - "Which existing UK frameworks already apply to an AI agent today?"
+    answer: |
+      **(a)** A strong reply makes these points:
+
+      - There is no regulatory holiday for AI. Existing frameworks already apply to AI agents: model risk management under SS1/23, operational resilience and outsourcing rules, the Consumer Duty, SM&CR accountability and UK GDPR. A supervisor can ask today how the bank governs its agents.
+      - Waiting means catching up later, under pressure, and retrofitting governance into systems already built, which is expensive and produces weaker evidence.
+      - Building on existing frameworks now is the best preparation for any future rules: a firm with an inventory, tiering, monitoring, clear accountability and good documentation adapts incrementally.
+      - The ask is not to build everything; it is proportionate governance now, designed to flex.
+
+      **(b)**
+      - *Status quo plus:* existing frameworks continue with more detailed supervisory guidance. The current approach stays valid; refine it as guidance appears.
+      - *Prescriptive requirements:* specific AI rules, possibly certification or approval. Expect formal validation and much heavier documentation requirements.
+      - *International convergence:* the UK aligns with international standards. The bank may need to meet several jurisdictions' requirements at once; consistency across them becomes a goal.
+
+      Investments that pay off under all three include: a complete AI inventory; structured, automated evidence generation (logging, tracing, control activation records); thorough documentation of governance decisions; modular architecture that can take new controls without redesign.
+    references:
+      - "GOV-15 §UK Position"
+      - "GOV-15 §Principles for Adaptability"
+      - "GOV-15 §Scenario Planning"
+
+  - id: gov-15-ex3
+    type: checklist
+    title: "Gap analysis against the immediate actions"
+    level: practitioner
+    minutes: 25
+    prompt: |
+      The chapter lists five actions to take now regardless of how regulation develops: all AI agents in the model inventory; tiered governance based on risk; comprehensive logging and monitoring; clear human accountability under SM&CR; and a documented AI governance framework.
+
+      A bank's self-assessment finds:
+
+      - The model inventory lists 14 AI agents. A review of network traffic to LLM providers finds 21 internal applications that behave as AI agents, including all 14 on the inventory.
+      - Tiering criteria exist but 19 of the 21 applications are rated "Tier 2", including a payment agent and a marketing chatbot.
+      - Structured logging is in place for the agents built on the central platform (11 of the 14 inventoried agents). The others write free-text application logs.
+      - A senior manager is named as accountable for "AI" in her statement of responsibilities, but nobody can say who is accountable for the outcomes of each agent.
+      - A governance framework document exists, last updated 26 months ago.
+
+      (a) What percentage of the bank's AI agents are in the inventory? What percentage have structured logging? (One decimal place.)
+
+      (b) For each of the five immediate actions, state whether the bank meets it, partly meets it or does not, and give the first remediation step.
+
+      (c) Which gap would you fix first, and why?
+    hints:
+      - "Use 21 as the total number of AI agents."
+    answer: |
+      **(a)** Inventory coverage = 14 / 21 = **66.7%**. Structured logging = 11 / 21 = **52.4%** (11 of the 14 inventoried agents, and none of the 7 unknown ones).
+
+      **(b)**
+
+      | Action | Status | First remediation step |
+      |---|---|---|
+      | All agents in inventory | Not met (66.7%) | Add the 7 unknown agents, identify owners, and put a control in place to stop new agents appearing outside the inventory (for example, provider access only through the central platform). |
+      | Tiered governance | Partly met | Criteria exist but are not discriminating: a payment agent and a marketing chatbot in the same tier means the tiering is not working. Re-tier against customer impact, autonomy, volume and reversibility, with challenge of every Tier 2. |
+      | Logging and monitoring | Partly met (52.4%) | Move the remaining agents onto structured logging, starting with the highest-risk. |
+      | SM&CR accountability | Partly met | Map each agent to an accountable owner and make sure the senior manager's responsibilities are specific enough to evidence. |
+      | Documented framework | Partly met | Review and update; a 26-month-old framework is unlikely to reflect current agents, guidance or the bank's own changes. |
+
+      **(c)** The inventory, because nothing else can be applied to agents the bank does not know about: they cannot be tiered, logged, monitored or assigned an owner. The chapter's point is that if AI systems are not inventoried, they cannot be governed. Seven unknown agents is also a sign of shadow AI, which suggests governance is being bypassed.
+    references:
+      - "GOV-15 §Immediate Actions"
+      - "GOV-15 §Gap Analysis"
+
+  - id: gov-15-ex4
+    type: scenario
+    title: "Build a horizon-scanning register you can defend"
+    level: advanced
+    minutes: 40
+    prompt: |
+      You run regulatory horizon scanning for a UK bank's AI governance team. The bank has a subsidiary in Ireland that offers consumer loans, and its group-wide customer service agent also answers questions from customers in the EU.
+
+      Design the register you will maintain. Then complete entries for these four items. The descriptions below are as stated in a book chapter written in December 2026; **you have not yet checked them against primary sources**.
+
+      1. New UK operational incident and third-party reporting rules applying from 18 March 2027.
+      2. The EU AI Act's high-risk obligations for Annex III systems, which the chapter says include creditworthiness assessment of natural persons, postponed to 2 December 2027.
+      3. The EU AI Act's transparency obligation (Article 50) to tell people they are interacting with an AI system, which the chapter says already applies.
+      4. A planned ICO consultation on a statutory code of practice on AI and automated decision-making.
+
+      For each entry give: what you would check and where, which of the bank's agents or functions it affects, the owner, the first action, and when you would review the entry next.
+    hints:
+      - "A register entry should distinguish what a secondary source says from what you have confirmed in the primary source."
+      - "Consider which items depend on whether the system is used in the EU and in what role (provider or deployer)."
+    answer: |
+      **Register design.** Fields should include: item; source type (primary or secondary); primary source reference and link; status (in force, scheduled, consultation, stated intention, speculation); key date(s) as confirmed in the primary source; date last verified and by whom; scope test (does it apply to us, and why); affected agents and functions; owner; impact rating; actions with due dates; next review date. The chapter recommends quarterly horizon scanning, continuous monitoring of developments and at least semi-annual gap analysis.
+
+      **Entries (marking guide):**
+
+      1. *UK incident and third-party reporting.* Check the final FCA and PRA policy statements and rules. Affects all AI agents whose failure could be an operational incident, and third-party arrangements with LLM providers. Owner: operational resilience or incident management, with third-party risk. First action: map AI incident records and provider arrangements to the reporting requirements, so a reportable AI incident can be reported on time. Review: monthly until the rules apply.
+      2. *EU AI Act Annex III.* Check the consolidated Act and the amending regulation in the Official Journal for the exact scope and date. Affects any credit decisioning AI used by the Irish subsidiary for consumers. Owner: EU subsidiary's compliance function with group model risk. First action: inventory AI used in creditworthiness assessment in the EU and determine whether the bank is provider, deployer or both, because the Act places duties on deployers as well as providers. Review: quarterly, and on any implementation guidance or standards.
+      3. *Article 50 transparency.* Check the Act text and any Commission guidance. Affects the customer service agent where it interacts with people in the EU. Owner: group customer channels with EU compliance. First action: confirm AI disclosure at the start of interactions for EU users (good practice for UK users too). Review: quarterly.
+      4. *ICO statutory code.* Check the ICO's published plans and consultation page. Affects any agent involved in automated decisions about individuals. Owner: DPO. First action: prepare to respond to the consultation; compare current ADM practice with existing ICO guidance. Review: quarterly, and when the consultation opens.
+
+      A strong answer treats every date above as unverified until checked in the primary source, records who verified it and when, and does not let a book (including this one) be the source of record.
+    references:
+      - "GOV-15 §EU AI Act"
+      - "GOV-15 §Expected UK Developments"
+      - "GOV-15 §Regulatory Horizon Scanning"
+      - "GOV-15 §Near-Term Actions"
+
+  - id: gov-15-ex5
+    type: reflection
+    title: "Could you demonstrate compliance tomorrow?"
+    level: practitioner
+    minutes: 30
+    prompt: |
+      The chapter's preparedness questions are:
+
+      - What would you need to change if prescriptive AI regulations were introduced?
+      - Could you demonstrate compliance to a regulator tomorrow, or would you need time to prepare?
+      - Are you investing in capabilities (explainability, monitoring, documentation) that future requirements will demand?
+
+      Answer them for your firm (or one you know well). Imagine a supervisor writes tomorrow asking for your AI agent inventory, the governance framework, and evidence of how one named agent is controlled and monitored, with a two-week deadline. List what you could send on day one, what would take the two weeks, and what you could not produce at all.
+    answer: |
+      A strong answer covers:
+
+      - A concrete, honest triage into "day one", "two weeks" and "cannot produce", with the reasons (for example, inventory exists but is incomplete; control evidence exists for platform agents only; no outcome data for older agents).
+      - A link from each gap to the chapter's immediate actions (inventory, tiering, logging and monitoring, SM&CR accountability, documented framework) and to the evidence hierarchy: automated, contemporaneous evidence can be produced quickly; reconstructed evidence is slow and weak.
+      - A view on which capabilities would need to change under a prescriptive scenario (formal validation, heavier documentation, possibly certification) and which already transfer.
+      - Planned investment that would be worthwhile under any scenario, rather than waiting for final rules.
+      - Who would own the response, and whether the accountable senior manager could stand behind it.
+    references:
+      - "GOV-15 §Questions for Governance Teams"
+      - "GOV-15 §Acting Now"
+      - "GOV-15 §Scenario Planning"

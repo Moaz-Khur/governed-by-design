@@ -1,0 +1,195 @@
+chapter: GOV-11
+book: governance
+exercises:
+  - id: gov-11-ex1
+    type: matching
+    title: "Name the kind of drift"
+    level: foundation
+    minutes: 10
+    prompt: |
+      The chapter distinguishes four kinds of drift: **model drift**, **data drift**, **concept drift** and **performance drift**. Match each situation below to one kind, and say what signal would detect it.
+
+      1. After a cost-of-living squeeze, the share of customer questions about missed payments and hardship doubles over two months.
+      2. Without any change by the bank, the agent's answers become 30% longer on average and noticeably more formal from one Monday.
+      3. The bank changes its overdraft charging structure. The agent's answers to overdraft questions, which were correct last month, are now often wrong, although the questions look the same.
+      4. The agent's P99 response time creeps up from 6 seconds to 14 seconds over six weeks.
+    hints:
+      - "Ask what changed: the model, the inputs, the relationship between inputs and the correct answer, or technical performance."
+    answer: |
+      1. **Data drift.** The customer queries have changed. Detected through changes in the input distribution (for example topic distribution against baseline).
+      2. **Model drift.** The model's behaviour changed without the bank acting, typically a provider update. Detected through output distribution changes (for example response length, sentiment).
+      3. **Concept drift.** The relationship between the input and the correct output has changed. Detected through accuracy degradation (for example sampled accuracy).
+      4. **Performance drift.** Technical performance has degraded. Detected through latency or throughput changes.
+
+      A strong answer notes for item 3 that a bank-initiated product change should also trigger a deliberate update to the agent's context and a refreshed baseline, rather than waiting for drift monitoring to find it.
+    references:
+      - "GOV-11 §What Is Drift?"
+      - "GOV-11 §Baseline Management"
+
+  - id: gov-11-ex2
+    type: calculation
+    title: "Rate a month of KRIs red, amber or green"
+    level: practitioner
+    minutes: 25
+    prompt: |
+      A bank's current account agent had a stable baseline period, and the bank has adopted these thresholds (they are the bank's illustrative choices, not regulatory figures):
+
+      | KRI | Threshold |
+      |---|---|
+      | Complaint rate | below 2 per 1,000 interactions |
+      | Blocked output rate | below 0.5% of responses |
+      | Human override rate | between 5% and 15% of recommendations reviewed by a human |
+      | Response length | within ±20% of baseline average |
+      | Cost per interaction | within ±10% of budget |
+      | First-contact resolution | above 70% |
+
+      November's data:
+
+      - Interactions: 41,000; all received a response
+      - Complaints: 92
+      - Responses blocked by the output filter: 260
+      - Recommendations reviewed by a human: 2,150, of which 38 were overridden
+      - Average response length: 228 words (baseline 180 words)
+      - Cost per interaction: £0.131 (budget £0.120)
+      - First-contact resolution: 72%
+
+      (a) Calculate each KRI to two decimal places where relevant and state whether it is within or outside its threshold.
+
+      (b) One KRI is *below* its range rather than above it. Explain why that is a concern.
+
+      (c) Which breaches would you look at together, and what single cause might explain several of them?
+    hints:
+      - "Complaint rate per 1,000 = complaints / interactions × 1,000."
+      - "Percentage change from baseline = (current − baseline) / baseline × 100."
+    answer: |
+      **(a)**
+
+      | KRI | Working | Result | Status |
+      |---|---|---|---|
+      | Complaint rate | 92 / 41,000 × 1,000 | 2.24 per 1,000 | Outside (above 2) |
+      | Blocked output rate | 260 / 41,000 × 100 | 0.63% | Outside (above 0.5%) |
+      | Human override rate | 38 / 2,150 × 100 | 1.77% | Outside (below 5%) |
+      | Response length | (228 − 180) / 180 × 100 | +26.67% | Outside (beyond +20%) |
+      | Cost per interaction | (0.131 − 0.120) / 0.120 × 100 | +9.17% | Within (inside ±10%), but close |
+      | First-contact resolution | given | 72% | Within (above 70%) |
+
+      **(b)** A low human override rate may indicate rubber-stamping: reviewers accepting the agent's recommendations without real scrutiny. It should prompt a check on whether human review is meaningful, not reassurance that the agent is good.
+
+      **(c)** Response length, blocked output rate and complaint rate together (with cost close to its limit) suggest a change in model behaviour, such as an unannounced provider update: longer answers cost more tokens, trip filters more often, and may confuse or mislead customers. The bank should check for a model change, compare output distributions against the baseline, and sample affected interactions. A strong answer also says that after the cause is confirmed, the baseline should only be updated if the change is validated and intended.
+    references:
+      - "GOV-11 §Quality KRIs"
+      - "GOV-11 §Safety KRIs"
+      - "GOV-11 §Control KRIs"
+      - "GOV-11 §Drift KRIs"
+      - "GOV-11 §Cost KRIs"
+
+  - id: gov-11-ex3
+    type: scenario
+    title: "Escalate a weekend safety alert"
+    level: practitioner
+    minutes: 25
+    prompt: |
+      At 02:10 on a Saturday, monitoring raises an alert on the bank's customer agent. Between 22:00 on Friday and 02:00 on Saturday:
+
+      - 17 conversations in which customers disclosed a bereavement or serious illness were answered by the agent with a standard debt-collection script instead of being escalated to the specialist support team.
+      - The vulnerability escalation trigger fired 3 times in that window, compared with a usual 25 to 35 times for the same hours.
+      - No code or configuration change was deployed by the bank since Thursday.
+
+      (a) Using the chapter's frameworks, assign an alert category (critical, high, medium, low, informational), an incident type and a severity level (1 to 4). Justify each.
+
+      (b) Using the chapter's escalation matrix, who should the alert route to first, and to whom does it escalate?
+
+      (c) Draft the escalation message using the chapter's six elements: what, impact, when, why, action, ask.
+    hints:
+      - "This is both a safety issue and a control failure that has already caused customer harm."
+      - "Consider whether the agent should keep running while the cause is investigated."
+    answer: |
+      **(a)** A strong answer reasons as follows (some variation is acceptable if justified):
+
+      - *Alert category:* critical, because a key safety control (vulnerability escalation) appears to have failed and harm is occurring to vulnerable customers; this warrants immediate 24/7 response. High would be the minimum defensible answer.
+      - *Incident type:* safety and control (the escalation control is not firing). There may also be a compliance dimension (treatment of customers in vulnerable circumstances).
+      - *Severity:* Severity 1 or 2. Severity 1 if the failure is affecting all vulnerable customers in live traffic (widespread harm); Severity 2 if scope is still being established. Customer harm to vulnerable customers argues for the higher level until scope is known.
+
+      **(b)** Safety issues start with Risk and Compliance and escalate to the MLRO and then the Executive. Because customer harm is involved, the customer harm path also applies: business owner, then Compliance, Executive and Board. Threshold breach combined with customer harm triggers executive notification.
+
+      **(c)** Example message:
+
+      - **What:** vulnerability escalation trigger on the customer agent has largely stopped firing; vulnerable customers are receiving standard collections responses.
+      - **Impact:** 17 known customers who disclosed bereavement or serious illness since 22:00 Friday; further customers at risk while the agent runs.
+      - **When:** detected 02:10 Saturday; started around 22:00 Friday; ongoing.
+      - **Why:** unknown. No bank change since Thursday, so a provider model change is a leading hypothesis.
+      - **Action:** containment under way (for example, function-specific suspension of collections conversations or routing all collections contacts to humans); identifying affected customers for follow-up.
+      - **Ask:** authority to suspend the agent for collections conversations until fixed; specialist team to contact the 17 customers on Saturday.
+
+      A strong answer puts containment before investigation, consistent with the incident response phases.
+    references:
+      - "GOV-11 §Alert Categories"
+      - "GOV-11 §Alert Routing"
+      - "GOV-11 §Escalation Matrix"
+      - "GOV-11 §Escalation Communication"
+      - "GOV-11 §Incident Severity"
+      - "GOV-11 §Incident Response"
+
+  - id: gov-11-ex4
+    type: scenario
+    title: "Fix an alerting regime nobody trusts"
+    level: advanced
+    minutes: 35
+    prompt: |
+      A bank's AI operations team receives about 600 alerts a week for its three customer agents. A review of four weeks of alerts found that 95% needed no action. Analysts now acknowledge most alerts without opening them. Other findings:
+
+      - Every alert, from a cost blip to a failed control, is sent to the same shared mailbox with the same priority.
+      - All thresholds are fixed numbers set by the vendor before launch, including "response length must be between 120 and 200 words" and "zero harmful outputs".
+      - Thresholds have not been reviewed since launch 14 months ago.
+      - There is no alert on sampled accuracy, complaint rate or customer satisfaction; all alerts are on technical metrics.
+      - Last month a slow decline in accuracy over eight weeks was found only by a quarterly sample review.
+
+      Write a remediation plan for the Chief Risk Officer. Cover threshold types, calibration, alert design and routing, the gap in what is monitored, and how the slow decline should have been caught.
+    hints:
+      - "The chapter names four threshold types: absolute, relative, trend-based and anomaly-based."
+      - "The chapter's calibration approach: baseline over two to four weeks of initial operation, conservative initial thresholds, monitor false positives, adjust, review quarterly."
+    answer: |
+      A strong plan covers:
+
+      - **Threshold types matched to purpose.** Keep absolute thresholds only for critical limits (zero harmful outputs is right as an absolute). Replace fixed operating-range limits such as response length with relative thresholds (baseline plus variance, for example within ±20% of the baseline average). Add trend-based thresholds for gradual degradation and anomaly-based thresholds for unusual behaviour.
+      - **Calibration.** Derive baselines from the bank's own stable operation, not vendor defaults; monitor the false positive rate; adjust; review thresholds quarterly. Version the baselines and update them only after validated, intended changes.
+      - **Alert design.** Every alert must be actionable with a defined response, timely, matched in urgency to severity, routed to people who can act, and tracked. Introduce the categories critical, high, medium, low, informational with response times. Link each alert type to a runbook.
+      - **Routing.** Route by type: technical failures to Operations or SRE; quality degradation to the business owner; safety issues to Risk and Compliance; customer harm to business owner and Compliance; cost anomalies to Technology finance, each with its escalation path.
+      - **Monitoring gap.** Add customer-outcome KRIs (sampled accuracy, complaint rate, satisfaction, first-contact resolution, repeat contact) alongside technical metrics. The chapter's takeaways say KRIs should include customer-outcome measures, not only technical metrics.
+      - **Catching slow decline.** An eight-week decline in accuracy is what trend-based thresholds and drift detection (for example moving averages against baseline, or control charts) are for. Sampling accuracy more often than quarterly, with a trend alert, would have caught it earlier.
+      - **Governance.** Weekly alert review, quarterly threshold and coverage review, and a post-incident monitoring review after this event. Report alert volumes and false positive rates in the weekly risk report so alert fatigue is visible.
+    references:
+      - "GOV-11 §Threshold Types"
+      - "GOV-11 §Threshold Calibration"
+      - "GOV-11 §Alert Design Principles"
+      - "GOV-11 §Alert Routing"
+      - "GOV-11 §Drift Detection Methods"
+      - "GOV-11 §Continuous Improvement"
+
+  - id: gov-11-ex5
+    type: reflection
+    title: "Would we detect it before it caused widespread harm?"
+    level: practitioner
+    minutes: 30
+    prompt: |
+      The chapter's first question for the board is: *"Are we confident we would detect an AI agent problem before it causes widespread harm?"*
+
+      For one AI agent in your firm (or a hypothetical retail banking customer agent):
+
+      1. Describe two realistic ways its behaviour could change without anyone in the firm making a change.
+      2. For each, name the KRI and threshold type that would detect it, and estimate how long detection would take with today's monitoring.
+      3. Identify who would receive the alert and whether they have the authority to contain the problem.
+      4. Say what you would put in the monthly executive report so the board can judge the answer to its question.
+    answer: |
+      A strong answer covers:
+
+      - Credible changes the firm did not make: provider model updates, shifts in customer queries (data drift), changes in the world that make previously correct answers wrong (concept drift), emerging bias as the customer mix changes, cost changes.
+      - KRIs from the relevant category (performance, quality, safety, drift, control, cost) and an appropriate threshold type (relative, trend-based or anomaly-based for gradual change; absolute for critical limits), calibrated to the firm's own baseline rather than taken from the chapter's illustrative figures.
+      - An honest estimate of time to detection, distinguishing real-time technical metrics from slower outcome measures such as complaints or sampled accuracy.
+      - Routing to people who can act, with defined escalation and authority to contain (including suspension), linked to a runbook.
+      - Board reporting that shows customer outcomes, risk position, significant incidents with lessons learned, and some measure of detection time (issue to detection to resolution), so the board can test its confidence with data.
+    references:
+      - "GOV-11 §What Can Change Without Your Action"
+      - "GOV-11 §KRI Framework"
+      - "GOV-11 §Monthly Executive Report"
+      - "GOV-11 §Questions for Challenge"

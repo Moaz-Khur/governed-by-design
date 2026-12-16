@@ -1,0 +1,195 @@
+chapter: GOV-3
+book: governance
+exercises:
+  - id: gov-3-ex1
+    type: matching
+    title: "Which line of defence does this?"
+    level: foundation
+    minutes: 10
+    prompt: |
+      Assign each activity to the **first line** (business and technology teams that build and run the agent), **second line** (Risk and Compliance) or **third line** (Internal Audit). Then pick out the **two** activities that describe a line overstepping its role, and say why.
+
+      1. Monitoring the payment agent's escalation rate every day and raising an incident when it spikes.
+      2. Setting the firm's AI risk appetite and translating it into operational guidance.
+      3. Testing whether the AI governance framework itself is adequate, and reporting to the Audit Committee.
+      4. Suspending the agent at 02:00 after it starts giving wrong balances, without waiting for a committee.
+      5. Specifying the compliance controls an agent must have before go-live.
+      6. The Compliance function rewriting the agent's prompts to fix a tone problem it spotted.
+      7. Including AI agents in the audit universe and building AI-specific audit methodology.
+      8. The Risk function taking day-to-day decisions on which customer queries the agent should answer.
+      9. Maintaining documentation and evidence that the agent's controls are operating.
+    hints:
+      - "The second line sets the framework and challenges; it does not build, operate or own customer outcomes."
+    answer: |
+      - 1: First line (day-to-day monitoring and escalation).
+      - 2: Second line (Risk sets appetite).
+      - 3: Third line.
+      - 4: First line. The first line must have authority to shut an agent down in an emergency without committee approval.
+      - 5: Second line (Compliance defines control requirements; the first line implements them).
+      - 6: **Overstep.** The second line does not build or operate agents. Compliance should raise the issue and require a fix; the first line makes the change.
+      - 7: Third line.
+      - 8: **Overstep.** The second line does not make day-to-day operational decisions or own customer outcomes. It sets boundaries through appetite and policy; the first line operates within them.
+      - 9: First line.
+
+      The chapter warns that confusion about these boundaries creates dysfunction: if the second line operates the agent, nobody independent is left to challenge it.
+    references:
+      - "GOV-3 §Applying the Model"
+      - "GOV-3 §First Line Responsibilities"
+      - "GOV-3 §Second Line Responsibilities"
+      - "GOV-3 §Third Line Responsibilities"
+
+  - id: gov-3-ex2
+    type: calculation
+    title: "Read the governance metrics dashboard"
+    level: foundation
+    minutes: 15
+    prompt: |
+      A firm uses these illustrative governance metrics (the targets are the firm's own, not regulatory thresholds):
+
+      | Metric | Target | Escalation trigger |
+      |---|---|---|
+      | Deployment cycle time | under 8 weeks (Tier 3), under 16 weeks (Tier 2) | more than 2 x target |
+      | Governance review turnaround | under 5 business days | more than 10 days |
+      | Open governance actions | under 20 | more than 50 |
+      | AI incidents within appetite | 100% | any incident outside appetite |
+      | Audit findings on AI | reducing trend | increasing trend |
+
+      This quarter's data:
+
+      - Tier 3 deployments completed in 6, 9 and 17 weeks.
+      - Tier 2 deployments completed in 14, 30 and 33 weeks.
+      - Average governance review turnaround: 7 business days.
+      - Open governance actions at quarter end: 48.
+      - AI incidents: 23 in total, of which 22 were within appetite.
+      - Audit findings on AI in the last three annual audits: 4, then 6, then 9.
+
+      For each item, classify it as **on target**, **missed target but below trigger**, or **escalate**. Show the trigger values you used.
+    hints:
+      - "Work out the trigger values first: 2 x 8 and 2 x 16 weeks."
+      - "Turn the incident count into a percentage."
+    answer: |
+      Trigger values: Tier 3 escalates above **16 weeks** (2 x 8); Tier 2 escalates above **32 weeks** (2 x 16).
+
+      | Item | Result | Classification |
+      |---|---|---|
+      | Tier 3: 6 weeks | under 8 | On target |
+      | Tier 3: 9 weeks | over 8, not over 16 | Missed target, below trigger |
+      | Tier 3: 17 weeks | over 16 | **Escalate** |
+      | Tier 2: 14 weeks | under 16 | On target |
+      | Tier 2: 30 weeks | over 16, not over 32 | Missed target, below trigger |
+      | Tier 2: 33 weeks | over 32 | **Escalate** |
+      | Review turnaround: 7 days | over 5, not over 10 | Missed target, below trigger |
+      | Open actions: 48 | over 20, not over 50 | Missed target, below trigger |
+      | Incidents: 22/23 = 95.7% within appetite | one incident outside appetite | **Escalate** |
+      | Audit findings: 4, 6, 9 | increasing trend | **Escalate** |
+
+      Four items escalate. A good answer also notes that the incident outside appetite is the most serious: the cycle-time metrics show governance is slowing delivery, but the incident shows a risk outcome the board said it would not accept.
+    references:
+      - "GOV-3 §Governance Metrics"
+
+  - id: gov-3-ex3
+    type: scenario
+    title: "Tier three agents and route them for approval"
+    level: practitioner
+    minutes: 25
+    prompt: |
+      A firm uses a three-tier scheme:
+
+      - **Tier 1:** autonomous decisions with significant customer or financial impact. Full governance.
+      - **Tier 2:** supports decisions with moderate impact, or requires human approval. Standard governance.
+      - **Tier 3:** provides information or automation with low customer impact. Proportionate governance.
+
+      Its approval authorities are: Tier 3 deployment, AI Governance Forum; Tier 2 deployment, AI Governance Forum with CRO sign-off; Tier 1 deployment, Risk Committee; material change to a deployed agent, AI Governance Forum; suspension, accountable SMF immediately and the Forum if sustained.
+
+      Using the factors customer impact, autonomy, scale, customer type, reversibility and regulatory sensitivity, assign a tier and an approval route to each:
+
+      1. A branch-information agent answering questions on opening hours and branch services for the public.
+      2. A mortgage pre-assessment agent that gathers income and outgoings from retail applicants and produces an affordability summary; a human underwriter reviews every case and makes the decision.
+      3. A payments agent that executes retail customers' payments of up to £10,000 to new payees without a human step, at about 50,000 payments a week.
+
+      Then answer: the payments agent (3) is live and, late on a Sunday, starts sending payments to the wrong payee. Who can suspend it, and must they wait for the Forum?
+    hints:
+      - "Look at autonomy and reversibility first: a payment to a wrong new payee may be hard to recover."
+      - "Tiers are the firm's design choice, not set by regulation, but they must be applied consistently."
+    answer: |
+      1. **Tier 3.** Informational only, no financial decision, easily corrected, low regulatory sensitivity. Approval: **AI Governance Forum**.
+      2. **Tier 2.** Moderate to high customer impact (mortgage affordability), retail customers and some regulatory sensitivity, but a human makes every decision. Approval: **AI Governance Forum with CRO sign-off**. A strong answer adds that the human review must be genuine, or the agent drifts towards Tier 1 in practice.
+      3. **Tier 1.** Autonomous execution, financial impact, high volume, retail customers, payments to new payees are hard to reverse, and fraud/APP-scam sensitivity is high. Approval: **Risk Committee**.
+
+      Suspension: the **accountable SMF can suspend it immediately**. They should not wait for the Forum; the Forum's role is the sustained decision (whether it stays suspended, and on what terms it returns). The first line must have authority to shut down an agent without committee approval in an emergency. The process should be designed and tested so someone with that authority can be reached out of hours.
+    references:
+      - "GOV-3 §Proportionality in Practice"
+      - "GOV-3 §Tier Definitions"
+      - "GOV-3 §Approval Authority"
+      - "GOV-3 §First Line Responsibilities"
+
+  - id: gov-3-ex4
+    type: scenario
+    title: "Is this proposal within risk appetite?"
+    level: advanced
+    minutes: 30
+    prompt: |
+      A firm's board has approved this AI risk appetite statement:
+
+      > "The firm has appetite to deploy AI agents in customer service contexts where all actions affecting customer finances require human approval, customers can escalate to humans at any point, AI agent errors can be corrected within 24 hours without material customer detriment, and monitoring detects anomalous behaviour within 15 minutes. The firm has no appetite for AI agents providing regulated advice without human validation."
+
+      Decide whether each proposal is **within appetite**, **outside appetite**, or **ambiguous (statement needs refining)**, and give your reasoning:
+
+      - **(a)** An agent that explains balances and recent transactions. There is an "ask a person" button on every screen. Anomaly alerts fire within 10 minutes. It takes no actions.
+      - **(b)** An agent that gives retail customers personal recommendations on whether to transfer their pension. A compliance officer reviews a 5% sample of conversations the following week.
+      - **(c)** A payments agent where a human approves every payment before it is sent, but quality monitoring is a daily batch report produced at 07:00.
+      - **(d)** A lost-card agent that freezes the customer's card the moment they ask, with no human step. Unfreezing is instant via the app.
+
+      Finally, propose one amendment to the statement that would resolve any ambiguity you found.
+    hints:
+      - "Test each proposal against every clause, not just the obvious one."
+      - "Is a sample reviewed after the event the same as human validation?"
+    answer: |
+      - **(a) Within appetite.** No actions affecting finances, escalation available at any point, detection within 15 minutes (10), and errors in explanations are correctable.
+      - **(b) Outside appetite.** Personal recommendations on a pension transfer are regulated advice. A 5% sample reviewed a week later is not human validation of the advice each customer receives; 95% of customers get unvalidated advice. The board has said it has **no** appetite for this.
+      - **(c) Outside appetite.** The human-approval clause is met, but monitoring does not detect anomalous behaviour within 15 minutes; a daily batch report could leave a problem undetected for up to a day. Fix the monitoring, or the proposal does not fit.
+      - **(d) Ambiguous.** Freezing a card is an action affecting customer finances (the customer cannot spend), so read literally it needs human approval. But it is customer-requested, protective and instantly reversible, and adding a human step would increase harm (fraud during the delay). This exposes a gap in the statement, not a problem with the proposal.
+
+      Possible amendment: "...where all actions affecting customer finances require human approval, **except customer-initiated protective actions that the customer can reverse immediately (such as card freezes), which are listed in the AI action register approved by the AI Governance Forum**..."
+
+      The wider lesson: a specific statement enables quick decisions, but it should be tested against real proposals and refined. Silence or literal over-reach on a dimension creates debate during projects.
+    references:
+      - "GOV-3 §Defining AI Risk Appetite"
+      - "GOV-3 §Risk Appetite Dimensions"
+
+  - id: gov-3-ex5
+    type: reflection
+    title: "Build a reasonable-steps file for an AI agent"
+    level: practitioner
+    minutes: 30
+    prompt: |
+      You support a senior manager who is accountable for an AI agent in your organisation (or a hypothetical retail payment agent). Under SM&CR's duty of responsibility, a regulator can act against a senior manager where a breach occurs in their area and they did not take the steps someone in their position could reasonably be expected to take.
+
+      Draft the contents list of a "reasonable steps file" for this senior manager, organised under three headings: **before deployment**, **during operation**, and **when problems occur**. For each item, name the actual document, report or record that would sit in the file and who produces it. Then identify which item your organisation would find hardest to produce today.
+    hints:
+      - "Contemporaneous evidence matters: a note written after the incident carries less weight than minutes taken at the time."
+    answer: |
+      A strong answer covers:
+
+      **Before deployment**
+      - Evidence the senior manager understood the agent's capabilities and limitations (briefing note, attendance at a demonstration, questions recorded).
+      - Risk assessment and tier assignment, with approval record from the right body.
+      - Control specification and validation sign-off showing controls were in place before go-live.
+      - Statement of Responsibilities wording that covers the agent.
+
+      **During operation**
+      - Regular management information on the agent's performance and customer outcomes, with evidence it was read (minutes, actions).
+      - Incident and near-miss reviews.
+      - Confirmation that monitoring is functioning (for example, periodic test of alerts).
+      - Records of challenge: questions asked and how they were followed up.
+
+      **When problems occur**
+      - Timeline of prompt remedial action (including suspension if needed).
+      - Escalation records.
+      - Documented decisions with reasons.
+      - Lessons-learned actions and evidence they were implemented.
+
+      Strong answers note that the evidence should be generated as part of normal operation (ideally automatically) rather than assembled after an incident, and give an honest view of the hardest item, often "evidence the senior manager actually understood the limitations" or "MI that shows customer outcomes rather than technical metrics".
+    references:
+      - "GOV-3 §The Reasonable Steps Defence"
+      - "GOV-3 §Statement of Responsibilities Updates"

@@ -1,0 +1,194 @@
+chapter: GOV-6
+book: governance
+exercises:
+  - id: gov-6-ex1
+    type: matching
+    title: "Sort the due diligence questions"
+    level: foundation
+    minutes: 10
+    prompt: |
+      Due diligence on an LLM provider should cover five domains: **security**, **data handling**, **resilience**, **model governance**, and **financial and operational**. Assign each question to one domain.
+
+      1. Are customer prompts used to train or improve the provider's models?
+      2. How does the provider notify customers before a model version changes or is retired?
+      3. What has the provider's actual availability been over the last 12 months, against its SLA?
+      4. Does the provider hold a current SOC 2 Type II report and ISO/IEC 27001 certificate?
+      5. Is the provider financially stable, and how dependent is it on a few large customers?
+      6. In which countries are prompts and responses processed and stored?
+      7. How often is penetration testing carried out, by whom, and on what scope?
+      8. What safety and alignment testing does the provider do before releasing a model?
+      9. Does the provider have multi-region failover, and can we use it?
+      10. Can we have our data deleted on request, and who else (sub-processors) handles it?
+    hints:
+      - "Data handling is about what happens to our data; model governance is about how the provider manages the model itself."
+    answer: |
+      - Security: 4, 7
+      - Data handling: 1, 6, 10
+      - Resilience: 3, 9
+      - Model governance: 2, 8
+      - Financial and operational: 5
+
+      Note on 1: training-data use is listed under data handling (what happens to our data). It also has a model governance angle (training data governance affects bias and IP risk), so accept model governance if the reader explains the overlap.
+    references:
+      - "GOV-6 §What to Assess"
+
+  - id: gov-6-ex2
+    type: calculation
+    title: "Concentration metrics and escalation triggers"
+    level: practitioner
+    minutes: 20
+    prompt: |
+      A bank runs 12 AI agents:
+
+      | Provider | Agents | Annual business value supported |
+      |---|---|---|
+      | Provider A (hosted LLM) | 8 | £42m |
+      | Provider B (hosted LLM) | 3 | £9m |
+      | Self-hosted open-weight model | 1 | £1m |
+
+      Provider B runs on the same cloud provider and region as Provider A.
+
+      Its illustrative escalation triggers are: provider outage exceeding **four hours** (activate contingency and assess impact); pricing change exceeding **20%** (assess alternatives and negotiate).
+
+      This quarter:
+
+      - Provider A raised its price from £6.00 to £7.50 per million tokens and had one outage of 3 hours 50 minutes.
+      - Provider B raised its price from £10.00 to £11.80 per million tokens and had one outage of 4 hours 10 minutes.
+
+      1. Calculate the provider dependency percentage (share of agents) and the share of business value for each provider.
+      2. Calculate each price change as a percentage and say which triggers fire, for price and for outage.
+      3. In two or three sentences, explain why having two hosted providers may give less protection than the agent counts suggest.
+    hints:
+      - "Percentage change = (new - old) / old."
+      - "Total business value is £52m."
+    answer: |
+      1. Dependency and value:
+         - Provider A: 8 / 12 = **66.7%** of agents; £42m / £52m = **80.8%** of value.
+         - Provider B: 3 / 12 = **25.0%** of agents; £9m / £52m = **17.3%** of value.
+         - Self-hosted: 1 / 12 = **8.3%** of agents; £1m / £52m = **1.9%** of value.
+      2. Triggers:
+         - Provider A price: (7.50 - 6.00) / 6.00 = **25%**: **trigger fires** (above 20%).
+         - Provider B price: (11.80 - 10.00) / 10.00 = **18%**: no trigger.
+         - Provider A outage 3h50m: below four hours, **no trigger**, though close.
+         - Provider B outage 4h10m: **trigger fires**: activate contingency and assess impact.
+      3. Provider A alone supports about four-fifths of business value, so the bank is highly concentrated even though it has "two providers". And because Provider B runs on the same cloud provider and region, a cloud-region outage could take out both at once: the diversification is partly illusory. The concentration assessment should look at shared dependencies, not just provider names.
+
+      Strong answers also note that the near-miss on Provider A's outage is worth reporting, and that "revenue at risk" and "recovery time if the provider fails" are the more useful board metrics.
+    references:
+      - "GOV-6 §Concentration Risk Reporting"
+      - "GOV-6 §Escalation Triggers"
+      - "GOV-6 §Assessing Your Concentration"
+
+  - id: gov-6-ex3
+    type: scenario
+    title: "\"Our cloud provider is a designated CTP, so we can relax\""
+    level: practitioner
+    minutes: 20
+    prompt: |
+      Your bank reaches its LLM through a large cloud platform. The provider of that platform has been designated by HM Treasury as a **critical third party** (CTP) under the regime introduced by the Financial Services and Markets Act 2023.
+
+      At the third-party risk committee, the Head of Procurement proposes:
+
+      > "Now that the regulators oversee our cloud provider directly, we can drop our own due diligence on the AI service to a light annual check and stop running exit drills."
+
+      Write a short response (about 200 words) explaining whether you agree and what the bank should still do. Do not rely on knowing which firms have been designated.
+    hints:
+      - "What does the CTP regime oversee, and what does it not cover?"
+      - "Is the cloud platform the same thing as the model you reach through it?"
+    answer: |
+      A strong response **disagrees** and covers:
+
+      - The CTP regime oversees the resilience of the **designated services** the CTP provides to the UK financial sector. It is not a certification of the provider and does not cover every service it sells.
+      - Designation **does not reduce the bank's own responsibility** for managing the risks in its third-party arrangements. Accountability for outcomes stays with the firm.
+      - The **model** reached through the platform may come from a different developer, and the bank needs its own due diligence on the model, the platform terms that govern it, and the data flows (where prompts go, retention, training use, sub-processors).
+      - Material arrangements still need proportionate due diligence, contractual protections, ongoing monitoring, concentration assessment and **tested exit plans**. Exit drills test the bank's ability to leave; nothing in designation provides that.
+      - Concentration risk may even increase: many firms depend on the same few platforms.
+
+      A strong answer may add that the list of designations is changing, so the committee should check the current position rather than rely on a past list.
+    references:
+      - "GOV-6 §The Critical Third Parties Regime"
+      - "GOV-6 §Exit Drills"
+      - "GOV-6 §Why LLM Providers Are In Scope"
+
+  - id: gov-6-ex4
+    type: scenario
+    title: "Click-through terms for a Tier 1 agent"
+    level: advanced
+    minutes: 35
+    prompt: |
+      The business wants to use an AI-native provider's API for a Tier 1 retail payment agent. The only terms available at the current access level are click-through terms, which say:
+
+      - The provider may update or replace models at any time without notice.
+      - Prompts and responses are retained for 30 days for abuse monitoring, in the United States.
+      - Customers may review the provider's certifications; there is no right of audit.
+      - Sub-processors are listed on the provider's website; changes are posted there.
+      - Liability is capped at the fees paid in the previous 12 months.
+      - Either party may terminate on 90 days' notice.
+      - No exit assistance is provided.
+
+      Write a recommendation for the third-party risk committee that:
+
+      1. Identifies the three terms that matter most for this use, and why.
+      2. Says what the bank should try to obtain, and through what route.
+      3. For terms that cannot be changed, describes compensating controls and how residual risk is documented.
+      4. Gives a clear recommendation: proceed, proceed with conditions, or choose differently.
+    hints:
+      - "The chapter suggests starting with enterprise-tier access, focusing negotiation on the highest-priority provisions, and considering provider choice based on terms as well as capability."
+      - "Data going to the US triggers the UK GDPR transfer rules, which are covered in the privacy chapter."
+    answer: |
+      A strong recommendation covers:
+
+      **1. Most important terms** (reasonable choices accepted with reasons):
+      - **Model changes without notice**: for a Tier 1 payment agent, an unannounced model change can alter behaviour overnight. Model change notification is essential.
+      - **No exit assistance / 90-day termination**: the provider can leave on 90 days' notice and offers no help, so exit planning must cover a forced exit.
+      - **Data retention and location**: retention of customer data in the US needs a valid transfer mechanism and UK GDPR processor terms; certification review only (no audit) weakens assurance on how that data is handled.
+
+      **2. What to obtain**: move to **enterprise-tier** access where terms are more negotiable; prioritise model change notification (and version pinning if offered), data processing terms meeting UK GDPR, sub-processor notification, incident notification and exit assistance. Consider reaching the same model through a cloud platform whose enterprise agreement is more negotiable.
+
+      **3. Compensating controls for residual risk**: standing regression and adversarial test suite run on any detected model change; intensive output monitoring; tested fallback to a secondary provider or human processing; data minimisation and PII filtering before prompts are sent; documented transfer assessment; record each unaccepted term as residual risk, with owner, mitigant and review date, approved at the right level.
+
+      **4. Recommendation**: do **not** deploy a Tier 1 payment agent on these click-through terms. Proceed only on enterprise terms that include at least model change notification and compliant data processing terms, or choose a provider/route that offers them. Provider choice should weigh terms as well as capability.
+    references:
+      - "GOV-6 §Essential Contract Provisions"
+      - "GOV-6 §Negotiation Realities"
+      - "GOV-6 §Data Processing Requirements"
+      - "GOV-6 §Exit Planning Requirements"
+
+  - id: gov-6-ex5
+    type: checklist
+    title: "Score an exit plan"
+    level: practitioner
+    minutes: 25
+    prompt: |
+      A team submits this exit plan for the LLM provider behind a customer-service agent:
+
+      > "If the provider fails or becomes too expensive we will move to Provider Y, which is similar. Our prompts are standard and should work. Migration would take about two weeks. The platform team will handle it."
+
+      Facts about the agent: it uses long, provider-specific prompts that rely on the provider's function-calling format; it has a fine-tuned model built with the provider's tools; it handles 30,000 conversations a day; latency must stay under two seconds. Provider Y has never been assessed and never tested.
+
+      1. Score the plan against the chapter's eight exit plan elements (present, partial or missing for each).
+      2. Using the chapter's migration complexity factors, rate this agent's migration complexity as low, medium or high, with reasons.
+      3. List the exit drills you would schedule in the next 12 months.
+    hints:
+      - "Elements: trigger events, alternative providers, migration complexity, timeline, resources, service continuity, testing, communication."
+    answer: |
+      **1. Scoring**
+
+      | Element | Score | Comment |
+      |---|---|---|
+      | Trigger events | Partial | "Fails or too expensive" is vague; no thresholds, and omits security incident, regulatory concern, model discontinuation. |
+      | Alternative providers | Partial | Named, but **not assessed**. |
+      | Migration complexity | Missing / wrong | Asserts prompts are standard; the facts say otherwise. |
+      | Timeline | Partial | Two weeks is stated but unsupported and unrealistic. |
+      | Resource requirements | Partial | "Platform team" without capacity or cost. |
+      | Service continuity | Missing | Nothing on keeping service running during migration. |
+      | Testing requirements | Missing | No plan to validate the new provider. |
+      | Communication plans | Missing | Nothing on customers or regulators. |
+
+      **2. Migration complexity: high.** Provider-specific prompts and function-calling (deep integration), significant fine-tuning investment, high volume needing extensive regression testing, and tight performance requirements. Every factor points to higher complexity.
+
+      **3. Exit drills** (using the chapter's illustrative frequencies): a paper exercise walking through the plan (annual, do one now given the gaps); prompt portability tests on Provider Y (semi-annual); integration test with Provider Y in non-production (annual); failover test switching the agent to a secondary provider, given it is customer-facing at this volume (semi-annual, once a secondary is set up). A strong answer notes due diligence on Provider Y must come first, and that the fine-tuned model may not be portable at all, so the plan needs a fallback that does not depend on it.
+    references:
+      - "GOV-6 §Exit Planning Requirements"
+      - "GOV-6 §Migration Complexity Assessment"
+      - "GOV-6 §Exit Drills"
