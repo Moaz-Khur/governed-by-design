@@ -37,6 +37,13 @@ jobs:
             exit 1
           fi
 
+      - name: Validate tools.yml and the Tooling boxes, check the tools appendices
+        run: |
+          if ! python3 scripts/tools.py --check; then
+            echo "::error::tools.yml, a Tooling box or latex/common/tools-appendix-*.tex is out of step. Fix the errors above, run 'make tools' and commit the result."
+            exit 1
+          fi
+
       - name: Check every proposed volume has its proposal file
         run: |
           python3 - <<'PY'

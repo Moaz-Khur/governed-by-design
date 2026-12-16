@@ -3,7 +3,7 @@
 
 PYTHON ?= python3
 
-.PHONY: all governance architecture implementation markdown credits credits-check status status-md verify check clean help
+.PHONY: all governance architecture implementation markdown credits credits-check tools tools-check status status-md verify check clean help
 
 # Default target
 all:
@@ -31,6 +31,14 @@ credits:
 credits-check:
 	@$(PYTHON) scripts/credits.py --check
 
+# Validate tools.yml and the Tooling boxes; regenerate latex/common/tools-appendix-*.tex
+tools:
+	@$(PYTHON) scripts/tools.py
+
+# Fail if tools.yml or a Tooling box is invalid, or an appendix is stale (used by CI)
+tools-check:
+	@$(PYTHON) scripts/tools.py --check
+
 # Validate the verification ledger and print the status table
 status:
 	@$(PYTHON) scripts/verification.py
@@ -44,7 +52,7 @@ verify:
 	@$(PYTHON) scripts/verification.py --quiet
 
 # Everything CI checks except the PDF and web builds
-check: verify credits-check
+check: verify credits-check tools-check
 
 # Clean build artifacts
 clean:
@@ -72,7 +80,9 @@ help:
 	@echo "  status         Validate verification/ and print the status table"
 	@echo "  status-md      Same, as Markdown"
 	@echo "  verify         Validate verification/ only"
-	@echo "  check          verify + credits-check"
+	@echo "  tools          Validate tools.yml and regenerate the tools appendices"
+	@echo "  tools-check    Fail if tools.yml, a Tooling box or an appendix is out of step"
+	@echo "  check          verify + credits-check + tools-check"
 	@echo ""
 	@echo "Requirements:"
 	@echo "  - latexmk + pdflatex (texlive), or docker (uses texlive/texlive)"

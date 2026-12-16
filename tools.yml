@@ -1,0 +1,595 @@
+# Governed by Design: tools and open-source projects.
+#
+# The single source of truth for the "Tools and open-source projects"
+# appendix in each book, the Tooling boxes in the chapters, and the /tools
+# page of the web reader. Validate with `python3 scripts/tools.py --check`
+# (part of `make check`); regenerate the appendices with `make tools`.
+#
+# Rules (enforced by scripts/tools.py):
+# - Each tool helps with one or more control objectives from `controls`
+#   below. The first one listed is the tool's main group in the appendix.
+# - `chapters` uses the series chapter ids (GOV-n, ARC-n, IMP-n).
+# - `esploro: true` marks a tool published by Esploro Group, which also
+#   publishes this book. Every control objective that lists an Esploro tool
+#   must also list at least one tool from elsewhere. A reader who never uses an
+#   Esploro tool should lose nothing.
+# - `status` states maturity honestly, as at `as_at`. Pre-1.0, alpha and
+#   "not yet wired" limitations belong here, in plain words.
+# - No vendor-only commercial products. Open-core projects are fine if the
+#   licence says which part is open.
+#
+# To suggest a tool, use the "Suggest a tool" issue form
+# (.github/ISSUE_TEMPLATE/tool-suggestion.yml). Declare any affiliation.
+
+as_at: 2026-12
+
+controls:
+  policy-gate: Deterministic policy enforcement on agent actions
+  authorisation: Fine-grained authorisation and entitlements
+  human-oversight: Human approval, segregation of duties and escalation
+  guardrails: Input and output guardrails
+  audit-trail: Tamper-evident audit trail and evidence
+  supply-chain: Software and model supply-chain integrity
+  admission-control: Deployment and admission policy
+  agent-telemetry: Tracing and telemetry of agent behaviour
+  monitoring: Metrics, alerting and service monitoring
+  model-validation: Model inventory, validation and change control
+  llm-evaluation: Evaluation of LLM and agent behaviour
+  data-quality-drift: Data quality and drift monitoring
+  explainability: Explaining model outputs
+  fairness: Fairness and customer-outcome testing
+  red-teaming: Adversarial testing and red teaming
+  pii-protection: Detecting and redacting personal data
+  kill-switch: Kill switches and runtime feature control
+  graceful-degradation: Circuit breakers, timeouts and graceful degradation
+  resilience-testing: Resilience and chaos testing
+  agent-interop: Governed tool and agent interoperability
+  agent-orchestration: Agent orchestration with checkpoints and human-in-the-loop
+  control-mapping: Mapping controls to risk and governance frameworks
+  backtest-overfitting: Backtest validation and overfitting controls
+
+tools:
+  # --- Policy enforcement -------------------------------------------------
+  - id: opa
+    name: Open Policy Agent
+    url: https://www.openpolicyagent.org/
+    licence: Apache-2.0
+    maintainer: CNCF (graduated project)
+    esploro: false
+    category: policy-enforcement
+    what: General-purpose policy engine that evaluates policies written in Rego against JSON input and returns a decision.
+    controls: [policy-gate, admission-control]
+    chapters: [GOV-9, ARC-5, ARC-12, IMP-5, IMP-11, IMP-17, IMP-18]
+    status: Mature and widely deployed; 1.x releases.
+    as_at: 2026-12
+
+  - id: cedar
+    name: Cedar
+    url: https://www.cedarpolicy.com/
+    licence: Apache-2.0
+    maintainer: Cedar project (originated at Amazon Web Services)
+    esploro: false
+    category: policy-enforcement
+    what: Authorisation policy language and engine designed so that policies can be analysed and checked automatically.
+    controls: [policy-gate, authorisation]
+    chapters: [GOV-9, ARC-5, IMP-5]
+    status: Stable 4.x language and SDKs; actively developed.
+    as_at: 2026-12
+
+  - id: openfga
+    name: OpenFGA
+    url: https://openfga.dev/
+    licence: Apache-2.0
+    maintainer: CNCF project (originated at Auth0/Okta)
+    esploro: false
+    category: policy-enforcement
+    what: Relationship-based authorisation service, modelled on Google Zanzibar, for questions such as which accounts an agent may act on.
+    controls: [authorisation]
+    chapters: [GOV-7, ARC-5, ARC-7]
+    status: Production releases (1.x); actively developed.
+    as_at: 2026-12
+
+  - id: kyverno
+    name: Kyverno
+    url: https://kyverno.io/
+    licence: Apache-2.0
+    maintainer: CNCF project
+    esploro: false
+    category: policy-enforcement
+    what: Kubernetes-native policy engine that validates, mutates and verifies resources, including image signatures, at admission.
+    controls: [admission-control, supply-chain]
+    chapters: [ARC-12, IMP-18]
+    status: Production releases (1.x); actively developed.
+    as_at: 2026-12
+
+  - id: nemo-guardrails
+    name: NeMo Guardrails
+    url: https://github.com/NVIDIA-NeMo/Guardrails
+    licence: Apache-2.0
+    maintainer: NVIDIA
+    esploro: false
+    category: policy-enforcement
+    what: Toolkit for adding programmable input, output and dialogue rails around an LLM application.
+    controls: [guardrails]
+    chapters: [IMP-7, IMP-8]
+    status: Actively developed; pre-1.0 (0.x), so interfaces may change.
+    as_at: 2026-12
+
+  - id: guardrails-ai
+    name: Guardrails AI
+    url: https://github.com/guardrails-ai/guardrails
+    licence: Apache-2.0
+    maintainer: Guardrails AI
+    esploro: false
+    category: policy-enforcement
+    what: Python framework that runs validators over LLM inputs and outputs and can retry, fix or reject a response that fails.
+    controls: [guardrails]
+    chapters: [IMP-8]
+    status: Actively developed; pre-1.0 (0.x). Many validators come from a separate hub with their own licences.
+    as_at: 2026-12
+
+  - id: closegate
+    name: closegate
+    url: https://github.com/esploro-group/closegate
+    licence: Apache-2.0
+    maintainer: Esploro Group
+    esploro: true
+    category: policy-enforcement
+    what: Policy gate for finance AI agents that checks every write against segregation-of-duties, materiality and sensitive-account rules, routes what it will not allow to a human, and records each decision in an append-only log; ships as an MCP server and a Python library.
+    controls: [policy-gate, human-oversight, audit-trail, agent-interop]
+    chapters: [GOV-9, ARC-5, IMP-5, IMP-11]
+    status: Alpha. The reconciliation workflow runs end to end; not yet installable from PyPI; a known gap lets an LLM actor confirm some above-materiality matches on ordinary accounts (closegate issue 2).
+    as_at: 2026-12
+
+  # --- Audit and evidence -------------------------------------------------
+  - id: tessera
+    name: Tessera
+    url: https://github.com/transparency-dev/tessera
+    licence: Apache-2.0
+    maintainer: transparency-dev (Google-initiated)
+    esploro: false
+    category: audit-and-evidence
+    what: Go library for building tile-based, append-only transparency logs whose entries can be proved to be included and unaltered.
+    controls: [audit-trail]
+    chapters: [GOV-10, ARC-11, IMP-16]
+    status: 1.x releases; the recommended successor to Trillian, which is in maintenance mode.
+    as_at: 2026-12
+
+  - id: sigstore
+    name: Sigstore (cosign)
+    url: https://www.sigstore.dev/
+    licence: Apache-2.0
+    maintainer: OpenSSF
+    esploro: false
+    category: audit-and-evidence
+    what: Tools and public services for signing and verifying software artefacts, container images and attestations, with a transparency log of signatures.
+    controls: [supply-chain, audit-trail]
+    chapters: [GOV-6, ARC-12, IMP-17]
+    status: Mature; cosign 3.x.
+    as_at: 2026-12
+
+  - id: slsa
+    name: SLSA
+    url: https://slsa.dev/
+    licence: Community Specification License 1.0
+    maintainer: OpenSSF
+    esploro: false
+    category: audit-and-evidence
+    what: Specification of supply-chain security levels and build provenance that a build system can produce and a consumer can verify.
+    controls: [supply-chain]
+    chapters: [GOV-6, ARC-12, IMP-17]
+    status: Specification at version 1.x; a framework to build against, not a tool to install.
+    as_at: 2026-12
+
+  - id: regulus
+    name: regulus
+    url: https://github.com/esploro-group/regulus
+    licence: MIT
+    maintainer: Esploro Group
+    esploro: true
+    category: audit-and-evidence
+    what: Java 21 compliance layer for Google's Agent Development Kit with a SHA-256 hash-chained audit trail and offline verifier, retention, a kill switch with dual control, model-risk tiering and regulation profiles mapped to evidence.
+    controls: [audit-trail, kill-switch, model-validation, control-mapping]
+    chapters: [GOV-9, GOV-10, ARC-8, ARC-11, IMP-10, IMP-16]
+    status: Pre-1.0 and not on Maven Central. The audit chain, its verifier and the control logic have tests, but its ADK plugins are not yet registered with an ADK runner, so they do not yet act on agent calls (regulus issue 4).
+    as_at: 2026-12
+
+  # --- Observability ------------------------------------------------------
+  - id: otel-genai
+    name: OpenTelemetry GenAI semantic conventions
+    url: https://opentelemetry.io/docs/specs/semconv/gen-ai/
+    licence: Apache-2.0
+    maintainer: OpenTelemetry (CNCF)
+    esploro: false
+    category: observability
+    what: Standard span, metric and event names for model calls, agent invocations and tool calls, so traces from different frameworks can be compared and retained.
+    controls: [agent-telemetry]
+    chapters: [GOV-10, ARC-11, IMP-16, IMP-19]
+    status: At Development stability as at December 2026; attribute names may still change. OpenTelemetry itself is mature.
+    as_at: 2026-12
+
+  - id: langfuse
+    name: Langfuse
+    url: https://langfuse.com/
+    licence: MIT (core); separate licence for ee/ directories
+    maintainer: Langfuse (ClickHouse, Inc.)
+    esploro: false
+    category: observability
+    what: Self-hostable tracing, prompt management and evaluation platform for LLM applications that accepts OpenTelemetry traces.
+    controls: [agent-telemetry, llm-evaluation]
+    chapters: [ARC-11, IMP-16]
+    status: Actively developed. Open core; check which features sit under the enterprise directories before relying on them.
+    as_at: 2026-12
+
+  - id: prometheus
+    name: Prometheus
+    url: https://prometheus.io/
+    licence: Apache-2.0
+    maintainer: CNCF (graduated project)
+    esploro: false
+    category: observability
+    what: Time-series monitoring system and alerting toolkit that scrapes metrics from services.
+    controls: [monitoring]
+    chapters: [ARC-15, IMP-19]
+    status: Mature and widely deployed.
+    as_at: 2026-12
+
+  # --- Model risk and validation ------------------------------------------
+  - id: mlflow
+    name: MLflow
+    url: https://mlflow.org/
+    licence: Apache-2.0
+    maintainer: Linux Foundation project (originated at Databricks)
+    esploro: false
+    category: data-and-ml-ops
+    what: Platform for experiment tracking, a model registry with versions and stages, evaluation and GenAI tracing.
+    controls: [model-validation, agent-telemetry]
+    chapters: [GOV-4, IMP-16]
+    status: Mature; 3.x releases.
+    as_at: 2026-12
+
+  - id: inspect-ai
+    name: Inspect
+    url: https://inspect.aisi.org.uk/
+    licence: MIT
+    maintainer: UK AI Security Institute
+    esploro: false
+    category: model-risk-and-validation
+    what: Framework for writing and running evaluations of LLMs and agents, including tool use, with logged, reproducible results.
+    controls: [llm-evaluation, red-teaming]
+    chapters: [GOV-4, IMP-15]
+    status: Actively developed with frequent releases; pre-1.0 (0.3.x) version numbers.
+    as_at: 2026-12
+
+  - id: autoxgb
+    name: AutoXGBoost (autoxgb)
+    url: https://github.com/esploro-group/autoxgb
+    licence: MIT
+    maintainer: Esploro Group
+    esploro: true
+    category: model-risk-and-validation
+    what: AutoML for tabular financial data built on XGBoost, with walk-forward validation, an out-of-time holdout, SHAP explanations and generated model cards.
+    controls: [model-validation, explainability]
+    chapters: [GOV-4]
+    status: Alpha (0.5.0), not yet on PyPI. The validation core is tested in CI; walk-forward fold scores are tuning scores and so optimistic (autoxgb issue 15).
+    as_at: 2026-12
+
+  - id: evidently
+    name: Evidently
+    url: https://www.evidentlyai.com/
+    licence: Apache-2.0
+    maintainer: Evidently AI
+    esploro: false
+    category: data-and-ml-ops
+    what: Python library for data-drift, data-quality and model-quality reports and tests, including LLM output evaluations.
+    controls: [data-quality-drift, llm-evaluation]
+    chapters: [GOV-11, ARC-15, IMP-19]
+    status: Actively maintained; pre-1.0 (0.7.x). The company also sells a hosted platform; the library is open source.
+    as_at: 2026-12
+
+  - id: great-expectations
+    name: Great Expectations (GX Core)
+    url: https://greatexpectations.io/
+    licence: Apache-2.0
+    maintainer: Great Expectations (repository now under the Fivetran GitHub organisation)
+    esploro: false
+    category: data-and-ml-ops
+    what: Data-validation framework in which expected properties of a dataset are declared as tests and checked in a pipeline.
+    controls: [data-quality-drift]
+    chapters: [GOV-11, IMP-13]
+    status: Mature (GX Core 1.x). A commercial cloud product exists alongside the open-source core.
+    as_at: 2026-12
+
+  # --- Explainability and fairness ----------------------------------------
+  - id: shap
+    name: SHAP
+    url: https://shap.readthedocs.io/
+    licence: MIT
+    maintainer: SHAP community
+    esploro: false
+    category: explainability-and-fairness
+    what: Library that attributes a model's prediction to its input features using Shapley values.
+    controls: [explainability]
+    chapters: [GOV-4, GOV-8]
+    status: Mature and widely used; pre-1.0 version numbers.
+    as_at: 2026-12
+
+  - id: fairlearn
+    name: Fairlearn
+    url: https://fairlearn.org/
+    licence: MIT
+    maintainer: Fairlearn community
+    esploro: false
+    category: explainability-and-fairness
+    what: Python toolkit for measuring how a model's errors and outcomes differ across groups, and for mitigating disparities.
+    controls: [fairness]
+    chapters: [GOV-4, GOV-8]
+    status: Actively maintained; pre-1.0 (0.x).
+    as_at: 2026-12
+
+  - id: aif360
+    name: AI Fairness 360
+    url: https://github.com/Trusted-AI/AIF360
+    licence: Apache-2.0
+    maintainer: Trusted-AI (LF AI & Data, originated at IBM)
+    esploro: false
+    category: explainability-and-fairness
+    what: Library of fairness metrics and bias-mitigation algorithms for datasets and models.
+    controls: [fairness]
+    chapters: [GOV-8]
+    status: Maintained with an infrequent release cadence; check recent activity before adopting.
+    as_at: 2026-12
+
+  # --- Adversarial testing ------------------------------------------------
+  - id: garak
+    name: garak
+    url: https://garak.ai/
+    licence: Apache-2.0
+    maintainer: NVIDIA
+    esploro: false
+    category: adversarial-testing
+    what: LLM vulnerability scanner that probes a model or endpoint for prompt injection, jailbreaks, data leakage and similar failures.
+    controls: [red-teaming]
+    chapters: [IMP-7, IMP-15]
+    status: Actively developed; pre-1.0 (0.x).
+    as_at: 2026-12
+
+  - id: pyrit
+    name: PyRIT
+    url: https://microsoft.github.io/PyRIT/
+    licence: MIT
+    maintainer: Microsoft
+    esploro: false
+    category: adversarial-testing
+    what: Python framework for automated and multi-turn red teaming of generative AI systems.
+    controls: [red-teaming]
+    chapters: [IMP-7]
+    status: Actively developed; 1.x releases. The old Azure/PyRIT repository is archived; use microsoft/PyRIT.
+    as_at: 2026-12
+
+  - id: promptfoo
+    name: promptfoo
+    url: https://www.promptfoo.dev/
+    licence: MIT
+    maintainer: Promptfoo (part of OpenAI since 2026)
+    esploro: false
+    category: adversarial-testing
+    what: Command-line tool for declarative evaluations and red-team scans of prompts, agents and RAG pipelines that runs in CI.
+    controls: [red-teaming, llm-evaluation]
+    chapters: [IMP-7, IMP-13, IMP-15, IMP-17]
+    status: Actively developed; the project states it remains open source and MIT licensed after joining OpenAI.
+    as_at: 2026-12
+
+  - id: owasp-llm-top10
+    name: OWASP Top 10 for LLM Applications
+    url: https://genai.owasp.org/llm-top-10/
+    licence: CC BY-SA 4.0
+    maintainer: OWASP GenAI Security Project
+    esploro: false
+    category: governance-frameworks
+    what: Community list of the most significant security risks in LLM applications, with mitigations, used to scope tests and controls.
+    controls: [red-teaming, control-mapping]
+    chapters: [GOV-9, IMP-7, IMP-15]
+    status: Current edition published August 2026; revised periodically.
+    as_at: 2026-12
+
+  # --- Privacy and PII ----------------------------------------------------
+  - id: presidio
+    name: Presidio
+    url: https://presidio.dataprivacystack.org/
+    licence: MIT
+    maintainer: Data Privacy Stack community (transferred from Microsoft)
+    esploro: false
+    category: privacy-and-pii
+    what: Framework for detecting and anonymising personal data in text, images and structured data, with custom recognisers.
+    controls: [pii-protection]
+    chapters: [GOV-7, ARC-7, IMP-9]
+    status: Mature. Now a community-governed project; the old microsoft/presidio address redirects.
+    as_at: 2026-12
+
+  # --- Agent frameworks ---------------------------------------------------
+  - id: langgraph
+    name: LangGraph
+    url: https://www.langchain.com/langgraph
+    licence: MIT
+    maintainer: LangChain, Inc.
+    esploro: false
+    category: agent-frameworks
+    what: Library for building agents as explicit state graphs with durable checkpoints and interrupts for human review.
+    controls: [agent-orchestration, human-oversight]
+    chapters: [ARC-6, IMP-4]
+    status: Mature (1.x). A commercial hosted platform exists alongside the open-source library.
+    as_at: 2026-12
+
+  - id: google-adk
+    name: Google Agent Development Kit (ADK)
+    url: https://google.github.io/adk-docs/
+    licence: Apache-2.0
+    maintainer: Google
+    esploro: false
+    category: agent-frameworks
+    what: Agent framework for Python, Java and other languages with callbacks and plugins around model and tool calls.
+    controls: [agent-orchestration, agent-interop]
+    chapters: [ARC-6, ARC-9, IMP-10, IMP-16]
+    status: Actively developed; Python 2.x and Java 2.x releases.
+    as_at: 2026-12
+
+  - id: langchain4j
+    name: LangChain4j
+    url: https://docs.langchain4j.dev/
+    licence: Apache-2.0
+    maintainer: LangChain4j community
+    esploro: false
+    category: agent-frameworks
+    what: Java library for LLM integration, tools, retrieval and agents, with Spring Boot and Quarkus integrations.
+    controls: [agent-orchestration]
+    chapters: [ARC-6, IMP-3, IMP-6]
+    status: Mature (1.x).
+    as_at: 2026-12
+
+  - id: spring-ai
+    name: Spring AI
+    url: https://spring.io/projects/spring-ai
+    licence: Apache-2.0
+    maintainer: Spring team (Broadcom)
+    esploro: false
+    category: agent-frameworks
+    what: Spring project for model clients, tool calling, retrieval, MCP clients and servers, and observability in Spring Boot applications.
+    controls: [agent-orchestration, agent-interop]
+    chapters: [ARC-6, IMP-3]
+    status: Production releases (2.x).
+    as_at: 2026-12
+
+  # --- Protocols ----------------------------------------------------------
+  - id: mcp
+    name: Model Context Protocol and SDKs
+    url: https://modelcontextprotocol.io/
+    licence: Apache-2.0 for new contributions (moving from MIT); SDKs vary, mostly MIT
+    maintainer: Agentic AI Foundation (Linux Foundation)
+    esploro: false
+    category: protocols
+    what: Open protocol, with official SDKs in several languages, by which an agent discovers and calls tools and reads resources from a server.
+    controls: [agent-interop]
+    chapters: [ARC-9, IMP-11]
+    status: Dated specification revisions; the latest is 2026-07-28. Authorisation and security guidance continue to change.
+    as_at: 2026-12
+
+  - id: a2a
+    name: Agent2Agent (A2A) protocol
+    url: https://a2a-protocol.org/
+    licence: Apache-2.0
+    maintainer: Linux Foundation (contributed by Google)
+    esploro: false
+    category: protocols
+    what: Open protocol and SDKs for agents to discover each other's capabilities and exchange tasks across services or organisations.
+    controls: [agent-interop]
+    chapters: [ARC-9, IMP-11]
+    status: Version 1.0 released March 2026.
+    as_at: 2026-12
+
+  # --- Resilience ---------------------------------------------------------
+  - id: openfeature
+    name: OpenFeature (and flagd)
+    url: https://openfeature.dev/
+    licence: Apache-2.0
+    maintainer: CNCF project
+    esploro: false
+    category: resilience
+    what: Vendor-neutral feature-flag API and SDKs, with flagd as an open-source flag backend, usable for kill switches that take effect without a deployment.
+    controls: [kill-switch]
+    chapters: [GOV-5, GOV-9, ARC-8, IMP-10, IMP-20]
+    status: Stable specification and SDKs; actively developed.
+    as_at: 2026-12
+
+  - id: resilience4j
+    name: Resilience4j
+    url: https://resilience4j.readme.io/
+    licence: Apache-2.0
+    maintainer: Resilience4j community
+    esploro: false
+    category: resilience
+    what: Java library of circuit breakers, rate limiters, bulkheads, retries and time limiters, with Spring Boot integration.
+    controls: [graceful-degradation]
+    chapters: [GOV-9, ARC-8, IMP-10]
+    status: Mature (2.x); releases are infrequent.
+    as_at: 2026-12
+
+  - id: chaos-mesh
+    name: Chaos Mesh
+    url: https://chaos-mesh.org/
+    licence: Apache-2.0
+    maintainer: CNCF (incubating project)
+    esploro: false
+    category: resilience
+    what: Kubernetes platform for injecting faults such as pod failure, network delay and I/O errors to test how a service degrades.
+    controls: [resilience-testing]
+    chapters: [GOV-5, IMP-20]
+    status: Production releases (2.x); actively maintained.
+    as_at: 2026-12
+
+  # --- Quant and markets --------------------------------------------------
+  - id: arch
+    name: arch
+    url: https://arch.readthedocs.io/
+    licence: NCSA (University of Illinois/NCSA Open Source Licence)
+    maintainer: Kevin Sheppard and contributors
+    esploro: false
+    category: quant-and-markets
+    what: Python library for volatility models and bootstrap methods, including the SPA test, StepM and model confidence set for multiple-testing-aware comparison of strategies.
+    controls: [backtest-overfitting]
+    chapters: [GOV-4]
+    status: Mature; actively maintained.
+    as_at: 2026-12
+
+  - id: sigc
+    name: sigc
+    url: https://github.com/esploro-group/sigc
+    licence: Apache-2.0
+    maintainer: Esploro Group
+    esploro: true
+    category: quant-and-markets
+    what: Compiler for a small signal language that rejects signals reading future data and reports deflated and probabilistic Sharpe ratios and other multiple-testing statistics for each backtest.
+    controls: [backtest-overfitting]
+    chapters: [GOV-4]
+    status: Pre-release. The compiler and the statistics work, but the backtester does not yet compute what the language describes, so its backtest numbers are not meaningful (sigc issues 4 and 5).
+    as_at: 2026-12
+
+  - id: bondfoundry
+    name: BondFoundry
+    url: https://github.com/esploro-group/bondfoundry
+    licence: MIT
+    maintainer: Esploro Group
+    esploro: true
+    category: quant-and-markets
+    what: Fixed-income desk assistant whose MCP tools pass through a policy gate and a hash-chained audit log, with controls mapped to the FINOS AI Governance Framework.
+    controls: [control-mapping, policy-gate, audit-trail]
+    chapters: [GOV-9]
+    status: Alpha. The gate, audit chain and approvals run on governed calls; several mapped controls exist as tested modules that no server calls yet (bondfoundry issue 2), and the HTTP server does not yet authenticate callers (issue 1).
+    as_at: 2026-12
+
+  - id: eventindex
+    name: EventIndex
+    url: https://github.com/esploro-group/eventindex
+    licence: MIT
+    maintainer: Esploro Group
+    esploro: true
+    category: quant-and-markets
+    what: Rust toolkit for event-driven exposure, with a compliance router that checks proposed hedge orders against policy and an Ed25519-signed, append-only audit ledger.
+    controls: [policy-gate, audit-trail]
+    chapters: [GOV-10, ARC-5]
+    status: Pre-1.0. The API and MCP server run on an in-memory demo dataset with simulated venues; nothing sends orders to a real venue.
+    as_at: 2026-12
+
+  # --- Governance frameworks ----------------------------------------------
+  - id: finos-aigf
+    name: FINOS AI Governance Framework
+    url: https://air-governance-framework.finos.org/
+    licence: CC-BY-4.0
+    maintainer: FINOS (Linux Foundation)
+    esploro: false
+    category: governance-frameworks
+    what: Catalogue of AI risks and mitigations written for financial services, against which a firm can map its own controls.
+    controls: [control-mapping]
+    chapters: [GOV-3, GOV-9, ARC-3]
+    status: Version 2.0 published; maintained by a FINOS community group.
+    as_at: 2026-12
