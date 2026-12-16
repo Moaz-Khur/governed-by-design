@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Governed by Design series.yml",
+  "type": "object",
+  "required": [
+    "series",
+    "publisher",
+    "licence",
+    "volumes"
+  ],
+  "properties": {
+    "series": {
+      "type": "string"
+    },
+    "publisher": {
+      "type": "string"
+    },
+    "licence": {
+      "type": "object",
+      "required": [
+        "text",
+        "code"
+      ],
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "code": {
+          "type": "string"
+        }
+      }
+    },
+    "volumes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "jurisdiction",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z]{2,8}$"
+          },
+          "title": {
+            "type": "string"
+          },
+          "jurisdiction": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "proposed",
+              "outline",
+              "draft",
+              "in-review",
+              "verified",
+              "published"
+            ]
+          },
+          "jurisdiction_editor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "proposal": {
+            "type": "string",
+            "pattern": "^proposals/[a-z0-9-]+\\.md$"
+          },
+          "books": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "slug",
+                "title",
+                "latex",
+                "chapters"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z]$"
+                },
+                "slug": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "latex": {
+                  "type": "string"
+                },
+                "chapters": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "prefix": {
+                  "type": "string",
+                  "pattern": "^[A-Z][A-Z]*$",
+                  "description": "Chapter id prefix, e.g. BX for a Book B annex. Default: the upper-case book id."
+                }
+              }
+            }
+          },
+          "editions": {
+            "type": "array",
+            "description": "Editions cut from this volume (GOVERNANCE.md, Cutting an edition).",
+            "items": {
+              "type": "object",
+              "required": [
+                "name",
+                "law_as_at",
+                "commit"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "law_as_at": {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                },
+                "commit": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{7,40}$"
+                }
+              }
+            }
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "proposed"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "proposal"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

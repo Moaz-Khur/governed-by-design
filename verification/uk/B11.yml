@@ -1,0 +1,36 @@
+chapter: B11
+book: b
+volume: uk
+title: "Observability Architecture"
+law_as_at: 2026-12-16
+status: unverified
+sources:
+  - id: otel-semconv-genai
+    title: "OpenTelemetry semantic conventions for generative AI (repository)"
+    url: https://github.com/open-telemetry/semantic-conventions-genai
+    version: "Status: Development, December 2026"
+  - id: mcp-spec-2026-07-28
+    title: "Model Context Protocol specification, revision 2026-07-28 (Key Changes)"
+    url: https://modelcontextprotocol.io/specification/2026-07-28/changelog
+    version: "2026-07-28"
+  - id: fca-sysc-9-1
+    title: "FCA Handbook SYSC 9.1 General rules on record-keeping"
+    url: https://www.handbook.fca.org.uk/handbook/SYSC/9/1.html
+    version: "current at 2026-12-16"
+  - id: mlr-2017-reg-40
+    title: "Money Laundering Regulations 2017, regulation 40 (Record-keeping)"
+    url: https://www.legislation.gov.uk/uksi/2017/692/regulation/40
+    version: "as amended; amendments by SI 2026/621 pending"
+  - id: regulus
+    title: "regulus: EU and UK compliance plane for Google ADK"
+    url: https://github.com/esploro-group/regulus
+    version: "pre-1.0, December 2026"
+claims_to_check:
+  - "The OpenTelemetry GenAI semantic conventions moved to a dedicated repository and remain at Development status"
+  - "The conventions cover model, agent (create/invoke agent, execute tool, retrieval, plan), MCP and A2A operations, and evaluation result events"
+  - "Capture of prompt and output content is opt-in under the conventions"
+  - "MCP 2026-07-28 documents propagation of W3C trace context (traceparent, tracestate, baggage) in request _meta"
+  - "SYSC 9.1.1R requires orderly records sufficient for the regulator to monitor compliance"
+  - "MLR 2017 reg 40 requires CDD and transaction records to be kept for five years from the end of the relationship, then personal data deleted unless an exception applies"
+verified_by: []
+open_issues: [70]

@@ -1,0 +1,80 @@
+# Basic checks for the example code in code/book-c. Nothing is published.
+name: Code checks
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "code/**"
+      - "scripts/**"
+      - ".github/workflows/code.yml"
+  pull_request:
+    paths:
+      - "code/**"
+      - "scripts/**"
+      - ".github/workflows/code.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    name: Python (ruff + pytest, offline)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Compile all Python sources
+        run: python3 -m compileall -q code scripts
+      - name: Lint and test
+        working-directory: code/book-c/python
+        run: |
+          pip install -r requirements-dev.txt
+          ruff check .
+          pytest -q
+
+  rego:
+    name: OPA policy tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: open-policy-agent/setup-opa@v2
+        with:
+          version: latest
+      - name: Check and test policies against the UK profile
+        working-directory: code/book-c
+        run: |
+          opa check --strict policies
+          opa test policies config/jurisdictions/uk.yaml -v
+
+  java:
+    name: Java platform (Gradle build + tests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Build and test
+        working-directory: code/book-c/java
+        run: ./gradlew build --no-daemon
+
+  kubernetes:
+    name: Kubernetes manifests (kubeconform)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Render the UK overlay and validate
+        working-directory: code/book-c
+        run: |
+          kubectl kustomize kubernetes/overlays/uk > rendered.yaml
+          docker run --rm -i ghcr.io/yannh/kubeconform:latest -strict -summary < rendered.yaml

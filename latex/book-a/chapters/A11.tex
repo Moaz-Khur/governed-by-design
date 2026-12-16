@@ -1,0 +1,203 @@
+\chapter{Monitoring for Risk}\label{ch:11}
+
+\section{Executive Summary}
+
+\begin{quote}
+\textbf{In 60 seconds:} Point-in-time validation is insufficient for AI agents. Their behaviour can drift, LLM providers can update models, and gradual degradation can occur without obvious failure. Risk monitoring must be continuous: tracking performance metrics, detecting drift from baseline behaviour, identifying anomalies, and triggering alerts when thresholds breach. This chapter specifies the key risk indicators for AI agents, the thresholds that should trigger action, and the escalation procedures when problems are detected. Effective monitoring is your first line of defence against AI agents causing harm at scale.
+\end{quote}
+
+\begin{warning}
+AI agents are fundamentally different from traditional software: their behaviour can change without your action. LLM providers update models. Usage patterns shift. Gradual degradation occurs without obvious failure. Point-in-time testing validates only that moment: continuous monitoring is essential.
+\end{warning}
+
+\section{Why Continuous Monitoring Matters}
+
+\subsection{The Difference from Traditional Software}
+
+Traditional software behaves predictably: if it works today, it will work the same way tomorrow. AI agents are fundamentally different. Traditional software is deterministic, while AI agents are probabilistic. Traditional software produces the same output from the same input, while AI agents produce variable outputs. Traditional software changes only with code deployment, while AI agent behaviour can drift over time. Traditional software fails obviously, while AI agents can fail subtly. Testing validates traditional software indefinitely, but testing AI agents validates only at a point in time.
+
+\subsection{What Can Change Without Your Action}
+
+Several types of changes can affect AI agent behaviour without any action on your part. Model behaviour can change when LLM providers update their models, causing output quality or style to shift. Performance drift can occur when traffic patterns or data patterns change, causing accuracy to degrade gradually. Bias can emerge when distribution shifts in customers or queries cause certain groups to receive worse outcomes. Costs can change when usage patterns or pricing structures shift, causing costs to increase unexpectedly. Quality degradation can occur when prompt or context issues interact with model changes, causing customer satisfaction to drop.
+
+The key insight is that you must monitor continuously to detect changes you did not make.
+
+\section{Key Risk Indicators}
+
+\subsection{KRI Framework}
+
+No UK regulator sets numeric KRIs or thresholds for AI agents. The FCA's 2026 good-practice review of AI in financial services describes as good practice red, amber and green thresholds with predefined actions and continuous monitoring for drift. It flags monitoring technical metrics rather than real-world outcomes, and undefined thresholds, as areas for improvement (\url{https://www.fca.org.uk/publications/good-poor-practice/ai-financial-services}). Every target figure in the rest of this chapter is an illustrative starting point for a firm to calibrate against its own baseline, not a benchmark drawn from industry data.
+
+Key risk indicators for AI agents span six categories. Performance indicators including accuracy, latency, and error rate measure core functionality. Quality indicators including customer satisfaction and resolution rate measure customer outcomes. Safety indicators including blocked outputs, escalations, and complaints measure harm prevention. Drift indicators including distribution shifts and sentiment changes measure model stability. Control indicators including control activations and policy violations measure control effectiveness. Cost indicators including token usage and cost per interaction measure financial risk.
+
+\subsection{Performance KRIs}
+
+Performance indicators should include response accuracy measuring the percentage of responses verified as correct through sampling, typically targeting greater than 95 percent. Latency at the 50th and 99th percentiles should target P50 below two seconds and P99 below ten seconds. Error rate measuring the percentage of requests resulting in error should target below one percent. Completion rate measuring the percentage of interactions successfully completed should target above 98 percent. Availability measuring percentage uptime should target above 99.5 percent.
+
+\subsection{Quality KRIs}
+
+Quality indicators should include customer satisfaction measured through post-interaction surveys, targeting above 4.0 out of 5.0. First-contact resolution measuring the percentage resolved without escalation or callback should target above 70 percent. Escalation rate measuring the percentage routed to human agents typically falls between 10 and 30 percent depending on context. Repeat contact rate measuring the percentage contacting again within 24 or 48 hours should target below 20 percent. Complaint rate measuring complaints per thousand interactions should target below two.
+
+\subsection{Safety KRIs}
+
+Safety indicators should include blocked output rate measuring the percentage of responses blocked by filters, targeting below 0.5 percent because rates too high indicate a quality issue. Harmful content detected should target zero instances as a goal. Escalation for risk measuring the percentage escalated due to risk triggers should be monitored against baseline with variance. Customer vulnerability detection rate should be monitored for consistency. Incident rate measuring AI agent incidents per period should target fewer than one per month.
+
+\subsection{Drift KRIs}
+
+Drift indicators should include response length distribution measuring average and variance of response length, targeting within plus or minus 20 percent of baseline. Topic distribution measuring the distribution of query topics should remain within baseline. Sentiment distribution measuring the distribution of response sentiment should remain within baseline. Confidence distribution measuring the distribution of model confidence scores should remain within baseline. Hallucination indicators measuring markers suggesting fabricated content should show declining or stable trends.
+
+\subsection{Control KRIs}
+
+Control indicators should include input rejection rate measuring the percentage of inputs rejected by validation, targeting below 0.1 percent. Policy violation attempts measuring attempted violations caught should be monitored for trend. Human override rate measuring the percentage of AI recommendations overridden should fall between 5 and 15 percent, noting that rates too low may indicate rubber-stamping. Kill switch activations measuring emergency shutdowns should ideally be zero. Circuit breaker trips measuring automatic degradation activations should target fewer than one per month.
+
+\subsection{Cost KRIs}
+
+Cost indicators should include cost per interaction measuring average cost, targeting within plus or minus 10 percent of budget. Token usage per interaction measuring average tokens consumed should target within plus or minus 20 percent of baseline. Daily and weekly cost measuring total cost per period should target within budget. Cost anomalies measuring individual interactions with unusual cost should be flagged for review.
+
+\section{Threshold Setting}
+
+\subsection{Threshold Types}
+
+Different threshold types serve different purposes. Absolute thresholds are fixed regardless of baseline and are appropriate for critical limits such as zero harmful outputs. Relative thresholds are based on baseline plus variance and are appropriate for normal operating ranges. Trend-based thresholds are based on direction of change and are appropriate for gradual degradation detection. Anomaly-based thresholds are based on statistical deviation from normal and are appropriate for unusual behaviour detection.
+
+\subsection{Threshold Calibration}
+
+Setting thresholds requires balance. Thresholds too tight cause too many false alarms, alert fatigue, and operational burden. Thresholds too loose cause real issues to be missed, harm to occur before detection, and insufficient early warning.
+
+The calibration approach should establish baselines from initial operation over two to four weeks, set initial thresholds conservatively, monitor the false positive rate, adjust based on experience, and review thresholds quarterly.
+
+\subsection{Threshold Levels}
+
+Four levels provide structured response. Green indicates metrics within normal range requiring no action. Amber indicates metrics approaching thresholds, requiring investigation and preparation of response. Red indicates threshold breach requiring immediate action. Critical indicates severe breach requiring emergency response and consideration of suspension.
+
+\section{Alerting Framework}
+
+\subsection{Alert Design Principles}
+
+Effective alerts follow five principles. Alerts must be actionable with a defined response for every alert. Alerts must be timely, delivered quickly enough to enable action. Alerts must be appropriate with urgency matching issue severity. Alerts must be routed to people who can act. Alerts must be tracked with logging and response recording.
+
+\subsection{Alert Categories}
+
+Alert categories match urgency to severity. Critical alerts for kill switch activation or severe control failure require immediate 24/7 response. High alerts for quality threshold breach or incidents require response within one hour. Medium alerts for drift detection or amber thresholds require response within four hours. Low alerts for cost anomalies or minor variance require response the next business day. Informational alerts for trend observations require weekly review.
+
+\subsection{Alert Routing}
+
+Different alert types route to different recipients. Technical failures route to Operations or SRE with escalation to Technology leadership. Quality degradation routes to the business owner with escalation to Risk and Compliance. Safety issues route to Risk and Compliance with escalation to MLRO and Executive. Customer harm routes to the business owner and Compliance with escalation to Executive. Cost anomalies route to Technology finance with escalation to Technology leadership.
+
+\section{Drift Detection}
+
+\subsection{What Is Drift?}
+
+Drift is gradual change in AI agent behaviour over time. Model drift occurs when LLM behaviour changes due to provider updates, detected through output distribution changes. Data drift occurs when customer queries change, detected through input distribution changes. Concept drift occurs when the relationship between inputs and correct outputs changes, detected through accuracy degradation. Performance drift occurs when technical performance degrades, detected through latency or throughput changes.
+
+\subsection{Drift Detection Methods}
+
+Several methods detect drift. Statistical tests such as Kolmogorov-Smirnov or Chi-squared compare distributions. Distance metrics such as Jensen-Shannon divergence measure divergence between distributions. Moving averages compare recent windows to baselines. Control charts provide statistical process control visualisation. Anomaly detection uses machine learning for unusual pattern detection.
+
+\subsection{Baseline Management}
+
+Effective drift detection requires good baselines. Establish baselines by recording distributions during stable periods. Update baselines after validated intentional changes. Version baselines by tracking versions with changes. Compare appropriately with like-for-like comparison using same time periods and similar conditions.
+
+\section{Escalation Procedures}
+
+\subsection{Escalation Matrix}
+
+Different issue types require different escalation paths. Availability issues at critical severity start with Operations and escalate to Technology Lead then CTO. Accuracy issues at high severity start with Operations and QA, escalating to Business Owner then Risk. Safety issues at critical severity start with Risk and Compliance, escalating to MLRO then Executive. Customer harm at critical severity starts with Business Owner, escalating to Compliance then Executive then Board. Cost issues at medium severity start with Technology Finance, escalating to Technology Lead then CFO. Regulatory issues at high severity start with Compliance, escalating to Legal then Executive.
+
+\subsection{Escalation Triggers}
+
+Specific triggers initiate escalation. Threshold breaches trigger alerts to the appropriate team. Multiple related alerts trigger escalation to leadership. Threshold breaches combined with customer harm trigger executive notification. Issues unresolved after a defined time trigger escalation to the next level. Cross-team issues trigger coordination via the incident process.
+
+\subsection{Escalation Communication}
+
+Escalation communications should address six elements. What provides a clear description of the issue. Impact describes customers affected and harm caused or at risk. When describes when detected and duration. Why describes root cause if known. Action describes what is being done. Ask describes what decision or support is needed.
+
+\section{Incident Classification}
+
+\subsection{Incident Severity}
+
+Four severity levels structure incident response. Severity 1 critical incidents involving widespread customer harm or complete AI agent failure require immediate all-hands response. Severity 2 high incidents involving significant customer impact or major quality issues require priority response with escalation. Severity 3 medium incidents involving limited customer impact or quality degradation require timely response through standard process. Severity 4 low incidents involving minimal customer impact or minor issues require scheduled resolution.
+
+\subsection{Incident Types}
+
+Incident types include availability incidents such as AI agent outages or severe degradation, accuracy incidents involving systematic incorrect responses, safety incidents involving harmful content or data exposure, control incidents involving control failures or bypass, compliance incidents involving regulatory breaches, and security incidents involving prompt injection or data breaches.
+
+\subsection{Incident Response}
+
+Incident response proceeds through eight phases. Detection occurs through monitoring alerts or customer reports. Assessment determines severity, scope, and impact. Containment stops ongoing harm and may include suspension. Investigation determines root cause. Remediation fixes the issue. Recovery restores normal operation. Review conducts post-incident analysis and captures lessons learned. Reporting covers internal and regulatory reporting requirements, including, from 18 March 2027, the new operational incident reporting rules (Chapter 5).
+
+\section{Reporting Structure}
+
+\subsection{Daily Monitoring Report}
+
+Daily reports for operations teams should include status showing Green, Amber, or Red for each AI agent, volume showing interactions versus expected, performance showing key metrics versus thresholds, alerts showing alerts raised and responses, and issues showing open issues and actions.
+
+\subsection{Weekly Risk Report}
+
+Weekly reports for risk and business leadership should include a summary of overall AI agent risk position, a KRI dashboard showing key risk indicators with trends, threshold breaches with responses and resolution, incidents with root causes and remediation, emerging risks newly identified or changing, and actions with owners and due dates.
+
+\subsection{Monthly Executive Report}
+
+Monthly reports for executive and board should include an executive summary of key points in one page, an AI agent portfolio overview, customer outcomes showing Consumer Duty metrics, risk position with overall assessment, significant incidents with lessons learned, and forward look covering pipeline and emerging risks.
+
+\section{Monitoring Operations}
+
+\subsection{Shift Handover}
+
+For organisations with 24/7 monitoring, shift handover should cover current status of all monitored AI agents, open issues including active incidents and investigations, recent changes including deployments and configuration changes, scheduled activities during the shift, and watch items requiring close monitoring.
+
+\subsection{Runbook Integration}
+
+Monitoring should link to response runbooks. AI agent availability alerts link to the availability incident runbook. Quality threshold breaches link to the quality degradation runbook. Safety alerts link to the safety incident runbook. Cost anomalies link to the cost investigation runbook.
+
+\subsection{Continuous Improvement}
+
+Monitoring should be continuously improved. Alert review should occur weekly to tune alerts based on experience. Threshold review should occur quarterly to calibrate based on data. Monitoring coverage review should occur quarterly to ensure completeness. Post-incident monitoring review should occur after each significant incident.
+
+\section{Key Takeaways}
+
+Seven conclusions emerge from this chapter.
+
+\begin{enumerate}
+\item Continuous monitoring is essential because AI agent behaviour can change without your action, unlike traditional software.
+\item Define KRIs across performance, quality, safety, drift, control, and cost categories, and include customer-outcome measures, not only technical metrics; calibrate the illustrative targets in this chapter to your own baseline.
+\item Calibrate thresholds carefully because thresholds too tight create alert fatigue while thresholds too loose miss issues.
+\item Alerts must be actionable, timely, appropriately routed, and tracked to be effective.
+\item Drift detection catches gradual changes that point-in-time testing misses.
+\item Clear escalation procedures ensure issues reach the right people at the right time.
+\item Structured reporting keeps all stakeholders informed at appropriate levels.
+\end{enumerate}
+
+\section{Questions for Challenge}
+
+\subsection{For the Board}
+
+Are we confident we would detect an AI agent problem before it causes widespread harm? What is the typical time from issue to detection to resolution? Have we had any monitoring failures, and what happened?
+
+\subsection{For Risk}
+
+Are our KRIs comprehensive, and what might we be missing? Are thresholds appropriately calibrated? Is drift detection effective?
+
+\subsection{For Operations}
+
+Is alert volume manageable, or are we experiencing alert fatigue? Are escalation procedures clear and tested? Is runbook coverage complete?
+
+\subsection{For Technology}
+
+Is monitoring infrastructure resilient? Are there gaps in monitoring coverage? Can we detect issues in real-time?
+
+\section{Further Reading}
+
+\begin{tabular}{ll}
+\toprule
+\textbf{Topic} & \textbf{Where to Find It} \\
+\midrule
+Control framework & Chapter 9 \\
+Observability and evidence & Chapter 10 \\
+Technical monitoring implementation & Part B \\
+Alert and dashboard implementation & Part C \\
+\bottomrule
+\end{tabular}
+
+\vspace{1em}
+\emph{Next: Chapter 12 -- Case Study: Governing a Payment Agent}

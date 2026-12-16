@@ -1,0 +1,35 @@
+chapter: A9
+book: a
+volume: uk
+title: "Control Framework for AI Agents"
+law_as_at: 2026-12-16
+status: unverified
+sources:
+  - id: pra-ss1-23
+    title: "PRA SS1/23 Model risk management principles for banks (Principle 5, model risk mitigants)"
+    url: https://www.bankofengland.co.uk/prudential-regulation/publication/2023/may/model-risk-management-principles-for-banks-ss
+    version: "Current version effective 23 April 2026"
+  - id: fca-ai-good-practice-2026
+    title: "FCA, AI in financial services: good practice and areas for improvement"
+    url: https://www.fca.org.uk/publications/good-poor-practice/ai-financial-services
+    version: "19 October 2026"
+  - id: duaa-2025-s80
+    title: "Data (Use and Access) Act 2025, section 80 (Article 22A meaningful human involvement)"
+    url: https://www.legislation.gov.uk/ukpga/2025/18/section/80
+    version: "In force 5 February 2026"
+  - id: esploro-closegate
+    title: "Esploro closegate (open-source policy gate for finance AI agents)"
+    url: https://github.com/esploro-group/closegate
+    version: null
+  - id: esploro-regulus
+    title: "Esploro regulus (open-source compliance plane for Google ADK)"
+    url: https://github.com/esploro-group/regulus
+    version: null
+claims_to_check:
+  - "No UK rule prescribes specific AI agent controls; the control set is the authors' translation of SYSC, SS1/23 Principle 5, operational resilience and Consumer Duty requirements"
+  - "There is no single regulatory retention period for AI interaction logs; relevant drivers include SYSC 9, DISP and MLR 2017"
+  - "FCA good-practice review: tick-box human review and growing deference to AI outputs are areas for improvement; reviewers should have expertise and authority to intervene"
+  - "Illustrative targets (kill switch under one minute; quarterly adversarial testing) are reasonable practitioner defaults (practitioner view wanted)"
+  - "Human-in-the-loop design by decision type (information, low-value, high-value, advice, complaints, account changes) is a sound default for UK retail banking"
+verified_by: []
+open_issues: [53]

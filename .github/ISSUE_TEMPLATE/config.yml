@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: How to contribute
+    url: https://github.com/esploro-group/governed-by-design/blob/main/CONTRIBUTING.md
+    about: Contribution routes, the sign-off and publication grant, and how credit works.
+  - name: Raise something privately
+    url: https://www.esploro.group
+    about: For contributions you want handled privately, or conduct concerns, contact the series editor through Esploro Group.

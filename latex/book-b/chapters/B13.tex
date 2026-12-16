@@ -1,0 +1,138 @@
+\chapter{Cost Management and Economics}\label{ch:13}
+
+\section{Key Decisions}
+
+This chapter addresses the economics of AI agent systems. How should costs be attributed to business units? How can LLM costs be optimised? And how should budgeting and forecasting be approached?
+
+\begin{keypoint}
+Model prices change too quickly, and vary too much by provider, contract and region, for a book to quote them. This chapter therefore gives a method for estimating and controlling cost, with illustrative inputs clearly labelled. Use your own contracted prices and measured token counts. Cost attribution and budget controls are essential whatever the prices turn out to be.
+\end{keypoint}
+
+\section{Cost Model}
+
+\subsection{Cost Components}
+
+Several cost components contribute to AI agent economics.
+
+\textbf{Model inference} is priced per token, usually at different rates for input and output tokens. Several features change the effective price: cached input (many providers charge less for a repeated prompt prefix), batch processing (some providers offer a discount for work that can wait), and reasoning tokens (models that reason before answering bill those tokens, usually as output, even though the customer never sees them). Self-hosted models replace token prices with the cost of the serving infrastructure and its utilisation.
+
+\textbf{Embeddings and retrieval} cover embedding documents and queries, and storing and querying the vector index.
+
+\textbf{Platform infrastructure} covers compute, storage, networking and observability for the gateway, orchestration, policy engine and audit store.
+
+\textbf{Human costs inside the loop} are often left out: quality-review sampling, handling of escalations, and complaint handling attributable to the AI journey.
+
+\textbf{Fixed costs} such as development, validation and the platform team are per period rather than per interaction, but must be included in the business case (Chapter~\ref{ch:1}).
+
+\subsection{Cost per Interaction: Method}
+
+An agent interaction is rarely one model call. A single customer request may trigger a classification call, several reasoning and tool-calling turns, and an output check. Estimate cost per interaction by summing over every model call in the interaction:
+\[
+C = \sum_{\text{calls}} \left( t_{\text{in}} \, p_{\text{in}} + t_{\text{cached}} \, p_{\text{cached}} + t_{\text{out}} \, p_{\text{out}} \right) + C_{\text{retrieval}} + C_{\text{infra}} + C_{\text{review}}
+\]
+where $t$ are token counts and $p$ are your contracted prices per token. Take token counts from traces of real or realistic interactions (Chapter~\ref{ch:11}), not from a single hand-built example, and use the 90th percentile as well as the mean: a small share of long, tool-heavy conversations can dominate the bill.
+
+\begin{warning}
+\textbf{Illustrative inputs only, not market prices.} Suppose an interaction makes four model calls averaging 2,000 input tokens (half of them cached) and 300 output tokens each, at hypothetical prices of 1 unit per million input tokens, 0.1 units per million cached tokens and 4 units per million output tokens. Inference is then $4 \times (1{,}000 \times 1 + 1{,}000 \times 0.1 + 300 \times 4) / 10^6 = 0.0092$ units. The point of the example is the structure: the number of calls, the cache hit rate and the output length move the result far more than small differences in list price.
+\end{warning}
+
+Compare the result with your own fully loaded cost of a human-handled interaction, and remember that AI cost per interaction is only meaningful together with the resolution rate (Chapter~\ref{ch:1}).
+
+\section{Cost Attribution}
+
+\subsection{Attribution Architecture}
+
+Costs should be attributed across multiple dimensions to enable accountability and optimisation.
+
+Attribution by agent enables tracking of whether the payment agent, account agent, or KYC agent is generating costs. This supports agent-level optimisation and business case validation.
+
+Attribution by business unit enables tracking of costs for retail banking, business banking, or operations. This supports business unit accountability and investment decisions.
+
+Attribution by customer segment enables tracking of costs for mass market, premier, or private banking customers. This supports understanding of service economics by segment.
+
+\subsection{Implementation}
+
+Each attribution dimension requires specific implementation.
+
+Agent attribution is captured through request routing. The routing decision that directs a request to a specific agent also tags the request for cost attribution.
+
+Business unit attribution is captured through configuration mapping. The relationship between customer accounts and business units is defined in configuration and applied to requests.
+
+Customer attribution is captured through session context. The customer identifier in the session enables per-customer cost tracking.
+
+Cost centre attribution uses metadata tagging that can be applied at various levels.
+
+\section{Cost Optimisation}
+
+\subsection{Strategies}
+
+Several strategies can reduce AI agent costs. Their effect depends entirely on your traffic, so measure each against a baseline rather than assuming a saving.
+
+\begin{tabular}{p{0.22\textwidth}p{0.34\textwidth}p{0.34\textwidth}}
+\toprule
+\textbf{Strategy} & \textbf{How it saves} & \textbf{Trade-off} \\
+\midrule
+Prompt and context reduction & Fewer input tokens per call & Engineering effort; risk of removing needed context \\
+Prompt caching & Cheaper repeated prefixes & Requires stable prompt structure \\
+Response caching & Avoids repeat calls & Stale or wrong answers if data changes; must respect customer isolation \\
+Model routing & Cheaper model for simpler requests & Each route must be validated; classifier errors \\
+Batch processing & Provider discounts for deferred work & Only for work that can wait \\
+Limiting agent turns & Caps runaway tool-calling loops & Some tasks fail rather than complete \\
+\bottomrule
+\end{tabular}
+
+\subsection{Model Routing for Cost}
+
+Model routing directs requests to different models according to the difficulty and risk of the request. A classifier, which may itself be a small model or rules, assigns each request to a route; each route names an approved model and configuration.
+
+Three cautions apply. First, every model on every route is a model in the inventory and must be validated for the requests that will reach it (Part A); routing a request to a cheaper model is a decision with conduct consequences, not only a cost decision. Second, the classifier's errors matter more than its average: a complex complaint routed to a small model is a worse outcome than a simple query routed to a large one, so measure misrouting in both directions. Third, the saving depends on your request mix, the relative prices of the models you use and their quality on your evaluation set; calculate it from your own traces before committing to it.
+
+Routing is also a resilience mechanism (Chapter~\ref{ch:8}), and the gateway that implements it is the natural place to record which model served each request.
+
+\section{Budgeting and Controls}
+
+\subsection{Budget Controls}
+
+Budget controls prevent cost explosion from unexpected usage patterns.
+
+The thresholds below are illustrative. Daily limits trigger alerts at, say, one hundred twenty percent of expected daily spend, providing early warning of unusual patterns.
+
+Weekly limits trigger alerts and review at one hundred ten percent of budget, ensuring attention before monthly limits are breached.
+
+Monthly limits trigger escalation at one hundred percent of budget, requiring senior approval for any continued spending.
+
+Per-customer limits throttle individual customers at a defined daily threshold, preventing any single customer from generating disproportionate costs. Per-interaction limits on tokens and on the number of agent turns stop a single runaway loop from consuming budget; when one is hit, the agent should hand off to a person rather than fail silently.
+
+\subsection{Forecasting}
+
+Cost forecasting enables budget management. The monthly forecast combines current month actual spending extrapolated for remaining days, trend adjustments based on observed growth or decline, and known changes such as planned feature launches or model changes.
+
+Regular forecast updates enable proactive management rather than reactive surprise.
+
+\section{Key Takeaways}
+
+Four points summarise this chapter.
+
+First, estimate cost per interaction as a sum over every model call, from measured token counts and your contracted prices. Do not plan on published or remembered prices.
+
+Second, cost attribution by agent, business unit, and customer segment enables accountability and optimisation.
+
+Third, model routing, caching and context reduction can reduce cost substantially, but the saving depends on your traffic and each route must be validated.
+
+Fourth, budget controls, including per-interaction limits on tokens and agent turns, prevent cost explosion from unexpected usage patterns.
+
+\section{Further Reading}
+
+\begin{tabular}{ll}
+\toprule
+\textbf{Topic} & \textbf{Where to Find It} \\
+\midrule
+Business case & Chapter 1 \\
+Observability for cost tracking & Chapter 11 \\
+Scaling architecture & Chapter 14 \\
+Implementation details & Part C \\
+\bottomrule
+\end{tabular}
+
+\vspace{1em}
+\emph{Next: Chapter 14 --- Scaling Architecture}

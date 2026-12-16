@@ -1,0 +1,154 @@
+\chapter{Monitoring and Alerting Architecture}\label{ch:15}
+
+\section{Key Decisions}
+
+This chapter addresses monitoring and alerting for AI agent systems. What metrics taxonomy is appropriate for AI agents? How should effective dashboards be designed? And what alerting strategy ensures timely response to issues?
+
+\begin{keypoint}
+Monitor what matters to your stakeholders. Operations cares about availability. Finance cares about costs. Compliance cares about policy enforcement. Security cares about adversarial activity. Build dashboards for each audience.
+\end{keypoint}
+
+\section{Metrics Taxonomy}
+
+\subsection{Layered Metrics}
+
+Metrics should be organised in layers that serve different purposes and audiences.
+
+Business metrics focus on customer outcomes. Deflection rate measures the percentage of queries resolved by AI without human intervention. Customer satisfaction scores capture how customers perceive the AI experience. Resolution rate measures successful query completion.
+
+Quality metrics focus on AI performance. Accuracy measures whether responses are correct. Appropriateness measures whether responses are suitable for the context. Safety block counts track how often content filtering intervenes.
+
+Technical metrics focus on system health. Latency measures response time. Throughput measures request volume. Error rates measure failure frequency.
+
+Cost metrics focus on economics. Token usage tracks consumption. Cost per interaction enables budget management and optimisation.
+
+Compliance metrics focus on governance. Policy violations track governance breaches. Escalation counts measure how often human involvement is required. Incident counts track significant problems.
+
+\subsection{Core Metrics Definition}
+
+Core metrics should be defined with consistent naming and semantics.
+
+Business metrics include the AI deflection rate, a gauge measuring the percentage of queries resolved without human involvement, and customer satisfaction score, a histogram capturing post-interaction ratings on a one-to-five scale.
+
+Quality metrics include response accuracy from sampled reviews, a gauge measuring correctness, and safety blocks total, a counter tracking filtered responses.
+
+\subsection{Monitoring Quality}
+
+Quality is the dimension that conventional monitoring misses. An agent can be fast, available and error-free while giving wrong or unsuitable answers, and the model behind it can change without any release by the bank when a provider updates it. Three layers help:
+
+\begin{itemize}
+\item \textbf{Automated evaluation} of a sample of live interactions, using rules and, where appropriate, a separate model as a grader. A model grader must itself be calibrated against human judgement and periodically re-checked.
+\item \textbf{Human review} of a smaller sample against a written rubric, which is the reference for everything else.
+\item \textbf{Fixed evaluation sets} run on a schedule against the production configuration, to detect drift even when live traffic looks normal.
+\end{itemize}
+
+Record evaluation results as events linked to the interaction they assess (the OpenTelemetry generative AI conventions define evaluation result events; Chapter~\ref{ch:11}), so that a quality alert can be traced back to examples. Under outcome-focused regimes such as the UK Consumer Duty, the compliance dashboard should also show outcome measures by customer group, including customers in vulnerable circumstances, not only aggregate quality.
+
+Technical metrics include request latency in seconds, a histogram with buckets at half a second, one second, two seconds, five seconds, ten seconds, and thirty seconds. Token totals are counters labeled by model and direction (input or output).
+
+\section{Dashboard Design}
+
+\subsection{Dashboard Hierarchy}
+
+Different audiences need different views of the same underlying data.
+
+The executive dashboard provides high-level KPIs, trends, and status. Executives need to understand whether AI agents are delivering value without operational detail.
+
+The operations dashboard provides real-time health, active alerts, and capacity status. Operations teams need to know what is working and what needs attention.
+
+Agent dashboards, one per agent, provide agent-specific metrics including quality, cost, and performance. Agent owners need detailed visibility into their specific agent.
+
+The technical dashboard provides latency breakdowns, error details, and infrastructure status. Engineers need deep technical detail for debugging and optimisation.
+
+The compliance dashboard provides policy violation tracking, audit status, and incident history. Governance teams need visibility into compliance posture.
+
+\subsection{Operations Dashboard Panels}
+
+The operations dashboard should include specific panels.
+
+The status panel shows traffic light indicators for each agent: green for healthy, yellow for degraded, red for failing.
+
+The volume panel shows requests per minute with trend lines indicating whether volume is stable, increasing, or decreasing.
+
+The latency panel shows P50 and P99 latencies with trends. P50 shows typical experience; P99 shows worst-case experience.
+
+The errors panel shows error rate and top error types. This enables quick identification of systematic problems.
+
+The LLM panel shows provider status and token consumption rate. Provider issues affect all agents and require immediate attention.
+
+The alerts panel shows active alerts requiring attention.
+
+\section{Alerting Strategy}
+
+\subsection{Alert Priorities}
+
+Alerts should be prioritised to drive appropriate response:
+
+The response times below are illustrative; set them to fit within the impact tolerance of the service concerned (Chapter~\ref{ch:8}).
+
+\vspace{0.5em}
+
+\begin{tabular}{p{0.10\textwidth}p{0.20\textwidth}p{0.30\textwidth}p{0.30\textwidth}}
+\toprule
+\textbf{Priority} & \textbf{Response} & \textbf{Examples} & \textbf{Notification} \\
+\midrule
+P1 & 5 minutes & Outages, data breaches & Page, wake people up \\
+P2 & 30 minutes & Quality threshold breach & Page during hours \\
+P3 & 4 hours & Elevated error rates & Chat or email \\
+P4 & Next business day & Cost anomalies & Dashboard only \\
+\bottomrule
+\end{tabular}
+
+\begin{warning}
+Alert fatigue is real. Start with P1/P2 alerts only for genuinely critical conditions. Add more alerts gradually as you understand your system's behaviour. Too many alerts and operators will ignore them all.
+\end{warning}
+
+\subsection{Alert Configuration}
+
+Alert rules should be configured to trigger at appropriate thresholds.
+
+A high error rate alert triggers when the error rate exceeds five percent for five minutes. This is labeled as high severity with a summary noting the threshold breach.
+
+An LLM provider down alert triggers when the provider becomes unreachable for one minute. This is labeled as critical severity because it affects all AI capability.
+
+Every alert must have a defined response action. Alerts without clear response guidance create confusion and delay.
+
+\subsection{From Alert to Regulatory Notification}
+
+Some incidents must be reported to regulators, and the clock may start when the firm becomes aware of the incident. Alerting therefore needs a defined route into the firm's incident-management process, where someone with authority decides whether the incident is reportable, and the evidence the decision needs (scope, customers affected, duration, whether a service left its tolerance) should be available from the monitoring data.
+
+\begin{regulatoryref}
+\textbf{Control objective:} incidents involving AI agents are detected, assessed and, where required, notified to regulators within the required time, with evidence of impact.
+
+\textbf{UK mapping:} operational incident and third-party reporting rules have been developed by the UK regulators; the PRA's PS7/26 (March 2026) is one outcome, with related updates to SS2/21 taking effect on 18 March 2027.\footnote{See the PRA's SS2/21 page, which lists the update following PS7/26: \url{https://www.bankofengland.co.uk/prudential-regulation/publication/2021/march/outsourcing-and-third-party-risk-management-ss}.} Personal data breaches must be reported to the ICO under the UK GDPR where the reporting threshold is met. Check the current rules and timelines; Part A covers them.
+
+\textbf{Jurisdiction note:} the EU's DORA sets its own classification criteria and reporting timelines for major ICT-related incidents, and other jurisdictions have their own; the incident process should be able to apply several regimes to one incident.
+\end{regulatoryref}
+
+\section{Key Takeaways}
+
+Four points summarise this chapter.
+
+First, metrics should span business, quality, technical, cost, and compliance dimensions. Each dimension serves different needs.
+
+Second, dashboard hierarchy should match audience needs. Executives, operators, and engineers need different views.
+
+Third, alert priorities should drive response time expectations. Not every alert deserves the same urgency.
+
+Fourth, every alert must have a defined response action. An alert that nobody knows how to respond to is worse than no alert.
+
+\section{Further Reading}
+
+\begin{tabular}{ll}
+\toprule
+\textbf{Topic} & \textbf{Where to Find It} \\
+\midrule
+Observability architecture & Chapter 11 \\
+Resilience architecture & Chapter 8 \\
+Deployment architecture & Chapter 12 \\
+Implementation details & Part C \\
+\bottomrule
+\end{tabular}
+
+\vspace{1em}
+\emph{Next: Chapter 16 --- Case Study: Payment Agent Architecture}

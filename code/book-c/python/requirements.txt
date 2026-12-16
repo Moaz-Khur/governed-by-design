@@ -1,0 +1,20 @@
+# Book C Python services: core runtime (Python 3.11+, tested on 3.12)
+# Pinned to versions current at December 2026. These are enough to run the
+# FastAPI service, the policy/safety/routing code and the MCP server offline.
+# Optional ML/agent extras: requirements-ml.txt. Test tools: requirements-dev.txt.
+
+fastapi==0.168.1
+uvicorn[standard]==0.58.0
+pydantic==2.14.4
+pydantic-settings==2.16.4
+pyyaml==6.0.5
+structlog==26.1.0
+prometheus-client==0.27.0
+httpx==0.29.0
+tenacity==9.2.1
+opentelemetry-api==1.46.1
+opentelemetry-sdk==1.46.1
+opentelemetry-exporter-otlp==1.46.1
+opentelemetry-instrumentation-fastapi==0.67b1
+litellm==1.113.5
+mcp==2.3.0

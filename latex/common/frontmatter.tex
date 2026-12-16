@@ -1,0 +1,78 @@
+% Shared front matter for every book: title page, copyright and licence page.
+% Each main.tex sets \booksubtitle, \booktarget, \bookletter and \otherbooks
+% before \input{../common/frontmatter}. Publisher, edition and copyright
+% lines are defined in preamble.tex.
+
+% Title page
+\begin{titlepage}
+\centering
+\vspace*{2cm}
+
+{\Large\textsc{\seriesname}\par}
+\vspace{0.5cm}
+{\huge\bfseries\seriestitle\par}
+\vspace{1cm}
+{\LARGE\booksubtitle\par}
+\vspace{2cm}
+{\large\booktarget\par}
+\vspace{3cm}
+
+\begin{tikzpicture}
+\draw[thick,NavyBlue] (0,0) -- (8,0);
+\end{tikzpicture}
+
+\vspace{1cm}
+{\large Part \bookletter\ of the \seriesname\ series, \volumename\ volume\par}
+\vspace{0.5cm}
+{\normalsize\itshape\editionline\par}
+
+\vfill
+{\Large\scshape\publishername\par}
+\end{titlepage}
+
+% Copyright and licence page
+\thispagestyle{empty}
+\vspace*{\fill}
+{\small
+\noindent\textit{\seriesname: \seriestitle}\\
+Part \bookletter: \booksubtitle
+
+\medskip
+\noindent\editionline.
+
+\medskip
+\noindent Published by \publishername, the publishing imprint of Esploro Group.\\
+\url{\publisherurl}
+
+\medskip
+\noindent\copyrightline. Contributors keep the copyright in their contributions.
+
+\medskip
+\noindent This work is licensed under the Creative Commons
+Attribution-NonCommercial-ShareAlike 4.0 International Licence
+(CC BY-NC-SA 4.0). To view a copy of this licence, visit
+\url{https://creativecommons.org/licenses/by-nc-sa/4.0/}.
+You may share and adapt it for non-commercial purposes, with attribution,
+under the same licence. Code examples and the accompanying source code are
+licensed separately under the Apache License, Version 2.0.
+
+\medskip
+\noindent This is a draft. Its chapters are being verified against primary
+sources by practitioners and reviewers; the verification status of each
+chapter is recorded in the source repository. It describes law, regulation
+and supervisory guidance as at December 2026, which may since have changed.
+It is not legal, regulatory or professional advice, and it is no substitute
+for reading the primary sources or taking advice on your firm's
+circumstances. Views of contributors are their own and not those of their
+employers.
+
+\medskip
+\noindent Source, corrections and contributions:\\
+\url{\sourceurl}
+
+\bigskip
+\noindent\textbf{Other books in this volume:}\\
+\otherbooks
+}
+\vspace*{\fill}
+\clearpage

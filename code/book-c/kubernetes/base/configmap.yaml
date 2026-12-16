@@ -1,0 +1,15 @@
+# AI Agent Platform ConfigMap
+# Reference: Book C, Chapter C18 (Kubernetes Deployment)
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ai-agent-config
+data:
+  SERVER_PORT: "8080"
+  MANAGEMENT_PORT: "8081"
+  LOG_LEVEL: "INFO"
+  OTEL_EXPORTER_OTLP_ENDPOINT: "http://otel-collector:4317"
+  OPA_URL: "http://opa:8181"
+  REDIS_HOST: "redis-master"
+  REDIS_PORT: "6379"

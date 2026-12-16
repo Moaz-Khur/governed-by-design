@@ -1,0 +1,151 @@
+\chapter{Observability Architecture}\label{ch:11}
+
+\section{Key Decisions}
+
+This chapter addresses observability for AI agent systems. How should logging be structured for AI agents? How should distributed tracing be implemented? What metrics are essential for monitoring? And how should audit-ready logging be designed?
+
+\begin{keypoint}
+Observability rests on three pillars: logs (what happened), metrics (quantitative measurements), and traces (request flow). All three must be correlated through trace IDs. Without correlation, debugging distributed AI systems is impossible.
+\end{keypoint}
+
+\section{Observability Stack}
+
+\subsection{Three Pillars}
+
+Observability rests on three pillars, each serving a distinct purpose.
+
+Logs provide detailed event records, capturing what happened at specific points in time. They should be structured as JSON and centralised for analysis.
+
+Metrics provide quantitative measurements over time, answering questions about rates, totals, and distributions. Prometheus and OpenMetrics provide the standard format.
+
+Traces provide visibility into request flow across services, showing how a single request propagates through the system. OpenTelemetry provides the standard instrumentation.
+
+\subsection{OpenTelemetry Generative AI Conventions}
+
+OpenTelemetry's semantic conventions for generative AI define common names for what an AI platform should record, so that traces from different frameworks, languages and vendors can be read together. As at December 2026 they are maintained in a dedicated repository (\url{https://github.com/open-telemetry/semantic-conventions-genai}) and their status is \emph{Development}: names can still change, so pin the version you implement and plan for migration. They cover:
+
+\begin{itemize}
+\item model operations, such as inference and embeddings, with attributes for the provider, requested and actual model, and token usage;
+\item agent operations, such as creating and invoking an agent, planning, retrieval and executing a tool, with shared attributes such as the agent name and the conversation identifier;
+\item protocol conventions for MCP and A2A, so that tool calls and agent hops appear as linked spans;
+\item evaluation result events, for recording quality scores against the interaction they assess;
+\item content capture: how to record prompts, instructions and outputs, which is opt-in and can be sent to separate storage rather than placed on span attributes.
+\end{itemize}
+
+Content capture is where observability meets privacy. Recording full prompts and outputs on every span copies personal data into every system that receives telemetry. Keep content capture off in the general telemetry pipeline, and record content only in the audit store, after the redaction described in Chapter~\ref{ch:7}. The OpenTelemetry Collector is a convenient place to enforce this, by dropping or redacting content attributes before export.
+
+\subsection{Architecture}
+
+AI agent services emit logs, traces, and metrics from each component. Logs flow to centralised storage such as Loki or Elasticsearch. Traces flow to trace storage such as Tempo or Jaeger. Metrics flow to Prometheus.
+
+All three data types are visualised through unified dashboards in Grafana, providing a single interface for operational visibility. Correlation across the three pillars is enabled by trace IDs that appear in all data types.
+
+\section{Structured Logging}
+
+\subsection{Log Structure}
+
+AI agent logs should follow a structured JSON format that enables querying and analysis. Each log entry should include a timestamp, log level, originating service, trace ID for correlation, span ID for the specific operation, a hashed customer ID for tracing without exposing the actual identifier, and event type.
+
+For LLM operations, logs should capture the model used, input and output token counts, latency, policy checks applied, and outcome, using the OpenTelemetry generative AI attribute names where they exist. This information supports both operational debugging and governance reporting.
+
+Structured logging enables powerful queries. Finding all requests from a specific customer, all policy violations, or all slow LLM calls becomes straightforward when logs are consistently structured.
+
+\subsection{Log Levels for AI Agents}
+
+Log levels should be used consistently across all AI agent components.
+
+ERROR indicates failures requiring attention, such as exceptions, failed LLM calls, or critical policy violations. These should trigger alerts.
+
+WARN indicates policy violations, degraded operation, or conditions that merit attention but do not represent failures. These should be monitored for patterns.
+
+INFO covers normal operations and key events such as successful request completion, policy evaluations, and significant state changes. This is the default level for production.
+
+DEBUG provides detailed processing information useful during development but too verbose for production. This level should typically be disabled in production.
+
+\section{Distributed Tracing}
+
+\subsection{Trace Structure}
+
+A trace represents the complete path of a request through the system, comprising multiple spans that represent individual operations.
+
+A typical AI agent trace begins with an API gateway span. The input pipeline span follows, comprising sub-spans for sanitisation and classification. Context retrieval runs next, with parallel spans for customer data and knowledge base queries. An agent invocation span then contains one or more model inference spans, usually the longest, and a span for each tool execution, with the tool's own MCP server spans linked beneath it. The output pipeline follows with filtering and enrichment sub-spans, and finally response delivery.
+
+This trace structure reveals where time is spent and enables targeted optimisation. If latency increases, traces show which component is responsible.
+
+\subsection{Trace ID Propagation}
+
+Trace IDs must propagate across all service boundaries. Every service that receives a request should extract the trace context (the W3C \texttt{traceparent} header) and include it in all outgoing requests and log entries. The same applies to agent protocols: the MCP 2026-07-28 revision documents carrying trace context in each request's metadata, so a tool call made by an agent joins the agent's trace. This enables reconstruction of the complete request path even when requests cross service boundaries.
+
+Without consistent trace ID propagation, debugging distributed issues becomes extremely difficult. A single request might touch ten services; without correlation, finding related events requires guesswork.
+
+\section{Key Metrics}
+
+\subsection{Essential Metrics}
+
+Several metric categories are essential for AI agent monitoring:
+
+\begin{tabular}{p{0.18\textwidth}p{0.18\textwidth}p{0.54\textwidth}}
+\toprule
+\textbf{Category} & \textbf{Type} & \textbf{Purpose} \\
+\midrule
+Latency & Histogram & P50/P95/P99 for typical and tail performance \\
+Throughput & Counter & Volume over time, capacity planning \\
+Errors & Counter & Error rate as key health indicator \\
+LLM tokens & Counter & Cost attribution, usage analysis \\
+Cost & Gauge & Budget monitoring, optimisation \\
+Quality & Counter & Content filtering frequency \\
+Escalations & Counter & AI effectiveness indicator \\
+\bottomrule
+\end{tabular}
+
+Dashboards are evidence of oversight only if someone reviews them and the review is recorded. Assign an owner for each governance dashboard, set a review frequency, and record the outcome and any actions.
+
+\section{Audit Logging}
+
+\subsection{Audit Requirements}
+
+Audit logs have stricter requirements than operational logs. They must be tamper-evident, so that any modification after creation can be detected; hash-chaining each record to its predecessor, with periodic anchoring of the chain head in separate storage, is a common technique. They must be retained for the periods the firm's record-keeping obligations require, which differ by record type and jurisdiction and are set by the firm's records policy, not by the platform team. They must be complete, capturing all relevant events without gaps. And they must be queryable, supporting regulatory examination and internal review.
+
+Retention and erasure pull in opposite directions. Design the audit record so that personal data is held by reference (to a store with its own retention and erasure controls) or in pseudonymised form, so that the audit chain can be kept intact when an individual's data must be deleted.
+
+Audit logs should capture the complete decision trail: what data was received, what policies were evaluated, what actions were taken, and what outcome resulted. This enables reconstruction of any interaction after the fact.
+
+For agents built on Google's Agent Development Kit, the open-source regulus project (\url{https://github.com/esploro-group/regulus}) is one worked example of this architecture: ADK plugins emit SHA-256 hash-chained audit events, an offline command verifies the chain, and adapters export the evidence to governance, risk and compliance tools.
+
+\begin{regulatoryref}
+\textbf{Control objective:} the firm can reconstruct any AI-assisted interaction and its controls for as long as it may need to answer for it, and can show the record has not been altered.
+
+\textbf{UK mapping:} the general record-keeping requirement in SYSC 9.1.1R requires orderly records sufficient for the regulator to monitor compliance;\footnote{FCA Handbook, SYSC 9.1: \url{https://www.handbook.fca.org.uk/handbook/SYSC/9/1.html}.} specific regimes set specific periods, for example the Money Laundering Regulations 2017 for customer due diligence records.\footnote{The Money Laundering, Terrorist Financing and Transfer of Funds (Information on the Payer) Regulations 2017, regulation 40: \url{https://www.legislation.gov.uk/uksi/2017/692/regulation/40}.} Monitoring of model performance is part of the PRA's model risk principles in SS1/23, and monitoring customer outcomes is part of the Consumer Duty.
+
+\textbf{Jurisdiction note:} under the EU AI Act, high-risk systems must support automatic logging and deployers must keep logs for at least six months (Chapter~\ref{ch:3}).
+\end{regulatoryref}
+
+\section{Key Takeaways}
+
+Five points summarise this chapter.
+
+First, structured logging enables query and analysis. Unstructured logs become useless at scale.
+
+Second, trace IDs must propagate across all services. Without correlation, distributed debugging is impossible.
+
+Third, metrics should cover latency, throughput, errors, and cost. These dimensions provide comprehensive operational visibility.
+
+Fourth, audit logs must be tamper-evident and retained according to the firm's record-keeping obligations, with personal data held so that erasure does not break the chain.
+
+Fifth, adopt the OpenTelemetry generative AI conventions for names, but keep prompt and output content out of general telemetry.
+
+\section{Further Reading}
+
+\begin{tabular}{ll}
+\toprule
+\textbf{Topic} & \textbf{Where to Find It} \\
+\midrule
+System architecture & Chapter 4 \\
+Monitoring in production & Chapter 15 \\
+Deployment architecture & Chapter 12 \\
+Implementation details & Part C \\
+\bottomrule
+\end{tabular}
+
+\vspace{1em}
+\emph{Next: Chapter 12 --- Deployment Architecture}

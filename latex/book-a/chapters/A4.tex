@@ -1,0 +1,230 @@
+\chapter{Model Risk Management (SS1/23)}\label{ch:4}
+
+\section{Executive Summary}
+
+\begin{quote}
+\textbf{In 60 seconds:} Supervisory Statement 1/23 sets PRA expectations for model risk management. Formally it applies to UK banks, building societies and PRA-designated investment firms with internal-model approval for regulatory capital; other firms are welcome to use it, and it is the clearest UK benchmark for model governance. It defines ``model'' broadly enough to capture the LLMs inside AI agents. SS1/23 mandates a model inventory, tiered governance proportionate to risk, independent validation, ongoing monitoring, and comprehensive documentation. For AI agents, this means every deployed agent must be registered, classified by materiality, validated before deployment, monitored continuously for drift, and documented thoroughly. The framework is principles-based: you have flexibility in implementation, but must demonstrate that your approach manages model risk effectively.
+\end{quote}
+
+\begin{regulatoryref}
+SS1/23, Principle 1.1: ``A model is a quantitative method, system, or approach that applies statistical, economic, financial, or mathematical theories, techniques, and assumptions to process input data into output. The definition of a model includes input data that are quantitative and / or qualitative in nature or expert judgement-based, and output that are quantitative or qualitative.'' Source: \url{https://www.bankofengland.co.uk/prudential-regulation/publication/2023/may/model-risk-management-principles-for-banks-ss}
+\end{regulatoryref}
+
+\begin{keypoint}
+\textbf{Model risk is universal.} The disciplines in this chapter (inventory, tiering, independent validation, monitoring) appear in model risk guidance in most major jurisdictions. SS1/23 is the UK expression of them. Readers outside the UK should map each section to their local equivalent; later volumes of this series will do so for specific jurisdictions.
+\end{keypoint}
+
+\section{What SS1/23 Is and Why It Matters}
+
+\subsection{The Regulatory Context}
+
+Supervisory Statement 1/23, titled ``Model risk management principles for banks'', was published by the PRA on 17 May 2023 (following consultation paper CP6/22) and took effect on 17 May 2024. The PRA treats model risk as a risk in its own right.
+
+\textbf{Scope.} Paragraph 1.2 states that SS1/23 is relevant to UK-incorporated banks, building societies and PRA-designated investment firms with internal-model approval to calculate regulatory capital (IRB, IMA or IMM). It does not apply to firms without such approval or to third-country branches, but the PRA says those firms ``may find the proposed principles useful''. Insurers and credit unions are out of scope. In practice, many banks outside formal scope use SS1/23 as their benchmark, and this book recommends that they do.
+
+\textbf{Relationship with SS3/18.} SS1/23 did not simply replace SS3/18 (model risk management for stress testing). Following the PRA's April 2026 low-impact amendments (LIAF01/26), effective 23 April 2026, firms with internal-model approval assess their stress-test model risk management against SS1/23, while other firms continue to self-assess against SS3/18. The same amendments clarified that SS1/23 expectations are not conditions for internal-model approval, and that a firm newly granted internal-model permission has 12 months to comply.
+
+\textbf{Self-assessment.} Firms were expected to self-assess against the principles before May 2024 and to update that self-assessment at least annually, sharing findings and remediation plans with the board (paragraphs 1.6 and 1.7).
+
+The statement covers the whole model lifecycle from development to retirement. The statement requires board and senior management engagement in model risk, mandates independent validation, and establishes expectations for ongoing monitoring. These requirements apply regardless of whether the model was developed in-house or acquired from a third party.
+
+\subsection{The Definition That Captures AI Agents}
+
+SS1/23 defines a model as a quantitative method, system or approach that processes input data into output, where both inputs and outputs may be quantitative or qualitative (Principle 1.1, quoted above). The explicit inclusion of qualitative output matters for LLMs, whose output is text.
+
+The LLM at the heart of an AI agent is a model under this definition. Large Language Models apply statistical techniques through neural network inference. They process input data in the form of customer queries and context. They produce outputs that drive decisions, whether recommendations or direct actions. And their behaviour depends on mathematical assumptions embedded in their training and any subsequent fine-tuning.
+
+Because the definition expressly covers qualitative output, the fact that an AI agent produces text rather than numbers does not take it out of scope. Principle 1.1(b) adds that complex deterministic rules with a material bearing on business decisions should also be considered for model risk treatment, which is relevant to the rules and orchestration logic that surround the LLM in an agent. SS1/23 also refers expressly to managing the risks of artificial intelligence and machine learning techniques, and lists interpretability, explainability, transparency and bias among the complexity factors in model tiering (Principle 1.3(c)). A firm in scope would find it hard to argue that the models inside its AI agents fall outside its model risk framework.
+
+\subsection{Model Risk Defined}
+
+SS1/23 defines model risk as ``the potential for adverse consequences from model errors or the inappropriate use of modelled outputs to inform business decisions'' (paragraph 2.6).
+
+For AI agents, model risk manifests in several ways. Incorrect outputs occur when the AI agent provides wrong information or makes wrong decisions. Unexpected behaviour occurs when the AI agent acts outside expected parameters, surprising users and potentially customers. Systematic bias occurs when the AI agent disadvantages certain customer groups, creating conduct and fairness risks. Misuse occurs when the AI agent is used for purposes beyond its validation scope. And degradation occurs when AI agent performance deteriorates over time, perhaps due to drift in underlying data patterns or LLM changes.
+
+\section{The Five Principles of SS1/23}
+
+SS1/23 is structured around five principles. Each applies directly to AI agents.
+
+\subsection{Principle 1: Model Identification and Classification}
+
+The first principle (``model identification and model risk classification'') requires a model definition, a comprehensive model inventory, and a consistent, firm-wide, risk-based tiering approach that rates each model's materiality and complexity (Principles 1.1 to 1.3). SS1/23 does not prescribe the number of tiers or what each tier requires.
+
+For AI agents, this translates into specific requirements. All AI agents must be registered in the model inventory, including those still in development. Each agent should receive a risk classification tier based on customer impact, financial exposure, level of autonomy, and transaction volume. The scope should be clear regarding which AI systems constitute ``models'' under SS1/23. And a process must exist to add new AI agents, update classifications when circumstances change, and remove retired agents.
+
+The inventory should capture key information for each AI agent: a unique identifier, a description of what the agent does, the business owner accountable for outcomes, the technical owner responsible for maintenance, which LLM provider or providers the agent uses, the assigned tier and classification, deployment status, go-live date, date of most recent validation, and date when next validation is due.
+
+\subsection{Principle 2: Governance}
+
+The second principle requires board-approved model risk appetite, clear roles and responsibilities, senior management accountability, and established escalation procedures.
+
+Board responsibilities for AI agents include approving AI model risk appetite, receiving reporting on AI model risk, challenging AI model deployment decisions where appropriate, and understanding AI model limitations at a level sufficient for effective oversight. Boards need not understand the mathematics of neural networks, but they must understand enough to ask meaningful questions and evaluate answers.
+
+Senior management responsibilities include ensuring the governance framework is implemented, allocating adequate resources for AI model risk management, making decisions on AI model deployment within delegated authority, and escalating to the board where required. The three lines of defence model described in Chapter 3 applies: first line owns AI agents and implements controls, second line sets the framework and provides oversight, third line provides independent assurance.
+
+Governance intensity should vary by tier. One illustrative scheme, used throughout this book and not prescribed by the PRA: Tier 1 AI agents require Risk Committee approval, board-level management information and independent validation at least annually; Tier 2 AI agents require AI Governance Forum or CRO approval, Risk Committee reporting and periodic validation by the Model Risk team; Tier 3 AI agents require business or technology owner approval, consolidated reporting and self-assessment. SS1/23 itself expects an identified SMF to hold overall accountability for the model risk management framework (Principle 2.2).
+
+\subsection{Principle 3: Model Development, Implementation, and Use}
+
+The third principle requires robust development standards, appropriate testing before deployment, clear use conditions and limitations, and change management controls.
+
+Development standards for AI agents should include documented requirements before development starts, security review of the AI agent architecture, privacy impact assessment where personal data is processed, adversarial testing for manipulation resistance, and performance benchmarking against defined criteria.
+
+Implementation requirements should include technical controls implemented as specified, functioning audit trails, monitoring in place before go-live, tested rollback capability, and documented incident response procedures.
+
+Use conditions should specify intended use cases, documented limitations and boundaries, explicitly stated prohibited uses, defined human escalation triggers, and volume and capacity limits.
+
+Change management requires special attention for AI agents. Model updates, including LLM version changes, must be controlled. Impact assessment should precede changes. Re-validation requirements should be defined for different types of changes. Rollback procedures must be maintained. And change approval authority should be appropriate to the AI agent's tier.
+
+\subsection{Principle 4: Independent Model Validation}
+
+The fourth principle requires validation by parties independent from development, validation before production use, periodic re-validation, and validation scope appropriate to model risk.
+
+For AI agents, independence means validators should not have developed the agent being validated. Validators should have appropriate AI expertise: not necessarily deep machine learning knowledge, but sufficient understanding to evaluate AI agent behaviour and risks. For Tier 1 AI agents, external validation may be appropriate. SS1/23 expects validation to be independent of model development, with the nature and extent of independent review determined by the model tier; firms should read Principle 4 directly for the detail.
+
+Validation activities for AI agents should include several components. Conceptual soundness assessment asks whether the AI agent approach is appropriate for the use case. Data quality assessment asks whether training and fine-tuning data is appropriate and representative. Performance testing asks whether the AI agent performs as expected across test scenarios. Sensitivity analysis examines how output changes with different inputs. Stress testing examines how the AI agent behaves under extreme conditions. Adversarial testing asks whether the AI agent can be manipulated through prompt injection. Benchmark comparison asks how performance compares to alternatives. And limitations assessment asks whether limitations are documented and understood.
+
+Validation should occur at specific triggers: full validation before initial deployment, annual re-validation with scope depending on tier, re-validation of affected components after material changes, triggered re-validation after performance threshold breaches, and assessment with potential re-validation after LLM provider model updates.
+
+\subsection{Principle 5: Model Risk Mitigants}
+
+The fifth principle requires controls to manage model risk, monitoring for model performance, actions when issues are identified, and defined limits and thresholds.
+
+Preventive controls for AI agents should include input validation and sanitisation, output filtering for harmful content, rate limiting and cost controls, access controls and authentication, and prompt injection defences.
+
+Detective controls should include continuous performance monitoring, drift detection against baseline, anomaly detection for unusual patterns, customer complaint monitoring, and automated quality sampling.
+
+Corrective controls should include kill switches for immediate shutdown, circuit breakers for graceful degradation, human escalation procedures, incident response playbooks, and rollback capabilities.
+
+Monitoring should track multiple metric categories. Performance metrics include response accuracy, latency, and completion rate. Safety metrics include blocked outputs, escalation rate, and harm indicators. Drift metrics include response distribution shifts and customer satisfaction trends. Availability metrics include uptime, error rate, and timeout rate. Cost metrics include token usage, cost per interaction, and anomalous spend.
+
+Thresholds should be defined at amber and red levels for each metric. Amber indicates review and potential action within a defined period. Red indicates immediate action and potential suspension. Clear escalation paths should exist for threshold breaches.
+
+\section{AI-Specific Considerations}
+
+\subsection{LLM Version Changes}
+
+Unlike traditional models where updates are controlled by the firm, LLM providers may update their models. This creates challenges unique to AI agents.
+
+The problem is that when a provider updates or retires a model version, your AI agent's behaviour may change. You may not control the timing of updates. Testing against updated models takes time that may not be available before the update takes effect.
+
+The approach should include contracting for notification of model changes where possible, testing AI agents against updated models before switching if the contract allows, monitoring intensively after provider updates if advance testing is not possible, considering version pinning where the provider offers it, and documenting residual risk and mitigants where perfect control is not achievable.
+
+\subsection{Explainability Challenges}
+
+LLMs are less explainable than traditional models. SS1/23 requires understanding of model limitations, which includes limitations on explainability.
+
+Some things can be explained: what inputs went into the AI agent, what output was produced, what controls were applied, and what monitoring showed. Other things may be difficult or impossible to explain: exactly why the LLM produced a specific output, the internal reasoning of the neural network, or precise attribution of output to training data.
+
+The approach should focus on outcomes-based validation, asking whether the agent produces correct outputs rather than demanding explanation of internal reasoning. Chain-of-thought prompting can capture reasoning to the extent the LLM can articulate it. Output auditing should be implemented. Transparency about explainability limitations is appropriate. And stronger monitoring and controls can compensate for limited explainability.
+
+\subsection{Third-Party Model Dependencies}
+
+Using LLMs from third-party providers creates supply chain model risk. You rely on the provider's model development practices. You may not have visibility into training data or methodology. Provider incidents affect your AI agents. And concentration risk exists if you use a single provider.
+
+Mitigants include due diligence on the provider as discussed in Chapter 6, contractual protections, a multi-provider strategy where appropriate, exit planning and portability testing, and enhanced monitoring of AI agent outputs.
+
+\section{Documentation Requirements}
+
+\subsection{What Must Be Documented}
+
+SS1/23 requires comprehensive documentation. For AI agents, this means maintaining several key documents.
+
+The model specification should cover purpose, intended use, architecture, LLM details, and data flows. The risk assessment should cover risk classification, control requirements, and residual risk. The validation report should cover testing conducted, results, limitations identified, and recommendations. The user guide should cover how the AI agent should be used, limitations, and escalation procedures. The monitoring specification should cover metrics tracked, thresholds, alerting, and escalation. The change log should cover all changes to the AI agent including LLM updates. And the incident log should cover all incidents, root causes, and remediation.
+
+\subsection{Documentation Challenges}
+
+AI agents present documentation challenges. LLM behaviour is probabilistic, so documentation may not capture all possible outputs. The approach is to document intended behaviour and boundaries, document testing coverage and known limitations, document monitoring that detects unexpected behaviour, accept that documentation describes expected behaviour rather than guaranteed behaviour, and update documentation based on observed behaviour.
+
+Another challenge is that prompts and configuration change frequently. The approach is to version control all prompts and configuration, document change rationale, and treat significant prompt changes as model changes requiring assessment.
+
+\section{Regulatory Reporting}
+
+\subsection{Management Information}
+
+AI agent model risk should be reported as part of overall model risk management information. Reports should include an inventory summary showing the number of AI agents by tier, status, and business area. A performance summary should show AI agents within or outside performance thresholds. Validation status should show validations completed, due, and overdue. Incident reporting should cover AI agent incidents, root causes, and remediation status. Risk posture should assess AI model risk against appetite. And emerging risks should cover provider changes, regulatory developments, and technology shifts.
+
+\subsection{Recent Supervisory Material}
+
+Two recent publications are useful when applying SS1/23 to AI. The FCA's good-practice review \emph{AI in financial services: good practice and areas for improvement} (October 2026, \url{https://www.fca.org.uk/publications/good-poor-practice/ai-financial-services}) describes good practice as adapting existing model risk frameworks to AI-specific risks, setting red, amber and green thresholds with predefined actions, monitoring continuously for drift, and evaluating generative AI outputs against structured criteria. It flags as areas for improvement monitoring technical metrics rather than real-world outcomes, and undefined risk appetite or thresholds. The PRA has also held industry discussions on AI and machine learning in model risk management; check the SS1/23 page for related material.
+
+\subsection{Regulatory Engagement}
+
+Proactive engagement with supervisors on AI agents is advisable. Discussions should cover AI agent strategy and governance approach, AI risk appetite and tiering framework, and significant AI agent deployments before go-live. Material AI incidents should be reported promptly. Supervisory queries should receive comprehensive responses.
+
+\section{Implementation Roadmap}
+
+\subsection{For Firms Early in AI Agent Adoption}
+
+Firms beginning AI agent adoption should proceed through five phases. The foundation phase should add AI agents to the model inventory, define AI risk appetite, and establish tiering criteria. The governance phase should extend existing model risk management governance to AI, establish the AI Governance Forum, and assign accountability. The validation phase should develop AI validation methodology, build or acquire validation capability, and validate initial AI agents. The monitoring phase should implement AI-specific monitoring, set thresholds, and establish escalation. The operation phase should deploy AI agents with controls, conduct ongoing monitoring, and refine based on experience.
+
+\subsection{For Firms with Existing AI Agents}
+
+Firms with existing AI agents should proceed through four phases. The assessment phase should inventory existing AI agents, assess them against SS1/23 requirements, and identify gaps. The remediation phase should prioritise gaps by risk, implement missing controls, and document existing agents. The enhancement phase should strengthen validation capability, improve monitoring, and formalise governance. The optimisation phase should refine tiering and proportionality, automate compliance evidence, and streamline processes.
+
+\section{Key Takeaways}
+
+Seven conclusions emerge from this chapter.
+
+\begin{enumerate}
+\item SS1/23's definition of ``model'' expressly covers qualitative output and so captures the LLMs inside AI agents; for banks outside its formal scope it is still the best UK benchmark.
+\item All AI agents must be registered in your model inventory with appropriate classification based on materiality and risk.
+\item SS1/23 requires risk-based tiering on materiality and complexity but leaves the tier design to the firm; design it to avoid both over-governance of low-risk agents and under-governance of high-risk ones.
+\item Independent validation is required before deployment and periodically thereafter, with scope and rigour appropriate to the agent's tier.
+\item Monitoring must be continuous with clear thresholds and escalation, not limited to periodic reviews.
+\item LLM version changes require careful management; they effectively change your model without your control.
+\item Documentation must cover the full lifecycle with version control essential for prompts and configuration.
+\end{enumerate}
+
+\section{Questions for Challenge}
+
+\subsection{For the Board}
+
+Are AI agents included in model risk reporting, and is that reporting proportionate to the risk they present? Have we approved AI-specific risk appetite that guides deployment decisions? Do we understand the limitations of AI agents well enough to provide effective oversight?
+
+\subsection{For the CRO}
+
+Is our tiering of AI agents appropriate? Are we over-governing low-risk agents or under-governing high-risk ones? Do we have adequate validation capacity for our AI agent pipeline? How are we managing the risk of LLM provider model changes?
+
+\subsection{For Model Risk}
+
+Have all AI agents been added to the model inventory? Is our validation methodology appropriate for AI agent characteristics? Are monitoring thresholds calibrated appropriately?
+
+\subsection{For Audit}
+
+Are AI agents covered in our audit plan? Can we audit AI agent effectiveness with our current methodology? Is documentation adequate to support audit?
+
+\section{Further Reading}
+
+\begin{tabular}{ll}
+\toprule
+\textbf{Topic} & \textbf{Where to Find It} \\
+\midrule
+Governance framework & Chapter 3 \\
+Operational resilience for AI & Chapter 5 \\
+Third-party risk management & Chapter 6 \\
+Control framework specification & Chapter 9 \\
+Technical validation approaches & Part B, Chapter 4 \\
+Monitoring implementation & Part C \\
+\bottomrule
+\end{tabular}
+
+\vspace{1em}
+For an open-source example of recording model-risk tiers and producing evidence mapped to PRA and FCA expectations for agents, see Esploro's regulus project (\url{https://github.com/esploro-group/regulus}). It is one implementation choice among many, not a requirement.
+
+\section{Regulatory Source Documents}
+
+\begin{tabular}{p{0.55\textwidth}p{0.37\textwidth}}
+\toprule
+\textbf{Document} & \textbf{Reference} \\
+\midrule
+SS1/23 Model risk management principles for banks & PRA, May 2023; effective 17 May 2024; updated 23 April 2026 \\
+CP6/22 Model risk management principles for banks & PRA, 2022 (consultation) \\
+LIAF01/26 Low impact amendments finalisation & PRA, April 2026 \\
+SS3/18 Model risk management principles for stress testing & PRA; still applies to firms without internal-model approval \\
+AI in financial services: good practice and areas for improvement & FCA, October 2026 \\
+\bottomrule
+\end{tabular}
+
+\vspace{1em}
+\emph{Next: Chapter 5 -- Operational Resilience}

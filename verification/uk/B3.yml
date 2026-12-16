@@ -1,0 +1,29 @@
+chapter: B3
+book: b
+volume: uk
+title: "Governance as Architecture Constraint"
+law_as_at: 2026-12-16
+status: unverified
+sources:
+  - id: fca-ai-update-2024
+    title: "FCA AI Update"
+    url: https://www.fca.org.uk/publication/corporate/ai-update.pdf
+    version: "April 2024"
+  - id: fca-sysc-4-1
+    title: "FCA Handbook SYSC 4.1 General requirements"
+    url: https://www.handbook.fca.org.uk/handbook/SYSC/4/1.html
+    version: "current at 2026-12-16 (page did not render in automated fetch)"
+  - id: eu-ai-act
+    title: "Regulation (EU) 2024/1689 (Artificial Intelligence Act)"
+    url: https://eur-lex.europa.eu/eli/reg/2024/1689/oj
+    version: "OJ L, 12 July 2024, as amended"
+claims_to_check:
+  - "The FCA's AI Update (April 2024) states that the FCA applies its existing framework to AI rather than AI-specific rules, and this remains its position in December 2026"
+  - "SYSC 4.1.1R requires robust governance arrangements, effective risk-management processes and internal control mechanisms"
+  - "EU AI Act Article 12 requires automatic recording of events (logs) for high-risk AI systems"
+  - "EU AI Act Article 26(6) requires deployers to keep logs for at least six months unless other law provides otherwise"
+  - "Creditworthiness assessment / credit scoring of natural persons is listed as high-risk in Annex III of the EU AI Act"
+  - "The application date of Annex III high-risk obligations was postponed by 2026 'digital omnibus' legislation (secondary sources say to 2 December 2027; primary text not checked)"
+  - "Stated model reasoning is not always a faithful account of how the output was produced, so audit trails should not depend on it"
+verified_by: []
+open_issues: [62]

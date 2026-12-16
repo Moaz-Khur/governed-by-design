@@ -1,0 +1,92 @@
+% Book A: Governance & Risk
+% Governed by Design series, published by Esploro Group Press
+% Licence: CC BY-NC-SA 4.0 (see LICENSE). Build: make book-a
+
+\input{../common/preamble}
+
+% Book-specific settings
+\renewcommand{\booksubtitle}{Governance \& Risk}
+\renewcommand{\booktarget}{For boards, chief executives, chief risk officers and compliance leaders}
+\renewcommand{\bookletter}{A}
+\renewcommand{\otherbooks}{%
+Part B: Architecture \& Strategy\\
+Part C: Implementation \& Operations}
+
+\input{../common/glossary}
+
+\begin{document}
+
+% Front matter
+\frontmatter
+
+% Title page and copyright/licence page
+\input{../common/frontmatter}
+
+% Table of contents
+\tableofcontents
+
+% Acknowledgements (generated from contributors.yml by scripts/credits.py)
+\input{../common/acknowledgements}
+
+% Preface
+\chapter*{Preface}
+\addcontentsline{toc}{chapter}{Preface}
+
+This book is written for those who bear ultimate accountability for AI systems in financial services: board members, chief executives, chief risk officers and compliance leaders.
+
+AI agents change how some financial services are delivered. Unlike traditional software that follows deterministic rules, an AI agent chooses its own steps within limits that people set. That creates new kinds of risk, and it draws supervisory attention.
+
+This book does not assume technical expertise. It covers what leaders need to know: how AI agents work at a conceptual level, what risks they introduce, how existing UK regulation applies to them, and what governance lets a firm deploy them safely.
+
+Each chapter ends with key takeaways and questions to put to your technical teams.
+
+\vspace{1em}
+\textbf{How to use this book:}
+\begin{itemize}
+\item Chapters 1--3 give the context on AI agents and UK regulation
+\item Chapters 4--8 cover specific regulatory requirements in depth
+\item Chapters 9--11 address governance and monitoring frameworks
+\item Chapters 12--13 work through case studies and their governance lessons
+\item Chapters 14--15 offer practical guidance and the outlook
+\end{itemize}
+
+For technical implementation detail, see \textit{Part C: Implementation \& Operations}.
+
+For architectural decisions and technology strategy, see \textit{Part B: Architecture \& Strategy}.
+
+% Main matter
+\mainmatter
+
+% Part introduction
+\chapter*{Introduction}
+\addcontentsline{toc}{chapter}{Introduction}
+\input{chapters/00-introduction}
+
+% Chapters
+\input{chapters/A1}
+\input{chapters/A2}
+\input{chapters/A3}
+\input{chapters/A4}
+\input{chapters/A5}
+\input{chapters/A6}
+\input{chapters/A7}
+\input{chapters/A8}
+\input{chapters/A9}
+\input{chapters/A10}
+\input{chapters/A11}
+\input{chapters/A12}
+\input{chapters/A13}
+\input{chapters/A14}
+\input{chapters/A15}
+
+% Back matter
+\backmatter
+
+% Glossary
+\printglossary[type=\acronymtype,title=Acronyms]
+\printglossary[title=Glossary]
+
+% Index
+\printindex
+
+\end{document}

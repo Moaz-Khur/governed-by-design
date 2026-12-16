@@ -1,0 +1,111 @@
+\chapter{Client-Side and Edge Architecture}\label{ch:10}
+
+\section{Key Decisions}
+
+This chapter addresses client-side AI capabilities. What AI processing can happen on-device rather than in the cloud? How should privacy considerations be balanced with functionality? And when should local models be used versus cloud models?
+
+\begin{keypoint}
+Client-side AI keeps sensitive data on-device. The privacy benefit is significant: data that never leaves the device cannot be compromised in transit or cloud storage. The trade-off is limited model capability due to size constraints.
+\end{keypoint}
+
+\section{On-Device AI Opportunities}
+
+\subsection{Use Cases for Client-Side AI}
+
+Several use cases benefit from client-side AI processing:
+
+\begin{tabular}{p{0.22\textwidth}p{0.45\textwidth}p{0.23\textwidth}}
+\toprule
+\textbf{Use Case} & \textbf{Benefit} & \textbf{Technology} \\
+\midrule
+Input classification & Fast routing without server call & LiteRT (formerly TensorFlow Lite), ONNX \\
+PII detection & Sensitive data stays local & On-device NER \\
+Intent recognition & Immediate routing decisions & Lightweight models \\
+Basic Q\&A & Offline capability for FAQs & Cached responses \\
+Biometrics & Privacy-sensitive processing & Core ML, Face ID \\
+\bottomrule
+\end{tabular}
+
+\subsection{Hybrid Architecture}
+
+The hybrid client-server architecture combines on-device and cloud AI capabilities.
+
+On the client side, whether mobile app or web browser, user input first passes through a local model that performs classification and PII detection. The local model determines whether the query is simple enough to handle locally.
+
+Simple queries receive local responses without server involvement. This provides instant responses and preserves privacy by never sending the data anywhere.
+
+Complex queries are sent to the server in sanitised form, with PII detected and handled appropriately before transmission. The server-side AI agent handles the full processing and returns a response.
+
+This architecture optimises for both privacy and capability. Simple queries stay entirely on-device, while complex queries receive the full power of server-side AI with appropriate privacy protections.
+
+\subsection{Platform Language Models}
+
+A change since this chapter was first drafted is that the major mobile operating systems now ship small language models on the device, which apps can call through platform APIs, and browsers are experimenting with similar built-in APIs. This makes on-device summarisation, classification and drafting possible without the bank shipping its own model. It also means the bank does not control the model: the platform vendor can update it, its behaviour can differ between devices and versions, and it may be absent on older devices. Treat a platform model as a third-party model in the model inventory (Part A), validate the specific uses made of it, and design for its absence.
+
+\section{Technology Options}
+
+\subsection{On-Device Model Runtime}
+
+Several technologies enable on-device model execution.
+
+Core ML provides Apple-optimised inference on iOS devices. Models run efficiently using Apple's neural engine, with good integration into the iOS development ecosystem.
+
+LiteRT, Google's successor name for TensorFlow Lite, enables cross-platform inference on mobile devices. Models can be converted from several training frameworks and deployed to both iOS and Android.
+
+ONNX Runtime provides model portability across platforms. Models exported in ONNX format can run on multiple devices and operating systems.
+
+WebLLM and WebGPU enable browser-based inference. These technologies bring AI capabilities to web applications without requiring native app installation.
+
+\subsection{Model Selection for Client}
+
+On-device models must meet practical constraints.
+
+Size must suit the app's download and storage budget. Larger models increase app download size and storage requirements, deterring users; downloading the model after installation helps but adds a distribution channel to secure.
+
+Latency must suit the interaction: a classifier that gates every message needs to be far faster than an optional summary. Measure on the oldest devices you support, not the newest.
+
+Accuracy must be sufficient for the use case. Classification and detection models need to be good enough for their purpose, though they need not match cloud model accuracy.
+
+Privacy is the key benefit. On-device processing means sensitive data never leaves the device, eliminating transmission and storage risks.
+
+\section{Security Considerations}
+
+Client-side AI introduces specific security concerns.
+
+Model extraction is a risk when models contain proprietary logic or training data. Model obfuscation and integrity checks help protect against extraction attempts.
+
+Tampering with on-device models could cause incorrect behaviour. Signed model packages ensure models have not been modified.
+
+Bypass of client-side controls is possible if users modify their devices. Server-side validation remains essential; client-side checks are defence in depth, not the primary control.
+
+Updates to on-device models require secure distribution mechanisms. Model updates should be authenticated and integrity-verified before installation.
+
+Evidence is the less obvious problem. Output generated and shown entirely on the device leaves no server-side record. If on-device output could influence a customer's financial decision, either keep that use case server-side or record enough on the server (for example which model version was used and what was shown) to reconstruct the interaction. A privacy benefit that removes the firm's ability to evidence good outcomes is not a net gain.
+
+\section{Key Takeaways}
+
+Four points summarise this chapter.
+
+First, client-side AI can handle classification, PII detection, and simple question answering. These use cases benefit from local processing.
+
+Second, the privacy benefit is significant. Sensitive data that never leaves the device cannot be compromised in transit or in cloud storage.
+
+Third, the hybrid approach optimises for both privacy and capability. Simple queries stay local; complex queries use cloud AI with appropriate protections.
+
+Fourth, model size and latency constraints limit on-device options. Not every AI capability can run efficiently on client devices.
+
+\section{Further Reading}
+
+\begin{tabular}{ll}
+\toprule
+\textbf{Topic} & \textbf{Where to Find It} \\
+\midrule
+Privacy architecture & Chapter 7 \\
+System architecture & Chapter 4 \\
+Observability & Chapter 11 \\
+Implementation details & Part C \\
+\bottomrule
+\end{tabular}
+
+\vspace{1em}
+\emph{Next: Chapter 11 --- Observability Architecture}

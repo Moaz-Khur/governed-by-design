@@ -1,0 +1,199 @@
+% Glossary and acronyms for Governed by Design series
+
+% Regulatory bodies and frameworks
+\newacronym{fca}{FCA}{Financial Conduct Authority}
+\newacronym{pra}{PRA}{Prudential Regulation Authority}
+\newacronym{ico}{ICO}{Information Commissioner's Office}
+\newacronym{boe}{BoE}{Bank of England}
+
+% Key regulations
+\newacronym{gdpr}{GDPR}{General Data Protection Regulation}
+\newacronym{smcr}{SM\&CR}{Senior Managers and Certification Regime}
+
+% Technical terms
+\newacronym{llm}{LLM}{Large Language Model}
+\newacronym{rag}{RAG}{Retrieval Augmented Generation}
+\newacronym{mcp}{MCP}{Model Context Protocol}
+\newacronym{a2a}{A2A}{Agent-to-Agent}
+\newacronym{pii}{PII}{Personally Identifiable Information}
+\newacronym{api}{API}{Application Programming Interface}
+\newacronym{sdk}{SDK}{Software Development Kit}
+\newacronym{cicd}{CI/CD}{Continuous Integration/Continuous Deployment}
+\newacronym{sre}{SRE}{Site Reliability Engineering}
+\newacronym{slo}{SLO}{Service Level Objective}
+\newacronym{sla}{SLA}{Service Level Agreement}
+\newacronym{mttr}{MTTR}{Mean Time To Recovery}
+\newacronym{rto}{RTO}{Recovery Time Objective}
+\newacronym{rpo}{RPO}{Recovery Point Objective}
+\newacronym{opa}{OPA}{Open Policy Agent}
+\newacronym{rbac}{RBAC}{Role-Based Access Control}
+
+% Banking terms
+\newacronym{kyc}{KYC}{Know Your Customer}
+\newacronym{aml}{AML}{Anti-Money Laundering}
+\newacronym{pep}{PEP}{Politically Exposed Person}
+\newacronym{mlro}{MLRO}{Money Laundering Reporting Officer}
+\newacronym{sca}{SCA}{Strong Customer Authentication}
+\newacronym{sod}{SoD}{Segregation of Duties}
+
+% Regulation and regulatory concepts (added December 2026)
+\newacronym{aaif}{AAIF}{Agentic AI Foundation}
+\newacronym{ctp}{CTP}{Critical Third Party}
+\newacronym{duaa}{DUAA}{Data (Use and Access) Act 2025}
+\newacronym{dora}{DORA}{Digital Operational Resilience Act (EU)}
+\newacronym{idta}{IDTA}{International Data Transfer Agreement}
+\newacronym{ibs}{IBS}{Important Business Service}
+
+% Architecture and engineering (added December 2026)
+\newacronym{pdp}{PDP}{Policy Decision Point}
+\newacronym{peppolicy}{PEP}{Policy Enforcement Point}
+\newacronym{otel}{OTel}{OpenTelemetry}
+\newacronym{cimd}{CIMD}{Client ID Metadata Document}
+\newacronym{rpm}{RPM}{Requests Per Minute}
+\newacronym{tpm}{TPM}{Tokens Per Minute}
+\newacronym{adr}{ADR}{Architecture Decision Record}
+
+% Glossary entries
+\newglossaryentry{ss123}{
+  name={SS1/23},
+  description={PRA Supervisory Statement on Model Risk Management, setting out expectations for banks' use of models including AI/ML}
+}
+
+\newglossaryentry{ps213}{
+  name={PS21/3},
+  description={PRA Policy Statement on Operational Resilience, requiring firms to identify important business services and set impact tolerances}
+}
+
+\newglossaryentry{ss221}{
+  name={SS2/21},
+  description={PRA Supervisory Statement on Outsourcing and Third Party Risk Management}
+}
+
+\newglossaryentry{consumerduty}{
+  name={Consumer Duty},
+  description={FCA regulations requiring firms to act to deliver good outcomes for retail customers, effective July 2023}
+}
+
+\newglossaryentry{killswitch}{
+  name={Kill Switch},
+  description={Emergency mechanism to immediately halt AI agent operations when unsafe behaviour is detected}
+}
+
+\newglossaryentry{circuitbreaker}{
+  name={Circuit Breaker},
+  description={Design pattern that prevents cascading failures by temporarily stopping calls to a failing service}
+}
+
+\newglossaryentry{promptinjection}{
+  name={Prompt Injection},
+  description={Attack technique where malicious input manipulates an LLM to ignore its instructions or perform unintended actions}
+}
+
+\newglossaryentry{jailbreak}{
+  name={Jailbreak},
+  description={Technique to bypass an LLM's safety guardrails and constraints}
+}
+
+\newglossaryentry{redteam}{
+  name={Red Team},
+  description={Group tasked with simulating adversarial attacks to test system defences}
+}
+
+\newglossaryentry{defenceindepth}{
+  name={Defence in Depth},
+  description={Security strategy using multiple layers of controls so that if one fails, others continue to provide protection}
+}
+
+% Terms added December 2026
+\newglossaryentry{impacttolerance}{
+  name={Impact Tolerance},
+  description={The maximum tolerable level of disruption to an important business service, which firms must set and stay within under the PRA and FCA operational resilience rules}
+}
+
+\newglossaryentry{agentcard}{
+  name={Agent Card},
+  description={In the Agent2Agent (A2A) protocol, a JSON document in which an agent publishes its identity, capabilities, endpoint and authentication requirements}
+}
+
+\newglossaryentry{mcpgateway}{
+  name={MCP Gateway},
+  description={A proxy between AI agents and MCP servers that applies authentication, policy checks, logging and rate limits to tool calls}
+}
+
+\newglossaryentry{toolpoisoning}{
+  name={Tool Poisoning},
+  description={An attack in which malicious instructions are hidden in a tool's description or metadata so that an agent reading it follows them}
+}
+
+\newglossaryentry{indirectpromptinjection}{
+  name={Indirect Prompt Injection},
+  description={Prompt injection delivered through content the agent retrieves or is given, such as web pages, documents, emails or tool output, rather than typed by the user}
+}
+
+\newglossaryentry{pseudonymisation}{
+  name={Pseudonymisation},
+  description={Processing personal data so that it can no longer be attributed to a specific person without additional information that is kept separately and protected (UK GDPR Article 4(5)). Pseudonymised data is still personal data}
+}
+
+\newglossaryentry{tokenexchange}{
+  name={Token Exchange},
+  description={Exchanging one security token for another under OAuth 2.0 Token Exchange (RFC 8693), for example so that an agent can act for a user with narrower permissions}
+}
+
+\newglossaryentry{meaningfulhumaninvolvement}{
+  name={Meaningful Human Involvement},
+  description={Human involvement in an automated decision by someone with the authority and competence to change the outcome. Used in UK data protection law to decide whether a decision is based solely on automated processing}
+}
+
+\newglossaryentry{cedar}{
+  name={Cedar},
+  description={An open-source policy language and evaluation engine, originally developed by AWS, for writing authorisation policies}
+}
+
+\newglossaryentry{rego}{
+  name={Rego},
+  description={The declarative policy language of Open Policy Agent (OPA)}
+}
+
+\newglossaryentry{makerchecker}{
+  name={Maker-Checker},
+  description={A control in which one person or system prepares an action and a second, independent person approves it before it takes effect. Also called the four-eyes principle}
+}
+
+% Book A additions (December 2026)
+\newacronym{dpia}{DPIA}{Data Protection Impact Assessment}
+\newacronym{smf}{SMF}{Senior Management Function}
+\newacronym{drcf}{DRCF}{Digital Regulation Cooperation Forum}
+\newacronym{fpc}{FPC}{Financial Policy Committee}
+\newacronym{gpai}{GPAI}{General-Purpose AI}
+\newacronym{jmlsg}{JMLSG}{Joint Money Laundering Steering Group}
+\newacronym{fcg}{FCG}{Financial Crime Guide}
+\newacronym{sysc}{SYSC}{Senior Management Arrangements, Systems and Controls sourcebook}
+\newacronym{adm}{ADM}{Automated Decision-Making}
+\newacronym{sar}{SAR}{Suspicious Activity Report}
+\newacronym{mtp}{MTP}{Material Third-Party arrangement}
+
+\newglossaryentry{significantdecision}{
+  name={Significant Decision},
+  description={Under UK GDPR Article 22A (as inserted by the Data (Use and Access) Act 2025), a decision that produces a legal effect for the data subject or a similarly significant effect}
+}
+
+\newglossaryentry{recognisedlegitimateinterests}{
+  name={Recognised Legitimate Interests},
+  description={A lawful basis added to UK GDPR by the Data (Use and Access) Act 2025 for listed purposes, such as crime prevention, that does not require a balancing test}
+}
+
+\newglossaryentry{ukusdatabridge}{
+  name={UK--US Data Bridge},
+  description={The UK extension to the EU--US Data Privacy Framework, allowing personal data transfers to certified US organisations since 12 October 2023}
+}
+
+\newglossaryentry{digitalomnibusai}{
+  name={Digital Omnibus on AI},
+  description={Regulation (EU) 2026/1744, which amended the EU AI Act, including the application dates of high-risk obligations}
+}
+
+\newglossaryentry{ailivetesting}{
+  name={AI Live Testing},
+  description={An FCA service, part of its AI Lab, through which firms test AI systems in live markets with regulatory support}
+}

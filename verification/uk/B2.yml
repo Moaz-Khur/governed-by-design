@@ -1,0 +1,22 @@
+chapter: B2
+book: b
+volume: uk
+title: "Legacy Estates and Integration Reality"
+law_as_at: 2026-12-16
+status: unverified
+sources:
+  - id: ietf-rfc-8693
+    title: "RFC 8693 OAuth 2.0 Token Exchange"
+    url: https://www.rfc-editor.org/rfc/rfc8693
+    version: "January 2020"
+  - id: mcp-spec-2026-07-28-authorization
+    title: "Model Context Protocol specification, Authorization (revision 2026-07-28)"
+    url: https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization
+    version: "2026-07-28"
+claims_to_check:
+  - "RFC 8693 token exchange can carry both a subject (customer) and an actor (agent) in the issued token"
+  - "The MCP authorisation specification prohibits MCP servers from accepting or passing through tokens not issued for them (token passthrough)"
+  - "Exposing legacy capabilities through an adapter that is also an MCP server is a sound pattern for banks (architect review wanted)"
+  - "The illustrative latency budget (3 s total, ~2 s inference) is a reasonable teaching example and is labelled as such"
+verified_by: []
+open_issues: [61]

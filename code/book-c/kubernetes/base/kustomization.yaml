@@ -1,0 +1,23 @@
+# Base kustomization for the AI agent platform
+# Reference: Book C, Chapter C18 (Kubernetes Deployment)
+#
+#   kubectl kustomize overlays/uk     # render the UK example
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: ai-agents
+
+resources:
+  - serviceaccount.yaml
+  - deployment.yaml
+  - service.yaml
+  - configmap.yaml
+  - hpa.yaml
+  - pdb.yaml
+  - networkpolicy.yaml
+
+labels:
+  - pairs:
+      app.kubernetes.io/name: ai-agent-platform
+      app.kubernetes.io/part-of: ai-agent-system
+    includeSelectors: false

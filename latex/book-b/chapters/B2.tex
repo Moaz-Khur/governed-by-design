@@ -1,0 +1,241 @@
+\chapter{Legacy Estates and Integration Reality}\label{ch:2}
+
+\section{Key Decisions}
+
+This chapter addresses the integration challenges every bank faces when deploying AI agents. How do you integrate AI agents with core banking systems that may be decades old? Where should you place the AI agent layer in the overall architecture? How do you handle data access patterns for real-time inference? And what integration patterns work effectively for legacy systems that predate modern API standards?
+
+\begin{keypoint}
+Integration with legacy systems is often the hardest part of AI agent deployment. The AI technology works; connecting it to decades-old core banking systems is the challenge. Plan for integration complexity from day one.
+\end{keypoint}
+
+\section{The Banking Technology Landscape}
+
+\subsection{Typical Enterprise Stack}
+
+A typical banking technology stack has multiple layers that AI agents must navigate. At the top sit the customer-facing channels: mobile applications, web banking, ATMs, branch systems, and contact centres. Each channel has its own characteristics and constraints.
+
+Beneath the channels lies the middleware and API layer, comprising API gateways, enterprise service buses, integration platforms, and event buses. This layer provides the connectivity fabric that enables communication between systems.
+
+The services layer contains domain-specific capabilities: customer services, payment services, account services, product catalogues, and risk and AML systems. These services encapsulate business logic and provide interfaces to the layers above.
+
+At the core sit the foundational systems: core banking platforms (vendor packages or in-house systems), payment engines connecting to domestic and international payment schemes, cards processing, and lending systems. These systems are often the oldest and most critical, running transactions that cannot fail.
+
+Finally, the data layer encompasses data warehouses, customer master data, transaction history, document stores, and analytics platforms. This layer provides the historical and reference data that AI agents need for context.
+
+\subsection{Common Integration Challenges}
+
+\begin{tabular}{p{0.22\textwidth}p{0.68\textwidth}}
+\toprule
+\textbf{Challenge} & \textbf{Description} \\
+\midrule
+API availability & Not all systems have modern APIs; those that do may not expose all functionality \\
+Real-time access & Batch systems don't support synchronous queries AI agents require \\
+Data consistency & Different systems maintain different views of truth \\
+Security models & Different authentication/authorisation schemes across systems \\
+Performance & Legacy systems may not handle AI-driven query loads \\
+Change velocity & Legacy systems change slowly; integration changes take months \\
+Documentation & Interface specifications often missing or outdated \\
+\bottomrule
+\end{tabular}
+
+\begin{warning}
+Never assume legacy system documentation is accurate. Validate every interface through testing. What the documentation says and what the system actually does often differ.
+\end{warning}
+
+\section{Where AI Agents Fit}
+
+\subsection{Architecture Options}
+
+Three primary options exist for positioning AI agents within the architecture:
+
+\begin{tabular}{p{0.18\textwidth}p{0.40\textwidth}p{0.32\textwidth}}
+\toprule
+\textbf{Option} & \textbf{Description} & \textbf{Best For} \\
+\midrule
+Channel layer & AI as another channel using existing APIs & Simple queries, status checks \\
+Service layer & AI as service called by other services & Augmenting existing flows \\
+Orchestration & AI coordinates multiple services & Multi-step journeys \\
+\bottomrule
+\end{tabular}
+
+\vspace{1em}
+
+\begin{center}
+\begin{tikzpicture}[node distance=0.8cm, auto, scale=0.85, transform shape]
+  % Channel layer approach
+  \node[draw,rounded corners,fill=blue!10,minimum width=2.5cm] (customer) {Customer};
+  \node[draw,rounded corners,fill=green!10,minimum width=2.5cm,below=of customer] (aiagent) {AI Agent};
+  \node[draw,rounded corners,fill=orange!10,minimum width=2.5cm,below=of aiagent] (apis) {Service APIs};
+  \node[draw,rounded corners,fill=gray!10,minimum width=2.5cm,below=of apis] (core) {Core Systems};
+
+  \draw[->] (customer) -- (aiagent);
+  \draw[->] (aiagent) -- (apis);
+  \draw[->] (apis) -- (core);
+
+  \node[right=2cm of aiagent,align=left,font=\small] {Channel Layer:\\AI as another channel\\alongside mobile/web};
+\end{tikzpicture}
+\end{center}
+
+\subsection{Recommended Approach}
+
+For most banks, the channel layer approach works best for the majority of use cases, with selective use of orchestration for complex journeys.
+
+Simple queries such as balance enquiries or transaction history should use the channel layer approach with straightforward API consumption. Single operations like payment initiation should similarly use the channel layer with direct API calls. Multi-step journeys that combine account selection, verification, and execution benefit from the orchestration approach with multi-service coordination. Internal tools for analyst support work well with the service layer approach where AI is embedded within existing processes.
+
+\section{Integration Patterns}
+
+\begin{keypoint}
+Choose integration patterns based on what each system can support, not what you wish it supported. The pattern must match the system's actual capabilities.
+\end{keypoint}
+
+\subsection{Pattern 1: API-First Integration}
+
+The API-first pattern applies when systems have modern RESTful or gRPC APIs.
+
+\begin{tabular}{p{0.15\textwidth}p{0.40\textwidth}p{0.35\textwidth}}
+\toprule
+\textbf{Aspect} & \textbf{Advantages} & \textbf{Challenges} \\
+\midrule
+Security & Existing controls, OAuth2/API keys & Multiple auth schemes \\
+Scaling & Independent scaling possible & Gateway may bottleneck \\
+Contract & Clear service contracts & Limited by API design \\
+Operations & Standard monitoring & Latency from overhead \\
+\bottomrule
+\end{tabular}
+
+\subsection{Pattern 2: Event-Driven Integration}
+
+The event-driven pattern suits asynchronous operations, batch processes, and notification scenarios. The AI agent platform connects to an event bus such as Kafka, which connects to backend services.
+
+Implementation involves the AI agent publishing commands to the event bus, services consuming and executing those commands, results being published as events, and the AI agent subscribing for completion notifications. This pattern excels at decoupling systems, handling async operations, providing scalability and resilience, and supporting multi-step processes. The challenges include eventual consistency, debugging complexity, infrastructure requirements, and unsuitability for synchronous queries.
+
+\subsection{Pattern 3: Database Integration}
+
+The database integration pattern applies for read-only access to data, analytics, and historical queries. The AI agent platform connects to a read replica rather than the primary database.
+
+Implementation involves the AI agent reading from the replica database, with no writes through this path. Connection pooling and query limits protect the replica, which remains separate from transactional systems. This pattern provides rich data access, flexible queries unconstrained by API design, and excellent support for analytics and context assembly. The challenges include replication lag, read-only limitations, schema coupling, and security considerations.
+
+\subsection{Pattern 4: Adapter/Wrapper Pattern}
+
+The adapter pattern addresses legacy systems without modern APIs. An adapter service sits between the AI agent platform and the legacy system, exposing a modern API and translating to legacy protocols.
+
+Implementation involves building an adapter service that exposes a modern API interface, translates to the legacy protocol, encapsulates legacy complexity, and enables gradual modernisation. This pattern provides a modern interface for the AI agent, encapsulates legacy complexity, enables independent evolution, and facilitates future migration. The challenges include maintaining an additional component, translation overhead, potential capability limitations, and requirement for legacy expertise.
+
+An adapter is also the natural place to expose a legacy capability as a Model Context Protocol (MCP) server, so that any MCP-capable agent can call it through a standard interface (Chapter~\ref{ch:9}). The adapter, not the agent, then owns authentication to the legacy system, input validation and rate limiting.
+
+\section{Data Access Patterns}
+
+\subsection{Real-Time vs Cached Data}
+
+Different data types require different access patterns. Account balance requires real-time API access to ensure current available balance is accurate. Transaction history can use cached or replicated data, typically covering the last thirty days. Customer profile data can be cached with time-to-live expiry, covering name, preferences, and similar static information. Product information should be maintained in a knowledge base with periodic refresh. Rate and price data requires real-time access with caching for efficiency.
+
+\subsection{Context Retrieval Architecture}
+
+When an AI agent receives a customer query, a context assembler gathers information from multiple sources in parallel. Customer data comes via API from customer services. Account data comes via API from account services. Knowledge base information comes from vector search against embedded documents. Conversation history comes from session storage. The assembled context is then passed to the LLM along with the prompt.
+
+\subsection{Caching Strategy}
+
+Multiple cache layers serve different purposes. The session cache maintains current conversation context for the session duration. The customer cache holds recently accessed customer data with a short time-to-live. The reference cache maintains product information and rates with an expiry set by how often each item really changes. The knowledge cache holds vector embeddings and documents, refreshed when the source documents change. Set every time-to-live from the business tolerance for staleness of that data item, and record the choice: a stale balance and a stale product leaflet carry very different risks.
+
+\section{Security Integration}
+
+\subsection{Authentication Flow}
+
+Authentication for AI agent access follows a chain of trust. First, the customer authenticates through the normal channel, whether mobile app or web banking. The channel establishes an authenticated session using existing authentication mechanisms. The AI agent session is linked to the customer session, inheriting the authentication context. The AI agent accesses services with delegated credentials derived from the customer session. Services enforce the same permissions as direct channel access, ensuring the AI agent cannot exceed customer authorisation.
+
+Two refinements matter for agents. First, the agent should have an identity of its own as well as acting for the customer, so that every downstream call records both ``which agent'' and ``on whose behalf''. A standard way to do this is OAuth 2.0 Token Exchange,\footnote{IETF RFC 8693, \emph{OAuth 2.0 Token Exchange}: \url{https://www.rfc-editor.org/rfc/rfc8693}.} which issues a new, narrowly scoped token carrying both the subject (the customer) and the actor (the agent). Second, the customer's original token should not be passed through unchanged to downstream services. Each hop should receive a token whose audience is that service; the MCP authorisation specification makes the same rule mandatory for MCP servers (Chapter~\ref{ch:9}).
+
+\subsection{Authorisation Model}
+
+Four principles govern AI agent authorisation. Least privilege ensures the AI agent has minimum necessary access to perform its functions. Delegated authority ensures the AI agent acts with the customer's permissions, not elevated permissions. Explicit boundaries ensure the AI agent cannot access other customers' data under any circumstances. Audit trail ensures all access is logged with customer context for accountability.
+
+\subsection{Service-to-Service Security}
+
+Different patterns address different security requirements. OAuth2 client credentials secure communication from the AI platform to internal services. Mutual TLS secures service mesh internal communication. API keys provide access to legacy systems where modern authentication is unavailable. JWT propagation carries customer context across services, maintaining the chain of identity.
+
+\section{Performance Considerations}
+
+\subsection{Latency Budget}
+
+The table shows how a latency budget might be allocated for an illustrative three-second target. The figures are an example of the method, not measurements; derive your own from traces (Chapter~\ref{ch:11}) and from the response-time expectations of the channel. Where responses are streamed, budget separately for time to first token and time to complete response.
+
+\begin{tabular}{p{0.35\textwidth}p{0.20\textwidth}p{0.35\textwidth}}
+\toprule
+\textbf{Component} & \textbf{Budget} & \textbf{Notes} \\
+\midrule
+API gateway & 50ms & Authentication, routing \\
+Context retrieval & 200ms & Parallel across sources \\
+LLM inference & 2,000ms & Largest component \\
+Response processing & 100ms & Filtering, enrichment \\
+Network overhead & 150ms & Round-trip latency \\
+Buffer & 500ms & Variance accommodation \\
+\midrule
+\textbf{Total} & \textbf{3,000ms} & \\
+\bottomrule
+\end{tabular}
+
+\begin{warning}
+LLM inference dominates the latency budget. Every millisecond saved elsewhere is a millisecond available for inference or buffer. Optimise context retrieval aggressively: it's the component you control.
+\end{warning}
+
+\subsection{Optimisation Strategies}
+
+Several strategies reduce latency within this budget. Parallel context retrieval fetches from multiple sources simultaneously rather than sequentially. Predictive caching pre-fetches data that will likely be needed based on conversation flow. Connection pooling maintains warm connections to services, eliminating connection establishment overhead. Query optimisation ensures efficient database queries with proper indexes. Response streaming delivers the LLM response as it is generated rather than waiting for completion.
+
+\subsection{Handling Legacy System Limitations}
+
+Legacy systems present specific limitations requiring creative solutions. Slow response times require async patterns with timeout handling. Limited concurrency requires request queuing and rate limiting to avoid overwhelming the system. Batch-only systems require near-real-time caches populated from batch outputs. Downtime windows require graceful degradation to cached data when systems are unavailable.
+
+\section{Integration Testing}
+
+\subsection{Test Categories}
+
+Integration testing must cover multiple dimensions. Connectivity testing verifies that the AI platform can reach services across network boundaries. Authentication testing verifies that credentials work correctly across all integration points. Functional testing verifies that integrations return expected data in expected formats. Performance testing verifies that integrations meet latency requirements under load. Error handling testing verifies behaviour when services fail or return errors. Security testing verifies that access controls are enforced correctly.
+
+\subsection{Test Environments}
+
+Progressive environments support integration testing. The stubbed environment supports AI platform development with mocked services, enabling rapid iteration. The integration environment provides full integration with test systems, validating end-to-end flows. The pre-production environment provides production-like conditions with sanitised data. Production canary testing validates with real systems under controlled conditions.
+
+\section{Key Takeaways}
+
+Seven points summarise this chapter.
+
+First, AI agents typically integrate at the channel layer using existing APIs. This approach minimises disruption and leverages established patterns.
+
+Second, choose integration patterns based on system capabilities and use case needs. No single pattern fits all situations.
+
+Third, real-time data requires API access while historical and reference data can be cached. Match the access pattern to data freshness requirements.
+
+Fourth, security must use delegated authority. The AI agent operates with the customer's permissions, never exceeding what the customer could do directly.
+
+Fifth, latency budgets are tight and must be allocated carefully. Optimise context retrieval and connection management to preserve budget for LLM inference.
+
+Sixth, legacy system limitations require creative solutions. Adapters, caching, and async patterns address systems that were not designed for AI integration.
+
+Seventh, integration testing must cover connectivity, security, performance, and failure modes. Comprehensive testing prevents production surprises.
+
+\section{Questions for Review}
+
+\subsection{For Architecture Review}
+
+When reviewing integration architecture, verify that all required integrations have been mapped. Assess whether the integration pattern is appropriate for each system's capabilities. Confirm that latency budget has been allocated realistically. Evaluate whether legacy system failures can be handled gracefully.
+
+\subsection{For Security Review}
+
+When reviewing integration security, verify that the AI agent has minimum necessary access and no more. Confirm that customer data is properly isolated. Ensure all API calls are authenticated and authorised. Validate that the audit trail is complete.
+
+\section{Further Reading}
+
+\begin{tabular}{ll}
+\toprule
+\textbf{Topic} & \textbf{Where to Find It} \\
+\midrule
+System architecture & Chapter 4 \\
+Privacy architecture & Chapter 7 \\
+Resilience patterns & Chapter 8 \\
+MCP integration & Chapter 9 \\
+\bottomrule
+\end{tabular}
+
+\vspace{1em}
+\emph{Next: Chapter 3 --- Governance as Architecture Constraint}

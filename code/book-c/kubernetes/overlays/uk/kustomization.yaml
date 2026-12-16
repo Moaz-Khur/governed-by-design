@@ -1,0 +1,45 @@
+# UK example overlay
+# Reference: Book C, Chapter C18 (Jurisdiction Overlays)
+#
+# uk.yaml is a copy of code/book-c/config/jurisdictions/uk.yaml (kustomize
+# will not read files outside this directory). python/tests/test_deploy_config.py
+# fails if the copy drifts from the source.
+#
+#   kubectl kustomize overlays/uk
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: ai-agents
+
+resources:
+  - ../../base
+
+labels:
+  - pairs:
+      governance.example.com/jurisdiction: uk
+
+configMapGenerator:
+  - name: jurisdiction-config
+    files:
+      - uk.yaml
+  - name: ai-agent-config
+    behavior: merge
+    literals:
+      - JURISDICTION=uk
+
+patches:
+  # Keep pods in UK regions (a firm-policy residency choice; see uk.yaml).
+  - target:
+      kind: Deployment
+      name: ai-agent-platform
+    patch: |-
+      - op: add
+        path: /spec/template/spec/affinity
+        value:
+          nodeAffinity:
+            requiredDuringSchedulingIgnoredDuringExecution:
+              nodeSelectorTerms:
+                - matchExpressions:
+                    - key: topology.kubernetes.io/region
+                      operator: In
+                      values: [uksouth, ukwest, eu-west-2, europe-west2]

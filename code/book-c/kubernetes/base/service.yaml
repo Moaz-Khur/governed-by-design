@@ -1,0 +1,18 @@
+# AI Agent Platform Service
+# Reference: Book C, Chapter C18 (Kubernetes Deployment)
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: ai-agent-platform
+  labels:
+    app: ai-agent-platform
+spec:
+  type: ClusterIP
+  ports:
+    - port: 80
+      targetPort: http
+      protocol: TCP
+      name: http
+  selector:
+    app: ai-agent-platform

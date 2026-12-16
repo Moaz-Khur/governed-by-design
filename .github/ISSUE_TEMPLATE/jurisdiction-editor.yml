@@ -1,0 +1,74 @@
+name: Volunteer as jurisdiction editor
+description: Offer to look after the accuracy of one volume.
+title: "[Editor] "
+labels: ["roadmap", "help wanted"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A jurisdiction editor finds verifiers and reviewers for a volume, triages its issues, and signs off chapters as verified. See GOVERNANCE.md, "Roles". The series editor will usually ask you to verify or review a chapter first.
+  - type: input
+    id: jurisdiction
+    attributes:
+      label: Jurisdiction
+      description: The volume id from series.yml (uk, eu, sg, in, us, hk, au, ae), or the name of another jurisdiction.
+      placeholder: "uk"
+    validations:
+      required: true
+  - type: textarea
+    id: experience
+    attributes:
+      label: Relevant experience
+      description: Your experience with this jurisdiction's financial regulation. Describe roles in general terms; do not include anything confidential.
+    validations:
+      required: true
+  - type: input
+    id: time
+    attributes:
+      label: Time you can give
+      placeholder: "About two hours a week"
+    validations:
+      required: true
+  - type: input
+    id: credit_name
+    attributes:
+      label: How should we credit you?
+      description: Your name as you want it printed. Leave blank if you want anonymous credit and fill in the descriptor below.
+      placeholder: "Jane Smith"
+    validations:
+      required: false
+  - type: dropdown
+    id: anonymous
+    attributes:
+      label: Do you want anonymous credit?
+      description: With anonymous credit the book and web reader print only a role descriptor. Your GitHub account is still visible on this issue; see CONTRIBUTING.md.
+      options:
+        - "No, credit me by name"
+        - "Yes, credit me by a role descriptor"
+        - "No credit, please"
+    validations:
+      required: true
+  - type: input
+    id: credit_as
+    attributes:
+      label: Role descriptor (for anonymous credit)
+      placeholder: "A model-risk lead at a UK bank"
+    validations:
+      required: false
+  - type: input
+    id: affiliation
+    attributes:
+      label: Affiliation to show (optional)
+      description: Only if you want it printed next to your name. Your views are your own, not your employer's.
+    validations:
+      required: false
+  - type: checkboxes
+    id: signoff
+    attributes:
+      label: Sign-off and publication grant
+      description: This is the same sign-off as `git commit -s`. See CONTRIBUTING.md, "Sign-off and publication grant".
+      options:
+        - label: "I certify the Developer Certificate of Origin 1.1 for this contribution. I also grant Esploro Group Press a perpetual, worldwide, non-exclusive, royalty-free licence to publish, adapt and distribute the contribution in any edition of the series, including paid print and ebook editions, with credit. I keep my copyright in the contribution."
+          required: true
+        - label: "I have checked that contributing is consistent with my employer's policy on outside activities, and this report contains nothing confidential to my employer or its clients."
+          required: true

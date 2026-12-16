@@ -1,0 +1,341 @@
+\chapter{The Governance-First Philosophy}\label{ch:3}
+
+\section{Executive Summary}
+
+\begin{quote}
+\textbf{In 60 seconds:} Governance-first does not mean governance that blocks innovation; it means embedding governance into AI agent design from day one, so compliance becomes a feature rather than friction. The alternative approach of building first and governing later creates technical debt, regulatory risk, and costly remediation. When governance requirements are clear from the start, technical teams can build compliant systems efficiently. This chapter establishes the philosophy, the accountability model, and the practical framework for making governance an enabler of AI agent adoption.
+\end{quote}
+
+\begin{warning}
+``Build now, govern later'' is a poor fit for AI agents in regulated firms. When governance is engaged only after a proof of concept is complete, audit, control and evidence requirements often force architectural rework, delay and friction between technology and governance teams. The size of that rework varies; this book does not claim a typical figure.
+\end{warning}
+
+\section{The Case for Governance-First}
+
+\subsection{Why ``Build Now, Govern Later'' Fails}
+
+Many technology initiatives follow a familiar pattern: build a proof of concept, demonstrate value, then layer governance on top. This approach fails catastrophically for AI agents in regulated financial services.
+
+The typical trajectory begins with a technology team building a working AI agent without constraints, demonstrating impressive capabilities. The pilot succeeds, handling real customer queries with visible improvements in efficiency and customer satisfaction. Executives become excited, and a business case for production deployment is approved. Then governance review occurs, and Risk, Compliance, and Legal discover the project for the first time.
+
+What can follow is costly and demoralising. The architecture may need substantial rework to support audit requirements, explainability and appropriate controls, and timelines and budgets stretch. Technology blames governance for delays; governance blames technology for not consulting earlier. Relationships are damaged, and the next AI initiative faces even greater resistance.
+
+This pattern is particularly destructive for AI agents for several reasons. AI agent behaviour is emergent; you cannot simply add controls to existing code the way you might add a validation check to a form. Audit requirements affect architecture at the deepest level, influencing how data flows, how decisions are logged, and how explanations are generated. Consumer Duty evidence must be collected from the first customer interaction, not retrofitted months later. LLM provider contracts must include regulatory provisions from day one, because renegotiating contracts after deployment is difficult and expensive.
+
+\subsection{What Governance-First Actually Means}
+
+Governance-first is not about creating barriers to innovation. It is about creating clarity.
+
+Governance-first means that risk appetite for AI is defined before projects start, so teams know what they can and cannot do. It means governance requirements are documented as technical specifications, not vague principles that require interpretation. Controls are designed into architecture rather than bolted on after the fact. Evidence collection is automated, not dependent on manual processes that create overhead and gaps. And accountability is clear from day one, not assigned retrospectively when problems emerge.
+
+Equally important is what governance-first does not mean. It does not mean every AI project requires full board approval: that would indeed block innovation. It does not mean innovation is impossible until all risks are eliminated: that would mean innovation never happens. It does not mean technology teams cannot experiment: experimentation is essential. And it does not mean proof of concepts are forbidden; they are often the best way to learn.
+
+The distinction is between experimentation in sandboxes with clear boundaries and production deployment affecting real customers. Governance-first creates the framework that allows the former to proceed rapidly while ensuring the latter happens safely.
+
+\subsection{The Three Questions Every AI Initiative Must Answer}
+
+Before any AI agent project begins, three questions must have clear answers.
+
+\begin{tabular}{p{0.24\textwidth}p{0.32\textwidth}p{0.36\textwidth}}
+\toprule
+\textbf{Question} & \textbf{Who Answers} & \textbf{Why It Matters} \\
+\midrule
+What could go wrong? & Risk function & Defines control requirements \\
+Who is accountable? & Senior Management & Establishes SM\&CR clarity \\
+How do we prove compliance? & Compliance function & Determines evidence requirements \\
+\bottomrule
+\end{tabular}
+
+\vspace{1em}
+
+If these questions cannot be answered, the project is not ready to proceed to production. This does not mean work stops; it means the questions must be answered first. The discipline of answering these questions early typically improves project outcomes, not just governance outcomes.
+
+\section{The Three Lines of Defence for AI}
+
+\subsection{Applying the Model}
+
+The three lines of defence model is not a UK invention or a legal requirement; it is a widely used risk-governance convention in banking internationally. It applies directly to AI agents. Understanding each line's role is essential for effective governance.
+
+The \textbf{first line} comprises the business units and technology teams that build and operate AI agents. They own the AI agent and its outcomes. They implement controls specified by the second line. They monitor day-to-day performance and escalate incidents and anomalies. The accountable executive under SM\&CR sits in the first line; they own the outcomes, not just the governance framework.
+
+The \textbf{second line} comprises Risk and Compliance functions. They set risk appetite and policies that define what is acceptable. They specify control requirements that the first line must implement. They monitor compliance and risk metrics at an aggregate level. They challenge first line decisions and provide independent perspective. And they report to the board on the firm's AI risk posture.
+
+The \textbf{third line} is Internal Audit. They provide independent assurance that the governance framework is working. They validate that controls are designed appropriately and operate effectively. They test the governance framework itself, not just individual AI agents. And they report findings to the Audit Committee.
+
+\subsection{First Line Responsibilities}
+
+The business unit deploying an AI agent and the technology team building it together form the first line of defence. Their responsibilities are substantial.
+
+First line must define use cases within approved risk appetite, ensuring that what they propose to build is consistent with what the firm has agreed it is willing to do. They must implement controls as specified by the second line, building systems that incorporate required safeguards. They monitor AI agent performance continuously, not just at deployment. They respond to incidents and customer complaints promptly and effectively. They maintain documentation and evidence that demonstrates compliance. And they escalate threshold breaches immediately, not after periodic review.
+
+First line accountability requires clarity on several points. A named senior manager under SM\&CR must be accountable for AI agent outcomes. Clear escalation paths must exist for issues that arise. And the first line must have authority to shut down an AI agent if necessary, without requiring committee approval for emergency action.
+
+\subsection{Second Line Responsibilities}
+
+Risk and Compliance functions set the framework within which AI agents operate.
+
+The Risk function must define an AI risk taxonomy that identifies and categorises AI-specific risks. They set risk appetite for AI agents, translating board-level statements into operational guidance. They review and approve AI agent deployments, providing independent challenge. They monitor aggregate AI risk exposure across the organisation. And they report AI risk to the Risk Committee, ensuring board-level visibility.
+
+The Compliance function must interpret regulatory requirements for AI, understanding how existing frameworks apply. They define compliance control requirements, specifying what controls are needed. They monitor compliance evidence, verifying that controls are operating. They manage regulatory engagement on AI, coordinating with supervisors. And they report compliance status to the board.
+
+Critically, second line does not build or operate AI agents. They do not make day-to-day operational decisions. They do not own customer outcomes directly. Confusion about these boundaries creates dysfunction.
+
+\subsection{Third Line Responsibilities}
+
+Internal Audit provides independent assurance on AI governance.
+
+Audit must include AI agents in their audit universe, ensuring coverage in audit planning. They must develop AI-specific audit methodology, recognising that traditional approaches may not apply. They test control design and operating effectiveness. They assess whether the governance framework itself is adequate. And they report findings to the Audit Committee.
+
+Several considerations make AI audit distinctive. Traditional sampling approaches may not work for AI because outputs are variable: the same input may produce different outputs at different times. Audit trails must support AI-specific interrogation, allowing auditors to understand what happened and why. And auditors need AI literacy: not AI expertise, but sufficient understanding to ask intelligent questions and interpret answers.
+
+\section{SM\&CR Accountability for AI}
+
+\subsection{Why AI Complicates Accountability}
+
+Under the Senior Managers and Certification Regime, senior managers are accountable for their areas of responsibility. When decisions are made by humans, accountability is relatively clear: the human who made the decision is accountable. AI agents complicate this fundamental principle.
+
+\begin{tabular}{p{0.45\textwidth}p{0.45\textwidth}}
+\toprule
+\textbf{Traditional Decision} & \textbf{AI Agent Decision} \\
+\midrule
+Human makes decision & AI agent recommends or makes decision \\
+Human documents rationale & AI agent's rationale is opaque \\
+Human is accountable & Who is accountable? \\
+Human can explain decision & Explanation requires forensic analysis \\
+\bottomrule
+\end{tabular}
+
+\vspace{1em}
+
+The regulatory position on this complication is clear: AI cannot be the accountable party. The FCA's agentic AI page states that senior managers are responsible for AI models in their area, whether built in-house or by a third party, and that they must take reasonable steps to understand AI risks, provide effective oversight and challenge deployment (\url{https://www.fca.org.uk/firms/innovation/ai-approach/agentic-ai}). For banks in scope of SS1/23, Principle 2.2 also expects an identified SMF to be accountable for the model risk management framework as a whole.
+
+\subsection{Accountability Mapping}
+
+Every AI agent requires clear accountability mapping that identifies which senior manager is responsible for which aspects. The FCA's 2026 good-practice review of AI in financial services describes good practice as mapping AI responsibilities to specific senior management functions, with one senior person accountable overall for each use case (\url{https://www.fca.org.uk/publications/good-poor-practice/ai-financial-services}). The table below is one illustrative allocation; the right one depends on the firm's own Management Responsibilities Map.
+
+\begin{tabular}{p{0.24\textwidth}p{0.24\textwidth}p{0.44\textwidth}}
+\toprule
+\textbf{Area} & \textbf{Typical SMF} & \textbf{Responsibilities} \\
+\midrule
+Business outcomes & Business area SMF & AI agent achieves intended outcomes; customer outcomes are good \\
+Risk management & CRO (SMF4) & AI risks are within appetite; controls are effective \\
+Compliance & Compliance oversight (SMF16) & AI agent complies with regulations; evidence is maintained \\
+Technology delivery & Chief Operations (SMF24) or equivalent & AI agent is built and operated safely and resiliently \\
+Model risk framework & SMF identified under SS1/23 Principle 2.2 (often the CRO) & Model risk management framework covers AI models \\
+Financial crime & MLRO (SMF17) & AI agent does not facilitate financial crime \\
+Consumer outcomes & Business area SMF & Consumer Duty outcomes delivered \\
+\bottomrule
+\end{tabular}
+
+\subsection{Statement of Responsibilities Updates}
+
+AI agent accountability should be explicitly addressed in Statements of Responsibilities. Language should be clear and specific:
+
+\begin{quote}
+``Responsible for ensuring that AI agents deployed within [business area] operate within approved risk appetite, deliver good customer outcomes in line with Consumer Duty, and are subject to appropriate governance, monitoring, and human oversight.''
+\end{quote}
+
+\subsection{The Reasonable Steps Defence}
+
+Under the SM\&CR ``duty of responsibility'' (for the FCA, section 66A(5) of the Financial Services and Markets Act 2000, with a parallel PRA provision), a regulator can take action against a senior manager where a breach occurs in their area and they did not take the steps a person in their position could reasonably be expected to take to avoid it. The burden of proof is on the regulator, but in practice a senior manager will want contemporaneous evidence of the steps they took. For AI agents, reasonable steps fall into three categories.
+
+Before deployment, reasonable steps include understanding AI agent capabilities and limitations, ensuring appropriate controls are in place, reviewing risk assessment and approval documentation, and confirming that accountability is clear.
+
+During operation, reasonable steps include receiving regular management information on AI agent performance, reviewing incidents and near-misses, ensuring monitoring is functioning, and challenging when issues arise.
+
+When problems occur, reasonable steps include taking prompt remedial action, escalating appropriately, documenting decision-making, and implementing lessons learned.
+
+\section{Governance Intensity: The Tiered Approach}
+
+\subsection{Proportionality in Practice}
+
+Not all AI agents require the same governance intensity. A chatbot answering questions about branch opening hours presents fundamentally different risks than an agent executing large-value payments. Governance that is appropriate for the latter would crush the former under unnecessary bureaucracy.
+
+Several factors determine appropriate governance intensity.
+
+\begin{tabular}{p{0.22\textwidth}p{0.36\textwidth}p{0.34\textwidth}}
+\toprule
+\textbf{Factor} & \textbf{Lower Risk} & \textbf{Higher Risk} \\
+\midrule
+Customer impact & Informational only & Financial decisions \\
+Autonomy level & Human approves all actions & Autonomous execution \\
+Scale & Low volume & High volume \\
+Customer type & Professional clients & Retail/vulnerable customers \\
+Reversibility & Easily reversed & Difficult to reverse \\
+Regulatory sensitivity & Low & High (AML, advice, complaints) \\
+\bottomrule
+\end{tabular}
+
+\subsection{Tier Definitions}
+
+Three tiers provide a framework for proportionate governance.
+
+\begin{tabular}{p{0.12\textwidth}p{0.38\textwidth}p{0.42\textwidth}}
+\toprule
+\textbf{Tier} & \textbf{Description} & \textbf{Governance Intensity} \\
+\midrule
+Tier 1 & AI agents making autonomous decisions with significant customer or financial impact & Full governance: board reporting, independent validation, real-time monitoring, incident review \\
+Tier 2 & AI agents supporting decisions with moderate impact or requiring human approval & Standard governance: senior management oversight, periodic validation, monitoring, exception escalation \\
+Tier 3 & AI agents providing information or automation with low customer impact & Proportionate governance: business owner sign-off, self-assessment, basic monitoring \\
+\bottomrule
+\end{tabular}
+
+\subsection{Tier Assignment Process}
+
+The process for assigning tiers should be systematic and documented. It begins when the business proposes an AI agent use case. The proposing team completes an AI Risk Assessment using a standardised template. The Risk function reviews the assessment and assigns a provisional tier. Compliance confirms the regulatory requirements applicable to that tier. The AI Governance Forum confirms the tier assignment, or escalates if there is disagreement. Technology implements controls appropriate to the confirmed tier. Validation confirms controls are in place before go-live. And ongoing monitoring confirms continued compliance with tier requirements.
+
+The key discipline is establishing this tiering framework before deployment projects begin. Arguing about tier assignment during a project creates delay and conflict.
+
+\section{The AI Governance Forum}
+
+\subsection{Purpose and Remit}
+
+An AI Governance Forum provides cross-functional oversight of AI initiatives. It bridges the gap between business enthusiasm for AI capabilities and governance requirements for safe deployment.
+
+The Forum's purpose is to serve as a single point of coordination for AI governance across the organisation. It ensures consistent application of AI risk appetite, so different business units face the same standards. It provides cross-functional challenge and support, bringing together perspectives that would otherwise remain siloed. It serves as an escalation point for issues that cannot be resolved at lower levels. And it reports to Risk Committee and Board on AI activity and risk posture.
+
+\subsection{Composition}
+
+An AI Governance Forum is not a regulatory requirement; it is one common way to provide the cross-functional challenge that the frameworks expect. The Forum should include representation from all relevant functions.
+
+\begin{tabular}{p{0.35\textwidth}p{0.57\textwidth}}
+\toprule
+\textbf{Role} & \textbf{Responsibility} \\
+\midrule
+Chair (CRO or delegate) & Ensures risk perspective prevails \\
+Business Representatives & Represent areas deploying AI agents \\
+Technology/AI Lead & Technical feasibility and constraints \\
+Risk Representative & Risk assessment and appetite \\
+Compliance Representative & Regulatory interpretation \\
+Legal Representative & Contractual and liability issues \\
+Data Protection/Privacy & GDPR and data considerations \\
+Internal Audit (Observer) & Awareness for audit planning \\
+\bottomrule
+\end{tabular}
+
+\subsection{Meeting Cadence and Agenda}
+
+The Forum should meet monthly, with more frequent meetings during periods of rapid AI deployment. The standing agenda should include review of AI agents in the development pipeline, approval decisions for new AI agent deployments, review of AI agent incidents and near-misses, monitoring MI review, regulatory developments affecting AI, and escalations to Risk Committee.
+
+\subsection{Approval Authority}
+
+Clear approval authority prevents confusion and delays.
+
+\begin{tabular}{p{0.45\textwidth}p{0.47\textwidth}}
+\toprule
+\textbf{Decision} & \textbf{Authority} \\
+\midrule
+Tier 3 AI agent deployment & AI Governance Forum \\
+Tier 2 AI agent deployment & AI Governance Forum with CRO sign-off \\
+Tier 1 AI agent deployment & Risk Committee \\
+Material change to deployed AI agent & AI Governance Forum \\
+AI agent suspension & Accountable SMF (immediate); Forum (sustained) \\
+\bottomrule
+\end{tabular}
+
+\section{Risk Appetite for AI}
+
+\subsection{Defining AI Risk Appetite}
+
+Risk appetite for AI should be specific enough to guide decisions, not so generic as to be useless.
+
+A poor risk appetite statement might read: ``The firm has low appetite for AI risk.'' This provides no guidance whatsoever. Every AI project will require debate about whether it falls within this vague statement.
+
+A better risk appetite statement provides specificity: ``The firm has appetite to deploy AI agents in customer service contexts where all actions affecting customer finances require human approval, customers can escalate to humans at any point, AI agent errors can be corrected within 24 hours without material customer detriment, and monitoring detects anomalous behaviour within 15 minutes. The firm has no appetite for AI agents providing regulated advice without human validation.''
+
+This statement enables decisions. Teams can assess whether their proposed use case falls within appetite before investing significant effort.
+
+\subsection{Risk Appetite Dimensions}
+
+Risk appetite should address multiple dimensions. Which use cases are within appetite, and which are out of appetite? What level of AI autonomy is acceptable, and which decisions require human approval? What transaction volumes are acceptable for AI processing? Can AI agents serve retail customers, and specifically vulnerable customers? What error rate is acceptable, and what remediation timeframe? What concentration on single LLM providers is acceptable? What level of explainability is required for AI decisions?
+
+Each dimension requires explicit consideration. Silence on a dimension creates ambiguity that will need resolution during projects.
+
+\subsection{Calibrating Risk Appetite}
+
+Risk appetite should be calibrated against external reference points: regulatory expectations and enforcement trends (including published good-practice reviews), industry practice and emerging standards, the firm's overall risk profile and capital position, customer expectations and competitive pressure, and the maturity of available technology and control capabilities.
+
+Risk appetite is not static. As the technology matures, as controls improve, and as regulatory expectations clarify, risk appetite may appropriately evolve.
+
+\section{Making Governance Operational}
+
+\subsection{From Policy to Practice}
+
+Governance frameworks only work if they translate into operational reality. Four factors determine success.
+
+\textbf{Clear requirements} are essential. Governance requirements must be specific enough for technology teams to implement. ``AI agents must be auditable'' is too vague to build against. ``All AI agent interactions must be logged with timestamp, customer ID, prompt, response, and latency'' is actionable.
+
+\textbf{Automated compliance} prevents governance from becoming a bottleneck. Manual compliance creates friction and gaps. Controls should be embedded in architecture so they cannot be bypassed. Evidence should be generated automatically so compliance does not depend on human discipline. Exceptions should trigger alerts rather than relying on human review to detect them.
+
+\textbf{Fast feedback} keeps innovation moving. Governance review should not take months. Clear criteria enable quick go/no-go decisions. Pre-approved patterns accelerate safe deployment. Remediation guidance should be specific and timely, not vague and delayed.
+
+\textbf{Continuous assurance} recognises that AI agents are not static. Point-in-time reviews are insufficient because AI agent behaviour can drift. Monitoring must be continuous. Drift detection must be automated. Thresholds must trigger immediate response, not wait for the next periodic review.
+
+\subsection{Governance Metrics}
+
+Measuring governance effectiveness helps identify problems and demonstrate value. The targets below are illustrative starting points for a firm to calibrate, not industry benchmarks or regulatory thresholds.
+
+\begin{tabular}{p{0.30\textwidth}p{0.32\textwidth}p{0.30\textwidth}}
+\toprule
+\textbf{Metric} & \textbf{Target} & \textbf{Escalation Trigger} \\
+\midrule
+Deployment cycle time & <8 weeks (Tier 3), <16 weeks (Tier 2) & >2x target \\
+Governance review turnaround & <5 business days & >10 days \\
+Open governance actions & <20 & >50 \\
+AI incidents within appetite & 100\% & Any outside appetite \\
+Audit findings on AI & Reducing trend & Increasing trend \\
+\bottomrule
+\end{tabular}
+
+\section{Key Takeaways}
+
+Seven conclusions emerge from this chapter.
+
+\begin{enumerate}
+\item Governance-first means clarity from the start, not barriers to innovation. It enables confident deployment rather than preventing deployment.
+\item The three lines of defence apply to AI: first line owns and operates, second line sets framework and monitors, third line provides independent assurance.
+\item SM\&CR requires named human accountability for AI agent decisions: AI cannot be the accountable party, regardless of its autonomy.
+\item Governance intensity should be tiered proportionate to risk: one-size-fits-all governance either over-burdens low-risk applications or under-governs high-risk ones.
+\item An AI Governance Forum provides cross-functional coordination and consistent decision-making across the organisation.
+\item Risk appetite for AI must be specific and measurable to guide real decisions, not generic statements that provide no practical guidance.
+\item Governance must be operational (automated, fast, and continuously assured) or it becomes a barrier rather than an enabler.
+\end{enumerate}
+
+\section{Questions for Challenge}
+
+\subsection{For the CEO}
+
+Is AI governance enabling innovation or blocking it, and what evidence supports your answer? Do we have clear accountability for AI agent decisions under SM\&CR, documented in Statements of Responsibilities? Is our AI risk appetite specific enough to guide deployment decisions without requiring case-by-case debate?
+
+\subsection{For the CRO}
+
+Have we defined AI risk appetite that is specific and measurable? Is our tiering framework working: are we over-governing low-risk AI and under-governing high-risk applications? Do we have the monitoring capabilities to detect AI problems before they become incidents?
+
+\subsection{For the Board}
+
+Are we receiving the right information about AI agents to provide effective oversight? Do our Statements of Responsibilities explicitly address AI accountability? How confident are we that governance is proportionate: neither blocking innovation unnecessarily nor creating unacceptable risk?
+
+\subsection{For Compliance}
+
+Can we demonstrate to regulators that our governance framework is effective? Are regulatory requirements translated into specific, implementable controls? Is evidence collection automated, or does it rely on manual processes that may have gaps?
+
+\subsection{For Internal Audit}
+
+Do we have the methodology and skills to audit AI agents effectively? Is the AI Governance Forum functioning as designed? Are we confident that the three lines of defence are operating as intended for AI?
+
+\section{Further Reading}
+
+\begin{tabular}{ll}
+\toprule
+\textbf{Topic} & \textbf{Where to Find It} \\
+\midrule
+SS1/23 model governance requirements & Chapter 4 \\
+Consumer Duty governance integration & Chapter 8 \\
+Control framework specification & Chapter 9 \\
+Technical architecture for governance & Part B \\
+Control implementation details & Part C \\
+\bottomrule
+\end{tabular}
+
+\vspace{1em}
+\emph{Next: Chapter 4 -- Model Risk Management (SS1/23)}

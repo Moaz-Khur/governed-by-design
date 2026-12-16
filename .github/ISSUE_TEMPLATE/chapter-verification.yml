@@ -1,0 +1,110 @@
+name: Chapter verification report
+description: Report what you found when you checked a chapter against its primary sources.
+title: "[Verify] "
+labels: ["verification"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for checking a chapter. The chapter's sources and the claims to check are in its ledger, `verification/<volume>/<chapter>.yml`. Report every source you checked, including those that were accurate: "checked, accurate" is a finding. A partial check is welcome; say what you covered.
+
+        You do not need git. A maintainer will update the ledger and the text and credit you as co-author.
+  - type: input
+    id: chapter
+    attributes:
+      label: Chapter
+      description: Chapter id, as in the ledger file name. Chapters are in the UK volume unless you name another, e.g. "eu/A3".
+      placeholder: "A4"
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Sources checked
+      description: For each source, its id from the ledger (or title and URL for one not yet listed), the version you checked, and whether the chapter describes it accurately.
+      placeholder: |
+        - pra-ss1-23: current version confirmed (May 2023). Chapter accurate.
+        - (new) <title>, <URL>: the chapter should cite this for section 4.3.
+    validations:
+      required: true
+  - type: textarea
+    id: findings
+    attributes:
+      label: Findings
+      description: For each claim to check, and anything else you noticed, say whether it is correct, wrong, out of date or overstated, and cite the paragraph or section of the primary source.
+      placeholder: |
+        Claim 1: correct. SS1/23 para 1.3.
+        Section 4.2, second paragraph: out of date since <date>. See <source, paragraph>.
+    validations:
+      required: true
+  - type: dropdown
+    id: coverage
+    attributes:
+      label: How much of the chapter did you check?
+      options:
+        - All sources and all claims to check
+        - Some sources or claims (listed above)
+    validations:
+      required: true
+  - type: dropdown
+    id: role
+    attributes:
+      label: Your role for this check
+      description: A practitioner reviewer works, or has recently worked, in a relevant function (compliance, risk, legal, audit or similar) in this jurisdiction.
+      options:
+        - practitioner-reviewer
+        - verifier
+        - technical-reviewer
+    validations:
+      required: true
+  - type: textarea
+    id: independence
+    attributes:
+      label: Independence
+      description: Did you write any of this chapter, or do you have a commercial interest in anything it discusses? See GOVERNANCE.md.
+      placeholder: "No"
+    validations:
+      required: true
+  - type: input
+    id: credit_name
+    attributes:
+      label: How should we credit you?
+      description: Your name as you want it printed. Leave blank if you want anonymous credit and fill in the descriptor below.
+      placeholder: "Jane Smith"
+    validations:
+      required: false
+  - type: dropdown
+    id: anonymous
+    attributes:
+      label: Do you want anonymous credit?
+      description: With anonymous credit the book and web reader print only a role descriptor. Your GitHub account is still visible on this issue; see CONTRIBUTING.md.
+      options:
+        - "No, credit me by name"
+        - "Yes, credit me by a role descriptor"
+        - "No credit, please"
+    validations:
+      required: true
+  - type: input
+    id: credit_as
+    attributes:
+      label: Role descriptor (for anonymous credit)
+      placeholder: "A model-risk lead at a UK bank"
+    validations:
+      required: false
+  - type: input
+    id: affiliation
+    attributes:
+      label: Affiliation to show (optional)
+      description: Only if you want it printed next to your name. Your views are your own, not your employer's.
+    validations:
+      required: false
+  - type: checkboxes
+    id: signoff
+    attributes:
+      label: Sign-off and publication grant
+      description: This is the same sign-off as `git commit -s`. See CONTRIBUTING.md, "Sign-off and publication grant".
+      options:
+        - label: "I certify the Developer Certificate of Origin 1.1 for this contribution. I also grant Esploro Group Press a perpetual, worldwide, non-exclusive, royalty-free licence to publish, adapt and distribute the contribution in any edition of the series, including paid print and ebook editions, with credit. I keep my copyright in the contribution."
+          required: true
+        - label: "I have checked that contributing is consistent with my employer's policy on outside activities, and this report contains nothing confidential to my employer or its clients."
+          required: true

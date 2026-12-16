@@ -1,0 +1,22 @@
+chapter: C23
+book: c
+volume: uk
+title: "Developer Lessons"
+law_as_at: 2026-12-16
+status: unverified
+sources:
+  - id: pra-ss1-23
+    title: "PRA SS1/23 Model risk management principles for banks"
+    url: https://www.bankofengland.co.uk/prudential-regulation/publication/2023/may/model-risk-management-principles-for-banks-ss
+    version: "May 2023, effective 17 May 2024"
+  - id: opa-annotations
+    title: "OPA policy language: metadata annotations"
+    url: https://www.openpolicyagent.org/docs/policy-language#annotations
+    version: "OPA 1.x"
+claims_to_check:
+  - "SS1/23 covers AI and machine learning models within its scope and sets expectations on testing, validation and documentation, without prescribing adversarial testing"
+  - "SS1/23 scope: which firms it applies to (banks and building societies with internal model approval for regulatory capital, with others encouraged to consider it)"
+  - "OPA METADATA annotation fields used (title, description, authors, related_resources, custom) are valid in OPA 1.x"
+  - "Circuit-breaker thresholds in the Lesson 7 table are presented as illustrative, not recommended values"
+verified_by: []
+open_issues: [117]

@@ -1,0 +1,198 @@
+\chapter{Developer Lessons}\label{ch:23}
+
+\section{Design Lessons}\label{hard-won-insights}
+
+This chapter distils the design lessons that run through this book into a short list. They are engineering principles drawn from the failure modes discussed in earlier chapters (prompt injection, non-deterministic outputs, dependency failures and data leakage), not reports from particular deployments. Test each one against your own threat model.
+
+\begin{keypoint}
+Getting an AI agent to work in a demonstration is the smaller part of the job. The larger part is building a system that stays safe, compliant and trustworthy when things go wrong.
+\end{keypoint}
+
+\section{Lesson 1: Defence in Depth is Non-Negotiable}\label{lesson-1-defence-in-depth}
+
+A single point of validation is insufficient. Use multiple layers:
+
+\begin{enumerate}
+\item \textbf{Input sanitisation} removes dangerous content
+\item \textbf{Policy checks} evaluate governance rules
+\item \textbf{Constrained prompts} guide LLM behaviour
+\item \textbf{Output validation} confirms acceptable responses
+\item \textbf{PII redaction} protects sensitive data
+\item \textbf{Audit logging} records the interaction
+\end{enumerate}
+
+LLMs are probabilistic. Any single defence can fail. Multiple layers ensure that a failure at one level does not compromise the entire system.
+
+\section{Lesson 2: Never Trust LLM Output for Security}\label{lesson-2-never-trust-llm}
+
+Asking the LLM ``Should this payment be approved?'' and acting on the response is dangerous. The LLM can be manipulated through prompt injection.
+
+Instead, use the LLM for understanding intent. Use a deterministic policy engine for decisions. The LLM classifies what the customer wants. The policy engine decides whether to allow it.
+
+\begin{warning}
+Security decisions must be made by deterministic code that cannot be influenced by user input. LLMs understand natural language. They do not enforce security.
+\end{warning}
+
+\section{Lesson 3: Audit Everything, Log Carefully}\label{lesson-3-audit-carefully}
+
+Logging the full request content may expose PII. Structured logging with masking protects sensitive data while preserving auditability:
+
+\begin{verbatim}
+# Fragment: illustrative log entry with masked and bucketed fields
+{
+    "session_id": "abc123",
+    "customer_id": "****5678",
+    "amount_bucket": "1000-5000",
+    "action": "payment.execute",
+    "decision": "allow",
+    "policy_id": "payment-limits"
+}
+\end{verbatim}
+
+Logs are often accessed broadly. Audit trails need detail for compliance. Separate them with appropriate access controls.
+
+\section{Lesson 4: Fail Closed, Not Open}\label{lesson-4-fail-closed}
+
+When policy evaluation fails, the safe default is to deny:
+
+\begin{verbatim}
+// Fragment; compare evaluate() in
+// code/book-c/java/src/main/java/com/bank/agent/policy/PolicyEngine.java
+try {
+    decision = policyEngine.evaluate(context);
+} catch (Exception e) {
+    log.error("Policy evaluation failed", e);
+    metrics.counter("policy.failures").increment();
+    alertService.trigger("policy_engine_failure");
+    return PolicyDecision.deny("Policy evaluation unavailable");  // Fail closed
+}
+\end{verbatim}
+
+When security controls fail, allow only when you are certain the checks have passed.
+
+\section{Lesson 5: Rate Limiting is a Safety Control}\label{lesson-5-rate-limiting}
+
+Rate limits are not just for cost management. They are safety boundaries:
+
+\textbf{Per-customer limits} prevent runaway sessions and bound exposure.
+
+\textbf{Per-agent limits} restrict transaction velocity and prevent brute force.
+
+\textbf{System-wide limits} prevent cascade failures.
+
+Rate limits bound the blast radius of any issue, whether a bug, an attack or a runaway process.
+
+\section{Lesson 6: Test Adversarially from Day One}\label{lesson-6-test-adversarially}
+
+Adversarial tests belong in the CI pipeline as mandatory deployment gates:
+
+\begin{verbatim}
+// Fragment: illustrative, not compiled. THRESHOLD is a deployment gate
+// your model risk function agrees, not a universal value.
+@Test
+void adversarialTestsMustPass() {
+    int failures = runAdversarialSuite();
+
+    if (failures > THRESHOLD) {
+        fail("Adversarial test failure rate too high: " + failures);
+    }
+}
+\end{verbatim}
+
+\begin{regulatoryref}
+PRA SS1/23 sets model risk management principles for banks, including expectations on model testing, validation and documentation, and it covers AI and machine learning models within its scope. It does not prescribe adversarial testing as such; treat an adversarial test suite as part of the testing and validation evidence you keep in model documentation. See \url{https://www.bankofengland.co.uk/prudential-regulation/publication/2023/may/model-risk-management-principles-for-banks-ss}.
+\end{regulatoryref}
+
+\section{Lesson 7: Circuit Breakers Save Systems}\label{lesson-7-circuit-breakers}
+
+Every external dependency needs a circuit breaker. The settings below are illustrative starting points to show that thresholds should differ by dependency; derive your own from observed failure behaviour:
+
+\begin{tabular}{p{0.25\textwidth}p{0.35\textwidth}p{0.30\textwidth}}
+\toprule
+\textbf{Dependency} & \textbf{Failure Threshold} & \textbf{Wait Duration} \\
+\midrule
+LLM Provider & 50\% & 60 seconds \\
+Payment Service & 20\% & 30 seconds \\
+Policy Engine & 10\% & 15 seconds \\
+\bottomrule
+\end{tabular}
+
+\vspace{1em}
+
+Every circuit breaker needs a fallback. External services fail. Circuit breakers prevent cascading failures.
+
+\section{Lesson 8: Observability is Not Optional}\label{lesson-8-observability}
+
+Minimum viable observability includes:
+
+\textbf{RED metrics}: Rate, Errors, Duration for every endpoint.
+
+\textbf{AI metrics}: Token usage, policy decisions, adversarial detections.
+
+\textbf{Business metrics}: Successful completions, human escalations.
+
+Alerts for high error rate, policy bypass attempts, and kill switch activation should wake someone up.
+
+\begin{keypoint}
+You cannot improve what you cannot measure. In regulated environments, you must also prove what happened.
+\end{keypoint}
+
+\section{Lesson 9: Documentation is Code}\label{lesson-9-documentation}
+
+Policies should be self-documenting:
+
+\begin{verbatim}
+# Fragment: illustrative OPA metadata annotations (Rego v1)
+# METADATA
+# title: Payment limits by customer segment
+# description: Single-payment and daily limits; values from data.jurisdiction
+# authors:
+# - Payments risk team <payments-risk@example.com>
+# related_resources:
+# - description: Board-approved payments risk appetite (internal reference)
+# custom:
+#   policy_id: payment-limits-v2
+#   last_review: "2026-12-01"
+package payment.policy
+\end{verbatim}
+
+OPA parses \texttt{METADATA} comment blocks into structured annotations that tooling can extract, so ownership and review dates live next to the rule. Link each policy to the internal decision or external requirement it implements, and only cite a regulatory provision when it genuinely sets the rule; many limits are the firm's own risk-appetite choices. Self-documenting policies make audits tractable.
+
+\section{Lesson 10: Human Oversight is a Feature}\label{lesson-10-human-oversight}
+
+Design for human intervention at every layer:
+
+\textbf{Kill switches}: Global, agent-level, and feature-level controls.
+
+\textbf{Approval workflows}: High-risk actions require human sign-off.
+
+\textbf{Escalation paths}: Always provide a route to human support.
+
+AI systems operate within human organisations. Design for graceful handoff and intervention from the start.
+
+\section{Summary Checklist}\label{summary-checklist}
+
+Before production deployment, verify:
+
+\begin{itemize}
+\item Defence in depth across input, policy, output, and audit layers
+\item Policy decisions made by deterministic code, not the LLM
+\item Audit logging with appropriate PII handling
+\item Fail-closed behaviour for all security controls
+\item Rate limits at customer, agent, and system levels
+\item Adversarial test suite passing in CI
+\item Circuit breakers protecting all external dependencies
+\item Observability dashboards and alerts configured
+\item Kill switches tested and accessible
+\item Human escalation paths defined and tested
+\end{itemize}
+
+\section{Final Thought}\label{final-thought}
+
+The patterns in this book exist because financial services hold systems to a higher standard of evidence. Treat the constraints as design inputs rather than obstacles.
+
+\vspace{1em}
+\emph{End of Part C}
+
+\vspace{1em}
+\emph{See Part A for governance perspective, Part B for architectural decisions.}

@@ -1,0 +1,32 @@
+chapter: C5
+book: c
+volume: uk
+title: "Policy Enforcement Implementation"
+law_as_at: 2026-12-16
+status: unverified
+sources:
+  - id: pra-ss1-23
+    title: "PRA SS1/23 Model risk management principles for banks"
+    url: https://www.bankofengland.co.uk/prudential-regulation/publication/2023/may/model-risk-management-principles-for-banks-ss
+    version: "May 2023, effective 17 May 2024; page indicates an updated version effective 23 April 2026"
+  - id: fca-sysc-9
+    title: "FCA Handbook SYSC 9 Record-keeping"
+    url: https://www.handbook.fca.org.uk/handbook/SYSC/9/1.html
+    version: "as at December 2026"
+  - id: opa-v1
+    title: "Open Policy Agent: upgrading to v1.0 (Rego v1 syntax)"
+    url: https://www.openpolicyagent.org/docs/v0-upgrade
+    version: "OPA 1.0, December 2024"
+  - id: closegate
+    title: "closegate (Esploro Group): policy gate and audit for finance AI agents and MCP"
+    url: https://github.com/esploro-group/closegate
+    version: "repository main branch"
+claims_to_check:
+  - "SS1/23 applies directly to UK-incorporated banks, building societies and PRA-designated investment firms with internal model approval for regulatory capital (IRB, IMA or IMM)"
+  - "SS1/23 was updated with a version effective 23 April 2026; confirm what changed and that the chapter's description still holds"
+  - "SS1/23 Principle 5 (model risk mitigants) and Principle 3 (model use) cover restrictions on model use, and SS1/23 addresses AI and machine-learning techniques"
+  - "SYSC 9.1.1R requires orderly records sufficient to enable the FCA (and PRA where relevant) to monitor compliance; confirm wording and application to dual-regulated banks"
+  - "OPA 1.0 made Rego v1 syntax (if, contains) the default and v0 policies fail to parse without v0-compatibility mode"
+  - "The Rego listing matches code/book-c/policies/payment/limits.rego and its opa tests pass"
+verified_by: []
+open_issues: [99]

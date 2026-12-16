@@ -1,0 +1,251 @@
+\chapter{Outsourcing and Third-Party Risk (SS2/21)}\label{ch:6}
+
+\section{Executive Summary}
+
+\begin{quote}
+\textbf{In 60 seconds:} An AI agent that uses an external LLM provider creates a third-party dependency that, for most customer-facing or decision-support uses, will be material and require governance under PRA SS2/21 (or, for FCA solo-regulated firms, SYSC 8 and FG16/5). These are not merely technology vendors; they process customer data and influence decisions affecting customers. Due diligence must assess security, resilience, data handling, and model governance. Contracts must include audit rights, data protection obligations, exit provisions, and model change notifications. Concentration risk is significant: if your entire AI strategy depends on one provider, their outage becomes your outage. Exit planning is essential: could you migrate to another provider if circumstances required it?
+\end{quote}
+
+\begin{warning}
+LLM providers are not mere technology vendors. They process customer data and influence decisions affecting customers. Assess each arrangement for materiality under SS2/21; where it is material, apply full due diligence, contractual protections and exit planning. Do not assume that a provider's designation (or non-designation) as a critical third party changes your own obligations: it does not.
+\end{warning}
+
+\section{What SS2/21 Requires}
+
+\subsection{The Regulatory Framework}
+
+Supervisory Statement 2/21, titled ``Outsourcing and third party risk management'', sets PRA expectations for managing risks from outsourcing and other third-party arrangements (\url{https://www.bankofengland.co.uk/prudential-regulation/publication/2021/march/outsourcing-and-third-party-risk-management-ss}). It was published on 29 March 2021 and took effect on 31 March 2022. Its expectations are proportionate to materiality and cover non-outsourcing third-party arrangements as well as outsourcing; firms should read the statement for the exact scope.
+
+Three versions matter in December 2026. The original March 2021 text took effect on 31 March 2022. The November 2024 version is the current one. A further version, published on 18 March 2026 with PRA PS7/26, takes effect on 18 March 2027. It revises Chapter 5 to require notification of new or significantly changed material third-party arrangements and to support a register of those arrangements. FCA solo-regulated firms apply SYSC 8 and the FCA's cloud guidance, FG16/5. From 18 March 2027 the FCA's own third-party notification and register rules (PS26/2) also apply to in-scope firms.
+
+The key requirements form a lifecycle of third-party risk management. Due diligence must occur before entering arrangements. Appropriate contractual protections must be negotiated and documented. Ongoing monitoring of third-party performance must continue throughout the relationship. Concentration risk must be managed across the portfolio of third-party relationships. Exit planning and execution capability must be maintained. And board and senior management oversight must ensure appropriate governance.
+
+\subsection{Why LLM Providers Are In Scope}
+
+In the authors' view, most LLM providers supporting customer-facing or decision-support agents will meet SS2/21's materiality criteria, although each arrangement must be assessed on its facts. LLM inference is essential for AI agent operation, making the function critical or important. Customer queries and context are sent to LLM providers, creating customer data handling obligations. LLM provider outage disables AI agents, creating significant impact from failure. Switching providers requires significant effort, making substitution difficult. And many firms use the same few providers, creating industry-wide concentration.
+
+\section{Due Diligence for LLM Providers}
+
+\subsection{What to Assess}
+
+Before engaging an LLM provider, assessment must cover five domains comprehensively.
+
+Security assessment examines the provider's ability to protect your data and systems. This includes security certifications such as SOC 2 Type II and ISO/IEC 27001 (and, increasingly, ISO/IEC 42001 for AI management systems), penetration testing and vulnerability management practices, access controls and authentication mechanisms, encryption standards for data in transit and at rest, and incident response capability.
+
+Data handling assessment examines what happens to data sent to the provider. Data residency determines where data is processed and stored, with implications for regulatory compliance and jurisdictional risk. Data retention policies determine whether prompts and responses are retained and for how long. Training data use policies determine whether customer data is used to improve models: a significant concern for IP and data protection. Sub-processor relationships identify who else handles data. And deletion capability determines whether data can be deleted upon request.
+
+Resilience assessment examines the provider's ability to maintain service. This includes historical service availability and SLA commitments, redundancy and failover arrangements, disaster recovery capability, capacity and scalability to handle demand, and incident communication processes.
+
+Model governance assessment examines how the provider manages the models themselves. Model development practices affect quality and safety. Training data governance affects bias and IP risk. Model version management determines how changes are controlled. Change notification procedures determine how and when you learn of changes. And safety and alignment practices affect the risk of harmful outputs.
+
+Financial and operational assessment examines the provider as a business. Financial stability affects continuity risk. Operational track record indicates reliability. Customer concentration affects the provider's dependence on specific clients. Regulatory status indicates compliance posture. And exit provisions and support affect your ability to leave.
+
+\subsection{Security Assessment Detail}
+
+Security due diligence should address specific questions with specific evidence.
+
+For certifications, ask what security certifications the provider holds and how current they are. Evidence required includes SOC 2 Type II reports and ISO 27001 certificates.
+
+For access control, ask how access to systems is controlled. Evidence required includes access control documentation.
+
+For encryption, ask how data is encrypted in transit and at rest. Evidence required includes encryption standards documentation.
+
+For penetration testing, ask how often testing occurs, who performs it, and what scope it covers. Evidence required includes penetration test summaries or attestations.
+
+For vulnerability management, ask how vulnerabilities are identified and remediated. Evidence required includes the vulnerability management process documentation.
+
+For incident response, ask what the incident response process is. Evidence required includes the incident response plan and any historical incident reports.
+
+\subsection{Data Handling Concerns}
+
+Data handling assessment merits particular attention because some providers retain customer prompts and responses for service improvement purposes. Understanding exactly what is retained and for how long is essential for data protection compliance and risk management.
+
+Data residency matters because regulatory requirements may constrain where data can be processed, and jurisdictional risk varies by location. Data retention matters because retained data creates ongoing exposure and potential disclosure risk. Training data use matters because using customer data to train models raises intellectual property concerns and data protection issues. Sub-processors matter because they extend the supply chain and create additional compliance obligations. And deletion capability matters because data subject rights require the ability to delete data on request.
+
+\section{Contractual Requirements}
+
+\subsection{Essential Contract Provisions}
+
+Contracts with LLM providers must include specific provisions, though negotiating these can be challenging.
+
+Data protection provisions ensure GDPR and UK GDPR compliance. The typical challenge is that providers may resist data processing agreement amendments.
+
+Audit rights enable assessment of provider compliance with contractual obligations. The typical challenge is that providers may offer certification review only, not direct audit access.
+
+Sub-processor notification ensures you know who else handles your data. The typical challenge is that this information may be buried in terms of service rather than proactively communicated.
+
+Model change notification ensures you know when models change. The typical challenge is that providers may reserve broad rights to change models without notice.
+
+Exit assistance ensures support for transition to alternative providers. The typical challenge is that assistance may be limited or require additional payment.
+
+Service levels define availability and performance commitments. The typical challenge is that offered SLAs may be less stringent than desired.
+
+Security commitments establish specific security obligations. The typical challenge is that contracts may reference general policies rather than specific commitments.
+
+Incident notification ensures timely notification of security incidents affecting you. The typical challenge is that provider policies may limit notification obligations.
+
+Limitation of liability allocates risk between parties. The typical challenge is that providers typically seek significant limitations.
+
+Termination rights enable exit when needed. The typical challenge is long notice periods or restrictions on termination.
+
+\subsection{Data Processing Requirements}
+
+For UK GDPR compliance, contracts must address several specific requirements. Where the provider acts as a processor, a contract meeting Article 28 UK GDPR must be in place. Restricted transfers outside the UK need a transfer mechanism: UK adequacy regulations (including the UK--US data bridge for participating US organisations), or appropriate safeguards such as the ICO's International Data Transfer Agreement or the UK Addendum to the EU standard contractual clauses. Chapter 7 covers transfers, including the changes made by the Data (Use and Access) Act 2025. Sub-processor authorisation requires a clear process for adding sub-processors with appropriate notice. Assistance with data subject rights requires provider support for access and deletion requests. And deletion upon termination requires clear obligations to delete data when the relationship ends.
+
+\subsection{Negotiation Realities}
+
+Negotiation flexibility varies by provider type. Major cloud providers offering LLM services typically have more negotiable enterprise agreements. AI-native providers offer standard terms for most customers but greater flexibility for enterprise tiers. API-only access typically involves click-through terms with limited negotiation possibility.
+
+The practical strategy is to start with enterprise tier access if available, focus negotiation on highest-priority provisions, document residual risk from terms that cannot be changed, and consider provider choice based on terms as well as capability.
+
+\section{The Critical Third Parties Regime}
+
+The Financial Services and Markets Act 2023 gave HM Treasury power to designate ``critical third parties'' (CTPs): providers whose failure could threaten UK financial stability or confidence. The regulators' rules for CTPs (PRA PS16/24 and FCA PS24/16, published 12 November 2024) came into force on 1 January 2025 but apply only to designated providers (\url{https://www.bankofengland.co.uk/prudential-regulation/publication/2024/november/operational-resilience-critical-third-parties-to-the-uk-financial-sector-policy-statement}).
+
+The first designations took effect on 13 July 2026, under the Critical Third Parties (Designation) Regulations 2026 (SI 2026/777, \url{https://www.legislation.gov.uk/uksi/2026/777/made}). They covered Amazon Web Services EMEA SARL, Google Cloud EMEA Limited, Microsoft Ireland Operations Limited and Oracle Corporation UK Limited. HM Treasury announced five further designations on 17 November 2026: BlackRock Financial Management, Bloomberg, Bottomline Technologies, Broadridge Financial Solutions and Form3 UK (\url{https://www.gov.uk/government/news/five-further-critical-third-parties-designated}). That brings the total to nine.
+
+Three points matter for AI agents. First, the regime oversees the resilience of the designated services the CTP provides to the UK financial sector. It is not a certification of the provider and does not cover every service it sells. Second, the PRA's policy is explicit that firms ``remain accountable and responsible for managing the risks'' in their own third-party arrangements after a designation. Third, none of the designations to date is of a stand-alone AI model developer. A bank that reaches a model through a designated cloud platform still needs its own due diligence on the model, the platform terms and the data flows. Check the current list of designations before relying on this paragraph; HM Treasury describes the regime as rolling.
+
+\begin{keypoint}
+\textbf{Other jurisdictions.} Third-party risk management is a universal discipline; the UK instruments here have close counterparts elsewhere. EU financial entities apply DORA's ICT third-party risk rules and the EU's own oversight regime for critical ICT third-party providers, alongside EBA outsourcing guidelines. See the planned EU volume of this series rather than reading UK expectations across.
+\end{keypoint}
+
+\section{Concentration Risk}
+
+\subsection{The Concentration Challenge}
+
+The LLM market is concentrated, with a few providers dominating. This creates several risk scenarios.
+
+Single provider dependency means all AI agents fail if that provider has an outage. Industry concentration means multiple firms are affected simultaneously by a single provider issue. Geographic concentration means all providers may depend on the same cloud regions, creating correlated failure risk. Model type concentration means few models may suit your use case, limiting practical choice even among multiple providers.
+
+\subsection{Assessing Your Concentration}
+
+The FCA's 2026 good-practice review of AI in financial services (\url{https://www.fca.org.uk/publications/good-poor-practice/ai-financial-services}) lists as good practice an AI architecture that works with more than one provider, contractual notice of significant vendor model changes, and tested contingency and exit arrangements. It flags single-platform dependence with no exit option as an area for improvement, and states that ``firms remain accountable for outsourced AI services''.
+
+Assessment should address several questions. How many LLM providers do you use? Single provider represents high concentration. Could you switch providers if needed? This requires assessing portability of prompts and any fine-tuning. What percentage of AI agents depends on each provider? This identifies single points of failure. Do your providers share dependencies, such as cloud provider or geographic region? That creates correlated risk. How quickly could you migrate if needed? This determines practical exit timeframe.
+
+\subsection{Concentration Mitigation Strategies}
+
+Several strategies can mitigate concentration risk.
+
+Multi-provider architecture uses different providers for different AI agents. Benefits include reduced single-point-of-failure risk. Trade-offs include complexity, cost, and expertise requirements across multiple platforms.
+
+Primary/secondary arrangement maintains one primary provider with a tested fallback. Benefits include failover capability. Trade-offs include that the fallback may have different capabilities affecting service quality.
+
+Self-hosted backup maintains open-source models as emergency fallback. Benefits include independence from external providers. Trade-offs include capability gaps compared to leading commercial models and infrastructure costs.
+
+Provider diversification roadmap plans to diversify over time. Benefits include structured risk reduction. Trade-offs include investment requirements and migration complexity.
+
+\subsection{Concentration Risk Reporting}
+
+Concentration risk should be included in third-party risk reporting through specific metrics. Provider dependency percentage shows what fraction of AI agents uses each provider. Revenue at risk shows business value dependent on each provider. Recovery time if provider fails shows how long service restoration would take via alternatives. Exit readiness score provides an assessment of migration capability.
+
+\section{Exit Planning}
+
+\subsection{Why Exit Planning Matters}
+
+Exit from an LLM provider relationship may be required for various reasons: provider service quality deterioration, security incident at the provider, regulatory concern about the provider, provider pricing changes, provider discontinuing a model or service, or strategic decision to change approach. SS2/21 requires exit plans for material third parties precisely because these scenarios occur.
+
+\subsection{Exit Planning Requirements}
+
+Exit plans for LLM providers should address specific elements. Trigger events define what would cause exit. Alternative providers identify who you could move to and whether you have assessed them. Migration complexity identifies what would need to change: prompts, fine-tuning, architecture. Timeline estimates how long migration would take. Resource requirements identify what resources migration would require. Service continuity defines how service would be maintained during migration. Testing requirements define how the new provider would be validated. Communication plans define how customers and regulators would be informed.
+
+\subsection{Migration Complexity Assessment}
+
+Migration complexity varies based on several factors. Simple, transferable prompts create lower complexity than complex, provider-specific prompts. No fine-tuning creates lower complexity than significant fine-tuning investment. Standard API patterns create lower complexity than deep integration with provider-specific features. Low volume with simple testing creates lower complexity than high volume requiring extensive regression testing. Flexible performance requirements create lower complexity than tight performance requirements.
+
+\subsection{Exit Drills}
+
+Exit readiness should be tested periodically. Paper exercises walking through the exit plan to identify gaps should occur annually. Prompt portability tests running key prompts on alternative providers should occur semi-annually. Integration tests connecting to alternative providers in non-production environments should occur annually. Failover tests actually switching to secondary providers for critical AI agents should occur semi-annually.
+
+\section{Ongoing Monitoring}
+
+\subsection{What to Monitor}
+
+Ongoing monitoring of LLM provider relationships should track multiple categories. Availability monitoring tracks uptime, outage frequency, and outage duration. Performance monitoring tracks latency, throughput, and error rates. Quality monitoring tracks output quality metrics where measurable. Security monitoring tracks incidents and vulnerability disclosures. Compliance monitoring tracks certification status and regulatory issues. Financial monitoring tracks financial health indicators for material providers. Relationship monitoring tracks communication quality and issue resolution.
+
+\subsection{Monitoring Sources}
+
+Information for monitoring comes from multiple sources. Provider status pages provide real-time availability information. API metrics provide your own measurements of provider performance. Provider communications provide announcements and change notifications. Industry intelligence provides news, analyst reports, and peer discussions. Certification updates track SOC 2 and ISO 27001 recertification. Regulatory developments track any provider regulatory issues.
+
+\subsection{Escalation Triggers}
+
+Specific triggers should require action. The thresholds below are illustrative and should be calibrated to the firm. Provider outage exceeding four hours should activate contingency and assess impact. Provider security incident should assess exposure and consider suspension. Provider financial concerns should accelerate exit readiness assessment. Provider regulatory action should assess implications and engage legal. Model change affecting performance should investigate and consider alternatives. Pricing change exceeding 20 percent should assess alternatives and negotiate.
+
+\section{Board and Senior Management Oversight}
+
+\subsection{Reporting Requirements}
+
+SS2/21 expects board and senior management oversight of material third-party risks. For LLM providers, this translates to specific reporting. From 18 March 2027, in-scope firms will also need to notify regulators of new or significantly changed material third-party arrangements and maintain an annual register; an LLM provider supporting an important business service is a likely candidate.
+
+A third-party risk dashboard showing concentration, performance, and issues should be provided monthly or quarterly. An LLM provider assessment showing due diligence findings, risks, and mitigants should be provided at onboarding and annually thereafter. An exit readiness report showing exit plan status and test results should be provided annually. Incident reports covering provider incidents affecting the firm should be provided as they occur.
+
+\subsection{Senior Management Responsibilities}
+
+Clear responsibilities should be assigned. An accountable senior manager function holder bears overall accountability for LLM provider risk. The CRO provides risk assessment and appetite guidance. The CTO or CIO provides technical due diligence and operational management. Procurement handles contractual negotiations. Legal handles contract review and regulatory implications. The DPO handles data protection assessment.
+
+\section{Key Takeaways}
+
+Seven conclusions emerge from this chapter.
+
+\begin{enumerate}
+\item Most LLM providers supporting customer-facing or decision-support agents will be material third parties under SS2/21; assess each arrangement and apply governance in proportion.
+\item Due diligence must cover security, data handling, resilience, and model governance comprehensively before entering arrangements.
+\item Contracts must include audit rights, data protection obligations, model change notification, and exit provisions: though negotiating these can be challenging.
+\item Concentration risk is significant because most AI strategies depend on a few providers: mitigation strategies should be considered.
+\item Exit planning is essential because you must be able to migrate if circumstances require it.
+\item Ongoing monitoring should track availability, performance, security, and relationship health with clear escalation triggers.
+\item Board and senior management must have visibility into LLM provider risks through appropriate reporting.
+\item The critical third parties regime (nine designations by December 2026) adds regulatory oversight of some cloud and infrastructure providers but does not reduce the firm's own responsibility.
+\item New notification and register requirements for material third-party arrangements apply from 18 March 2027.
+\end{enumerate}
+
+\section{Questions for Challenge}
+
+\subsection{For the Board}
+
+Do we understand our concentration risk on LLM providers? Could we continue to operate if our primary LLM provider failed? Are our contractual protections adequate for the risks involved?
+
+\subsection{For the CRO}
+
+Have we completed formal due diligence on all LLM providers in use? Is LLM provider risk reflected in our risk appetite statements? Are exit plans tested and current?
+
+\subsection{For Technology}
+
+Can we port our AI agents to alternative providers if needed? How long would migration take? Are we monitoring provider performance effectively?
+
+\subsection{For Legal and Procurement}
+
+Do our contracts include the required provisions? Have we addressed data protection requirements? What residual contractual risks exist that we cannot mitigate?
+
+\section{Further Reading}
+
+\begin{tabular}{ll}
+\toprule
+\textbf{Topic} & \textbf{Where to Find It} \\
+\midrule
+Privacy and data protection & Chapter 7 \\
+Operational resilience & Chapter 5 \\
+Model risk management & Chapter 4 \\
+Technical architecture for provider abstraction & Part B \\
+Multi-provider implementation & Part C \\
+\bottomrule
+\end{tabular}
+
+\section{Regulatory Source Documents}
+
+\begin{tabular}{p{0.55\textwidth}p{0.37\textwidth}}
+\toprule
+\textbf{Document} & \textbf{Reference} \\
+\midrule
+SS2/21 Outsourcing and third party risk management & PRA, March 2021; effective 31 March 2022; revised version effective 18 March 2027 \\
+PS7/26 (PRA) and PS26/2 (FCA) Operational incident and third party reporting & March 2026; apply from 18 March 2027 \\
+PS16/24 (PRA) / PS24/16 (FCA) Critical third parties & November 2024; in force 1 January 2025 \\
+Critical Third Parties (Designation) Regulations 2026, SI 2026/777 & In force 13 July 2026 \\
+FG16/5 Guidance for firms outsourcing to the cloud and other third party IT services & FCA, 2016, since revised \\
+SYSC 8 Outsourcing & FCA Handbook \\
+\bottomrule
+\end{tabular}
+
+\vspace{1em}
+\emph{Next: Chapter 7 -- Privacy and Data Protection}

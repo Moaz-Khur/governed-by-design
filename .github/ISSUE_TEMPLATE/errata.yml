@@ -1,0 +1,77 @@
+name: Errata
+description: Report a mistake of any size, from a typo to a wrong reference.
+title: "[Errata] "
+labels: ["errata"]
+body:
+  - type: input
+    id: chapter
+    attributes:
+      label: Chapter
+      description: Chapter id, if the mistake is in a chapter. Leave blank for front matter, the web reader or code.
+      placeholder: "A5"
+    validations:
+      required: false
+  - type: input
+    id: location
+    attributes:
+      label: Where
+      description: Section, web reader URL, or PDF page number and edition.
+      placeholder: "Section 5.2 (PDF page 41, draft edition December 2026)"
+    validations:
+      required: true
+  - type: textarea
+    id: current
+    attributes:
+      label: What it says now
+    validations:
+      required: true
+  - type: textarea
+    id: correction
+    attributes:
+      label: What it should say
+      description: If it is a factual or regulatory error, cite the primary source with a URL.
+    validations:
+      required: true
+  - type: input
+    id: credit_name
+    attributes:
+      label: How should we credit you?
+      description: Your name as you want it printed. Leave blank if you want anonymous credit and fill in the descriptor below.
+      placeholder: "Jane Smith"
+    validations:
+      required: false
+  - type: dropdown
+    id: anonymous
+    attributes:
+      label: Do you want anonymous credit?
+      description: With anonymous credit the book and web reader print only a role descriptor. Your GitHub account is still visible on this issue; see CONTRIBUTING.md.
+      options:
+        - "No, credit me by name"
+        - "Yes, credit me by a role descriptor"
+        - "No credit, please"
+    validations:
+      required: true
+  - type: input
+    id: credit_as
+    attributes:
+      label: Role descriptor (for anonymous credit)
+      placeholder: "A model-risk lead at a UK bank"
+    validations:
+      required: false
+  - type: input
+    id: affiliation
+    attributes:
+      label: Affiliation to show (optional)
+      description: Only if you want it printed next to your name. Your views are your own, not your employer's.
+    validations:
+      required: false
+  - type: checkboxes
+    id: signoff
+    attributes:
+      label: Sign-off and publication grant
+      description: This is the same sign-off as `git commit -s`. See CONTRIBUTING.md, "Sign-off and publication grant".
+      options:
+        - label: "I certify the Developer Certificate of Origin 1.1 for this contribution. I also grant Esploro Group Press a perpetual, worldwide, non-exclusive, royalty-free licence to publish, adapt and distribute the contribution in any edition of the series, including paid print and ebook editions, with credit. I keep my copyright in the contribution."
+          required: true
+        - label: "I have checked that contributing is consistent with my employer's policy on outside activities, and this report contains nothing confidential to my employer or its clients."
+          required: true

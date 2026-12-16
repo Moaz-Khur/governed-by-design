@@ -1,0 +1,31 @@
+chapter: C19
+book: c
+volume: uk
+title: "Monitoring Implementation"
+law_as_at: 2026-12-16
+status: unverified
+sources:
+  - id: pra-ss1-23
+    title: "PRA SS1/23 Model risk management principles for banks"
+    url: https://www.bankofengland.co.uk/prudential-regulation/publication/2023/may/model-risk-management-principles-for-banks-ss
+    version: "May 2023, effective 17 May 2024"
+  - id: pra-ss1-21
+    title: "PRA SS1/21 Operational resilience: Impact tolerances for important business services"
+    url: https://www.bankofengland.co.uk/prudential-regulation/publication/2021/march/operational-resilience-impact-tolerances-for-important-business-services-ss
+    version: "March 2021, as updated"
+  - id: fca-sysc-15a
+    title: "FCA Handbook SYSC 15A Operational resilience"
+    url: https://www.handbook.fca.org.uk/handbook/SYSC/15A/
+    version: "Handbook as at December 2026"
+  - id: otel-genai-semconv
+    title: "OpenTelemetry semantic conventions for generative AI"
+    url: https://github.com/open-telemetry/semantic-conventions-genai
+    version: "Status Development at time of writing"
+claims_to_check:
+  - "SS1/23 includes expectations on ongoing monitoring of model performance (identify the exact principle and paragraph)"
+  - "Operational resilience rules require firms to be able to remain within impact tolerances, which the chapter links to service monitoring"
+  - "OTel GenAI conventions define gen_ai.client.token.usage with gen_ai.token.type, and gen_ai.client.operation.duration"
+  - "gen_ai.provider.name has replaced gen_ai.system in the OTel GenAI conventions"
+  - "Metric names in the chapter (agent_killswitch_global_active, agent_cost_total) match code/book-c/monitoring/prometheus/rules/agent-alerts.yml and the Java/Python instrumentation"
+verified_by: []
+open_issues: [113]

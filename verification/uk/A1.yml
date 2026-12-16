@@ -1,0 +1,36 @@
+chapter: A1
+book: a
+volume: uk
+title: "AI Agents Meet Banking Reality"
+law_as_at: 2026-12-16
+status: unverified
+sources:
+  - id: boe-fca-ai-survey-2024
+    title: "Bank of England and FCA, Artificial intelligence in UK financial services - 2024"
+    url: https://www.bankofengland.co.uk/report/2024/artificial-intelligence-in-uk-financial-services-2024
+    version: "21 November 2024"
+  - id: fca-ai-approach
+    title: "FCA, Our approach to AI (AI approach page)"
+    url: https://www.fca.org.uk/firms/innovation/ai-approach
+    version: "First published 8 September 2025; last updated 1 December 2026"
+  - id: fca-ai-update-2024
+    title: "FCA, AI Update - further to the Government's response to the AI White Paper"
+    url: https://www.fca.org.uk/publications/corporate-documents/artificial-intelligence-ai-update-further-governments-response-ai-white-paper
+    version: "22 April 2024"
+  - id: fca-agentic-ai
+    title: "FCA, Our approach to agentic AI"
+    url: https://www.fca.org.uk/firms/innovation/ai-approach/agentic-ai
+    version: "First published 24 November 2026; updated 4 December 2026"
+  - id: fca-ai-good-practice-2026
+    title: "FCA, AI in financial services: good practice and areas for improvement"
+    url: https://www.fca.org.uk/publications/good-poor-practice/ai-financial-services
+    version: "19 October 2026"
+claims_to_check:
+  - "The BoE/FCA 2024 survey reports 75% of respondent firms using AI, 10% planning to within three years, about a third of use cases being third-party implementations, 2% of use cases with fully autonomous decision-making, and 46% of firms reporting only partial understanding of their AI technologies"
+  - "Whether a newer edition of the BoE/FCA AI survey has superseded the 2024 figures"
+  - "The FCA's AI approach page states it does 'not plan to introduce extra regulations for AI'"
+  - "The FCA agentic AI page states that responsibility for regulatory obligations stays with the firm and its senior managers even when a third-party provider is used"
+  - "UK law imposes no general obligation to disclose AI use to customers (the text relies on the Consumer Duty consumer-understanding outcome instead)"
+  - "The list of 'what supervisors look for' is presented as the authors' synthesis; a practitioner should confirm it is a fair reading of FCA and PRA material"
+verified_by: []
+open_issues: [45]

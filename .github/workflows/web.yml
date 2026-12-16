@@ -1,0 +1,51 @@
+# Build the web reader from the LaTeX source. Nothing is deployed.
+name: Web reader
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "web/**"
+      - "latex/**"
+      - "scripts/latex-to-content.py"
+      - ".github/workflows/web.yml"
+  pull_request:
+    paths:
+      - "web/**"
+      - "latex/**"
+      - "scripts/latex-to-content.py"
+      - ".github/workflows/web.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build web/
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22.x"  # Nuxt 4 needs Node 22.5 or later
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Convert LaTeX to web content and build the search index
+        run: npm run build:content
+
+      - name: Generate the static site
+        run: npm run generate

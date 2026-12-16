@@ -1,0 +1,33 @@
+chapter: A4
+book: a
+volume: uk
+title: "Model Risk Management (SS1/23)"
+law_as_at: 2026-12-16
+status: unverified
+sources:
+  - id: pra-ss1-23
+    title: "PRA SS1/23 Model risk management principles for banks"
+    url: https://www.bankofengland.co.uk/prudential-regulation/publication/2023/may/model-risk-management-principles-for-banks-ss
+    version: "Published 17 May 2023, effective 17 May 2024; current version effective 23 April 2026"
+  - id: pra-ss1-23-2026-text
+    title: "PRA SS1/23 (April 2026 version, LIAF01/26 Appendix 5)"
+    url: https://www.bankofengland.co.uk/-/media/boe/files/prudential-regulation/supervisory-statement/2026/liaf0126app5.pdf
+    version: "April 2026"
+  - id: pra-liaf01-26
+    title: "PRA LIAF01/26 Low impact amendments finalisation April 2026"
+    url: https://www.bankofengland.co.uk/prudential-regulation/publication/2026/april/low-impact-amendments-finalisation-april-2026
+    version: "23 April 2026"
+  - id: fca-ai-good-practice-2026
+    title: "FCA, AI in financial services: good practice and areas for improvement"
+    url: https://www.fca.org.uk/publications/good-poor-practice/ai-financial-services
+    version: "19 October 2026"
+claims_to_check:
+  - "SS1/23 para 1.2: in scope are UK-incorporated banks, building societies and PRA-designated investment firms with internal model approval (IRB, IMA, IMM); others 'may find the principles useful'"
+  - "Principle 1.1 model definition text ('process input data into output'; qualitative inputs and outputs included) is quoted accurately"
+  - "Model risk definition in para 2.6 is quoted accurately"
+  - "LIAF01/26 (effective 23 April 2026): SS1/23 expectations are not conditions for IM approval; 12 months to comply after first IM permission; IM firms now assess stress-test MRM against SS1/23 while others still use SS3/18"
+  - "Self-assessment expected at least annually and shared with the board (paras 1.6-1.7)"
+  - "SS1/23 does not prescribe a number of tiers; Principle 1.3(c) lists interpretability, explainability, transparency and bias as complexity factors"
+  - "Whether the PRA has published any further AI-specific model risk material (e.g. outputs of an AI/ML model risk roundtable) by December 2026"
+verified_by: []
+open_issues: [48]

@@ -1,0 +1,184 @@
+\chapter{Policy Enforcement Architecture}\label{ch:5}
+
+\section{Key Decisions}
+
+This chapter addresses the architecture of policy enforcement in AI agent systems. How should policies be defined declaratively? Where should enforcement points be placed in the processing flow? How should policy violations be handled? And how should policies be versioned and audited?
+
+\begin{keypoint}
+Policies should be declarative (what, not how), externalised (separate from code), versioned (all changes tracked), and auditable (all decisions logged). This separation enables policy changes without deployment and ensures traceability.
+\end{keypoint}
+
+\section{Policy Enforcement Model}
+
+\subsection{The Declarative Policy Approach}
+
+Policies should be declarative, expressing what should happen rather than how to implement it. They should be externalised, stored separately from application code so that changes do not require code deployment. They should be versioned, with all changes tracked so that any past state can be reconstructed. And they should be auditable, with all decisions logged so that policy application can be reviewed.
+
+This approach separates policy logic from application logic, enabling policy experts to define and modify policies without requiring software development, and enabling developers to build systems that enforce policies without embedding policy logic in code. In the usual terminology, the component that evaluates policy is the \emph{policy decision point} (PDP) and each place that asks for and applies a decision is a \emph{policy enforcement point} (PEP).
+
+\subsection{Choosing a Policy Language}
+
+Two open-source policy engines are in wide use for this purpose.
+
+\begin{tabular}{p{0.18\textwidth}p{0.36\textwidth}p{0.36\textwidth}}
+\toprule
+ & \textbf{Open Policy Agent (Rego)} & \textbf{Cedar} \\
+\midrule
+Governance & CNCF graduated project & CNCF sandbox project (accepted 2025); originated at AWS \\
+Model & General-purpose: any JSON input, any decision shape & Authorisation-specific: principal, action, resource, context; permit and forbid \\
+Strengths & Very flexible; mature tooling; widely used for infrastructure and API policy & Simple to read; designed for analysis, with a formally specified semantics \\
+Watch for & Flexibility makes policies harder to review; Rego v1 syntax is the default from OPA 1.0 & Less suited to non-authorisation decisions such as output transformation \\
+\bottomrule
+\end{tabular}
+
+\vspace{1em}
+
+Either can implement the patterns in this chapter. Choose on reviewability: the people who approve policies (Section~\ref{sec:b5-sod}) must be able to read them, and every policy should ship with test cases that run in the deployment pipeline.
+
+\subsection{Policy Types}
+
+Different policy types serve different purposes:
+
+\begin{tabular}{p{0.18\textwidth}p{0.40\textwidth}p{0.32\textwidth}}
+\toprule
+\textbf{Policy Type} & \textbf{Purpose} & \textbf{Examples} \\
+\midrule
+Input & Validate/constrain requests & Max length, forbidden patterns \\
+Action & Control what agents can do & Allowed tools, transaction limits \\
+Output & Filter/validate responses & Content filtering, disclosures \\
+Customer & Customer-specific rules & Vulnerable customer handling \\
+Regulatory & Compliance requirements & AML checks, consent verification \\
+\bottomrule
+\end{tabular}
+
+\section{Policy Definition}
+
+\subsection{Policy Schema}
+
+Policies are defined using a structured schema. Each policy has an identifier and version for tracking. A description explains the policy's purpose. Rules define the conditions and effects.
+
+Each rule has a name for identification, a condition that specifies when the rule applies, an effect that specifies what happens when the condition is met, and a reason that explains the decision for audit and customer communication.
+
+For example (the figures are illustrative), a payment limit policy might have a rule that triggers when a single transaction exceeds one thousand pounds, with the effect of denying the request and the reason being that the single transaction limit has been exceeded. Another rule might trigger when daily totals exceed five thousand pounds, with the effect of escalating to human approval rather than outright denial.
+
+The policy definition also specifies audit requirements, such as whether all evaluations should be logged and how long audit records should be retained.
+
+\subsection{Policy Evaluation Flow}
+
+Policy evaluation follows a defined flow. When a request or action arrives, the system first retrieves applicable policies from the policy store based on the context. Context assembly then gathers the data needed for evaluation, such as customer tier, daily totals, and relevant history. Rule evaluation processes each applicable rule. State the combining rule explicitly: ``first match wins'' is easy to explain but sensitive to ordering, whereas ``any deny overrides any allow'' (Cedar's behaviour) is safer when policies are written by several teams. The decision output is one of ALLOW, DENY, ESCALATE, or MODIFY. Finally, audit logging records the decision with full context.
+
+This flow ensures that policy evaluation is consistent, traceable, and auditable.
+
+\section{Enforcement Points}
+
+\subsection{Enforcement Point Architecture}
+
+Three enforcement points control the flow of requests through the system.
+
+Enforcement Point 1, the input enforcement point, sits at the entry to the system. Requests pass through EP1 before any processing occurs. Responsibilities include input validation, prompt injection detection, and request classification. EP1 determines whether a request should proceed at all.
+
+Enforcement Point 2, the action enforcement point, sits between processing and tool execution. When the agent decides to take an action, EP2 evaluates whether that action is permitted. Responsibilities include tool call authorisation, transaction limit enforcement, and customer-specific restrictions. EP2 determines whether specific actions are permitted.
+
+Enforcement Point 3, the output enforcement point, sits before responses are delivered to customers. All generated content passes through EP3. Responsibilities include content filtering, compliance checks, and adding required disclosures. EP3 determines what the customer actually receives.
+
+\subsection{Enforcement Point Responsibilities}
+
+The three enforcement points have distinct responsibilities based on their timing in the flow.
+
+EP1 operates before processing, validating input to ensure it is safe to process, sanitising to remove potential attacks, and classifying to determine risk tier and processing path.
+
+EP2 operates before tool execution, authorising actions to ensure the agent is permitted to take them, applying limits to prevent excessive transactions, and enforcing customer-specific restrictions. EP2 is the most important of the three, because it is the last point at which a harmful action can be stopped. With MCP, EP2 sits in the MCP gateway in front of every tool server (Chapter~\ref{ch:9}).
+
+If the policy decision point is unavailable or times out, the enforcement point must fail closed: deny the action and route to fallback, never proceed without a decision.
+
+EP3 operates before response delivery, filtering content to remove harmful or inappropriate material, validating compliance with regulatory requirements, and enriching responses with required disclosures.
+
+\section{Policy Effects}
+
+\subsection{Effect Types}
+
+Five effect types determine what happens when policies are evaluated:
+
+\begin{tabular}{p{0.15\textwidth}p{0.35\textwidth}p{0.40\textwidth}}
+\toprule
+\textbf{Effect} & \textbf{Description} & \textbf{Use Cases} \\
+\midrule
+ALLOW & Permit action to proceed & Approved actions passing all checks \\
+DENY & Block action entirely & Hard limits, forbidden actions \\
+MODIFY & Alter request/response & Data masking, adding disclosures \\
+ESCALATE & Route for human approval & High-value transactions \\
+LOG & Allow but flag for review & Unusual patterns to monitor \\
+\bottomrule
+\end{tabular}
+
+\begin{actionitem}
+Design policy effects before implementing policies. Every policy must have a clear effect, and every effect must have defined handling logic.
+\end{actionitem}
+
+\subsection{Handling Policy Violations}
+
+When a policy results in DENY, the system follows a defined procedure. First, the denial is logged with full context including the request, the policy, and the reason. Second, a customer-appropriate response is generated that explains the limitation without revealing internal details. For example, the response might say: ``I'm not able to process transactions over one thousand pounds. Would you like me to connect you with a team member?'' Third, denial metrics are tracked for monitoring and analysis. Fourth, the system checks for escalation triggers: multiple denials in sequence might indicate a customer issue requiring proactive outreach.
+
+\section{Policy Lifecycle}
+
+\subsection{Versioning and Change Management}
+
+Policies follow a controlled lifecycle. During development, policies are defined and tested in non-production environments. During review, policies are examined by appropriate authorities such as compliance or risk. During approval, sign-off is recorded with the approver's identity and timestamp. During deployment, policies are released to production with version tracking that enables rollback. During monitoring, policy effectiveness is tracked through metrics and reviews. During retirement, policies are removed when no longer needed, with the retirement recorded.
+
+This lifecycle ensures that policies are not modified without appropriate oversight and that changes can be traced to responsible individuals.
+
+\subsection{Segregation of Duties}\label{sec:b5-sod}
+
+Segregation of duties applies at two levels.
+
+For the policies themselves, the person who writes a policy change should not be the person who approves it, and neither should be able to deploy it alone. The deployment pipeline enforces this, with the approval recorded against the policy version.
+
+For the agent's actions, policy should encode the maker-checker controls the bank already applies to people. An agent may prepare a payment run, propose a ledger adjustment or draft a credit memo, but the action should require approval by a human with the right authority when it exceeds a materiality threshold or touches a sensitive account. The agent must never be able to approve its own proposal, and an approval by the same human who instructed the agent should be treated as a single pair of eyes.
+
+The open-source closegate project (\url{https://github.com/esploro-group/closegate}) is a worked example of this pattern for finance agents: it puts every agent write through one policy gate, exposed as an MCP server, that enforces segregation of duties and materiality rules, routes what it will not allow to a human, and records each decision with the policy clause that triggered it in an append-only log.
+
+\begin{regulatoryref}
+\textbf{Control objective:} no single person, and no agent, can both make and approve a material change, whether to policy or to customer money.
+
+\textbf{UK mapping:} SYSC 4.1.1R requires internal control mechanisms, and the senior manager responsible under SM\&CR will expect segregation of duties to be demonstrable (Part A covers accountability).
+\end{regulatoryref}
+
+\begin{regulatoryref}
+\textbf{Jurisdiction note.} The architecture stays the same across jurisdictions; what changes is the content of the policies. Structure policy bundles so that jurisdiction-specific rules (for example limits, cooling-off rules or required disclosures) sit in separate packages that can be added for a new market without touching the core.
+\end{regulatoryref}
+
+\subsection{Policy Audit Trail}
+
+Every policy decision generates an audit record. The record includes the timestamp of the decision, the request or trace ID for correlation, the policy ID and version that was applied, the relevant input data, the decision outcome, the reason for the decision, and any modifications that were applied.
+
+This audit trail enables reconstruction of any policy decision after the fact, supporting regulatory examination and internal review.
+
+\section{Key Takeaways}
+
+Five points summarise this chapter.
+
+First, policies should be declarative, externalised, and versioned. This enables change without deployment and ensures traceability.
+
+Second, multiple enforcement points cover input, action, and output. Each point has distinct responsibilities based on its position in the flow.
+
+Third, policy effects include ALLOW, DENY, MODIFY, ESCALATE, and LOG. Different situations require different responses.
+
+Fourth, every policy decision must be logged for audit. This is non-negotiable in regulated environments.
+
+Fifth, policy changes require a controlled change management process. Ad hoc changes create governance gaps.
+
+\section{Further Reading}
+
+\begin{tabular}{ll}
+\toprule
+\textbf{Topic} & \textbf{Where to Find It} \\
+\midrule
+System architecture & Chapter 4 \\
+Privacy architecture & Chapter 7 \\
+Resilience patterns & Chapter 8 \\
+Implementation details & Part C \\
+\bottomrule
+\end{tabular}
+
+\vspace{1em}
+\emph{Next: Chapter 6 --- Hybrid Java/Python Architecture}

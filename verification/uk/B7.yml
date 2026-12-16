@@ -1,0 +1,28 @@
+chapter: B7
+book: b
+volume: uk
+title: "Privacy Architecture"
+law_as_at: 2026-12-16
+status: unverified
+sources:
+  - id: duaa-2025
+    title: "Data (Use and Access) Act 2025"
+    url: https://www.legislation.gov.uk/ukpga/2025/18
+    version: "Royal Assent 19 June 2025; commenced in stages"
+  - id: ico-international-transfers
+    title: "ICO guidance: international transfers"
+    url: https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/international-transfers/
+    version: "current at 2026-12-16"
+  - id: ec-uk-adequacy-renewal
+    title: "European Commission, renewal of the UK adequacy decision under the GDPR"
+    url: https://commission.europa.eu/document/download/b36eedab-43b8-46eb-ac30-a8d1e6e69f51_en?filename=Renewal+UK+adequacy+GDPR.pdf
+    version: "December 2025"
+claims_to_check:
+  - "DUAA 2025 inserted Articles 22A-22D into the UK GDPR, commenced 5 February 2026 (secondary sources cite SI 2026/82; check primary)"
+  - "DUAA 2025 amended Chapter V of the UK GDPR (international transfers); UK transfer mechanisms include approval by regulations, the IDTA and the UK Addendum to the EU SCCs"
+  - "The European Commission renewed the UK adequacy decisions in December 2025, running to 27 December 2031"
+  - "Tokenised data that the controller can re-identify is pseudonymised and remains personal data for the controller"
+  - "RBI requires payment system data to be stored only in India (2018 directive); India's DPDP Act 2023 and Rules regulate cross-border transfer"
+  - "Some model providers offer zero data retention for eligible customers, with exceptions (e.g. abuse monitoring) that vary by provider"
+verified_by: []
+open_issues: [66]

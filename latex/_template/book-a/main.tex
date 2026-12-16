@@ -1,0 +1,47 @@
+% Governance volume skeleton (the Book A equivalent for one jurisdiction)
+% Governed by Design series, published by Esploro Group Press
+% Licence: CC BY-NC-SA 4.0 (see LICENSE)
+%
+% Copy to latex/vol-<id>/book-a/ and build with:
+%   latexmk -r ../../common/latexmkrc main.tex
+
+\input{../../common/preamble}
+
+% Volume settings: TODO replace every value marked TODO
+\renewcommand{\seriestitle}{AI Agents for TODO Jurisdiction Financial Services}
+\renewcommand{\volumename}{TODO Jurisdiction}
+\renewcommand{\editionline}{Draft edition, law as at TODO Month Year}
+
+% Book settings
+\renewcommand{\booksubtitle}{Governance \& Risk}
+\renewcommand{\booktarget}{For boards, chief executives, chief risk officers and compliance leaders}
+\renewcommand{\bookletter}{A}
+\renewcommand{\otherbooks}{%
+Part B: Architecture \& Strategy, with the TODO Jurisdiction annex\\
+Part C: Implementation \& Operations, with the TODO Jurisdiction annex}
+
+\input{../../common/glossary}
+
+\begin{document}
+
+\frontmatter
+\input{../../common/frontmatter}
+\tableofcontents
+\input{../../common/acknowledgements}
+
+\chapter*{Preface}
+\addcontentsline{toc}{chapter}{Preface}
+
+TODO: who this volume is for, which firms and regulators it covers, what is out of scope, and how it relates to the core Books B and C.
+
+\mainmatter
+
+% Chapters: one file per chapter, each with a ledger in verification/<id>/
+\input{chapters/A1}
+
+\backmatter
+\printglossary[type=\acronymtype,title=Acronyms]
+\printglossary[title=Glossary]
+\printindex
+
+\end{document}

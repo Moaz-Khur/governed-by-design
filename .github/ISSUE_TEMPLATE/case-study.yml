@@ -1,0 +1,89 @@
+name: Case-study proposal
+description: Propose a new worked case study for one of the books.
+title: "[Case study] "
+labels: ["roadmap"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Case studies must be composite or fictional. Do not base one on an identifiable firm, incident or client.
+  - type: input
+    id: volume
+    attributes:
+      label: Volume and books
+      placeholder: "uk, Books A and B"
+    validations:
+      required: true
+  - type: textarea
+    id: scenario
+    attributes:
+      label: Scenario
+      description: The firm type, the product, and the agent's job.
+    validations:
+      required: true
+  - type: textarea
+    id: rules
+    attributes:
+      label: Regulatory requirements that bite
+      description: With primary sources and URLs where you have them.
+    validations:
+      required: true
+  - type: textarea
+    id: lesson
+    attributes:
+      label: What it shows that the existing case studies do not
+    validations:
+      required: true
+  - type: dropdown
+    id: write
+    attributes:
+      label: Will you write it?
+      options:
+        - "Yes"
+        - "With help"
+        - "No, I am suggesting it for someone else"
+    validations:
+      required: true
+  - type: input
+    id: credit_name
+    attributes:
+      label: How should we credit you?
+      description: Your name as you want it printed. Leave blank if you want anonymous credit and fill in the descriptor below.
+      placeholder: "Jane Smith"
+    validations:
+      required: false
+  - type: dropdown
+    id: anonymous
+    attributes:
+      label: Do you want anonymous credit?
+      description: With anonymous credit the book and web reader print only a role descriptor. Your GitHub account is still visible on this issue; see CONTRIBUTING.md.
+      options:
+        - "No, credit me by name"
+        - "Yes, credit me by a role descriptor"
+        - "No credit, please"
+    validations:
+      required: true
+  - type: input
+    id: credit_as
+    attributes:
+      label: Role descriptor (for anonymous credit)
+      placeholder: "A model-risk lead at a UK bank"
+    validations:
+      required: false
+  - type: input
+    id: affiliation
+    attributes:
+      label: Affiliation to show (optional)
+      description: Only if you want it printed next to your name. Your views are your own, not your employer's.
+    validations:
+      required: false
+  - type: checkboxes
+    id: signoff
+    attributes:
+      label: Sign-off and publication grant
+      description: This is the same sign-off as `git commit -s`. See CONTRIBUTING.md, "Sign-off and publication grant".
+      options:
+        - label: "I certify the Developer Certificate of Origin 1.1 for this contribution. I also grant Esploro Group Press a perpetual, worldwide, non-exclusive, royalty-free licence to publish, adapt and distribute the contribution in any edition of the series, including paid print and ebook editions, with credit. I keep my copyright in the contribution."
+          required: true
+        - label: "I have checked that contributing is consistent with my employer's policy on outside activities, and this report contains nothing confidential to my employer or its clients."
+          required: true

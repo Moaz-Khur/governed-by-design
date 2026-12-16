@@ -1,0 +1,295 @@
+\chapter{Client-Side Implementation}\label{ch:14}
+
+\section{The Case for Client-Side AI}\label{the-case-for-client-side-ai}
+
+Running AI capabilities in the browser offers compelling benefits for privacy-sensitive applications. When classification and PII detection run locally, sensitive data never leaves the customer's device. Local operations avoid a network round trip, and some simple queries can be handled entirely client-side, reducing server load.
+
+Modern browsers support WebGPU for hardware-accelerated inference and WebAssembly for efficient model execution. Libraries such as WebLLM (\url{https://github.com/mlc-ai/web-llm}) run quantised LLMs directly in the browser. For narrow tasks such as classification, smaller specialised models can run on much customer hardware; measure performance on the devices your customers actually use.
+
+\begin{keypoint}
+Client-side AI is not about replacing server-side capabilities; it is about augmenting them. Use client-side for privacy-sensitive preprocessing (PII detection) and simple tasks (classification), while routing complex reasoning to server-side models.
+\end{keypoint}
+
+\section{WebLLM for Browser-Based Inference}\label{webllm-for-browser-based-inference}
+
+WebLLM enables running LLMs in the browser using WebGPU. While not suitable for complex reasoning at server-side quality, it works well for classification and simple generation.
+
+\begin{verbatim}
+// Fragment: illustrative, not compiled.
+// WebLLM package: @mlc-ai/web-llm. In production use
+// CreateWebWorkerMLCEngine so loading does not block the UI thread.
+import { CreateMLCEngine } from "@mlc-ai/web-llm";
+
+class LocalAIModel {
+    constructor() {
+        this.engine = null;
+        this.ready = false;
+    }
+
+    async init() {
+        // Model IDs come from WebLLM's prebuilt model list; pick the
+        // smallest model that passes your classification tests.
+        this.engine = await CreateMLCEngine(
+            "Llama-3.2-1B-Instruct-q4f16_1-MLC", {
+            initProgressCallback: (report) => {
+                console.log(`Loading: ${report.text}`);
+            }
+        });
+        this.ready = true;
+    }
+
+    async classify(query) {
+        if (!this.ready) {
+            throw new Error("Model not initialised");
+        }
+
+        const prompt = `Classify this banking query into one category:
+Categories: balance, payment, history, complaint, other
+Query: "${query}"
+Category:`;
+
+        const response = await this.engine.chat.completions.create({
+            messages: [{ role: "user", content: prompt }],
+            max_tokens: 10,
+            temperature: 0.1
+        });
+
+        return response.choices[0].message.content.trim().toLowerCase();
+    }
+}
+\end{verbatim}
+
+The model is loaded once and cached in the browser. Subsequent visits use the cached model, avoiding repeated downloads.
+
+\subsection{Practical Considerations}\label{practical-considerations}
+
+\textbf{Initial download}: Quantised models are still large (several hundred MB to a few GB). The initial download takes time on slower connections. Implement progressive loading with clear progress indication.
+
+\textbf{Device capability}: Not all customer devices support WebGPU. Implement feature detection and fall back gracefully to server-side processing.
+
+\textbf{Model selection}: Choose models appropriate for the task. An 8B parameter model is overkill for classification. Consider smaller, task-specific models.
+
+\begin{warning}
+Client-side models are visible to users who inspect the page. Do not include sensitive system prompts or proprietary logic in client-side code. Assume anything running in the browser can be extracted and analysed.
+\end{warning}
+
+\section{On-Device PII Detection}\label{on-device-pii-detection}
+
+PII detection is an ideal candidate for client-side processing. Detecting personal information before it is sent to servers provides strong privacy guarantees.
+
+\begin{verbatim}
+// Fragment: illustrative, not compiled.
+// tokenize() and parseEntities() are model-specific and omitted.
+import * as ort from "onnxruntime-web";
+
+class ClientPIIDetector {
+    constructor() {
+        this.session = null;
+        this.tokenizer = null;
+    }
+
+    async init() {
+        // Load ONNX model for NER-based PII detection
+        this.session = await ort.InferenceSession.create(
+            "/models/pii-detector.onnx"
+        );
+
+        // Load tokenizer
+        const tokenizerResponse = await fetch("/models/tokenizer.json");
+        this.tokenizer = await tokenizerResponse.json();
+    }
+
+    async detect(text) {
+        if (!this.session) {
+            throw new Error("Model not initialised");
+        }
+
+        // Tokenize input
+        const tokens = this.tokenize(text);
+
+        // Run inference. int64 tensors take a BigInt64Array.
+        const feeds = {
+            input_ids: new ort.Tensor(
+                "int64", BigInt64Array.from(tokens.ids, BigInt),
+                [1, tokens.length]
+            ),
+            attention_mask: new ort.Tensor(
+                "int64", BigInt64Array.from(tokens.mask, BigInt),
+                [1, tokens.length]
+            )
+        };
+
+        const results = await this.session.run(feeds);
+
+        // Parse results into entities
+        return this.parseEntities(text, tokens, results.logits);
+    }
+
+    mask(text, entities) {
+        let masked = text;
+
+        // Process in reverse order to preserve positions
+        for (const entity of entities.sort((a, b) => b.start - a.start)) {
+            masked = masked.slice(0, entity.start) +
+                     `[${entity.type}]` +
+                     masked.slice(entity.end);
+        }
+
+        return masked;
+    }
+}
+\end{verbatim}
+
+ONNX Runtime Web enables running trained models in the browser efficiently. The model is trained separately and exported to ONNX format for browser deployment.
+
+\begin{keypoint}
+On-device PII detection provides defence in depth. Even if server-side detection fails, the client may already have masked sensitive information. It does not replace server-side detection: a modified or outdated client may skip it.
+\end{keypoint}
+
+\section{Hybrid Client-Server Flow}\label{hybrid-client-server-flow}
+
+The benefit comes from combining client-side and server-side capabilities. The client handles privacy-sensitive preprocessing, while the server handles complex reasoning.
+
+\begin{verbatim}
+// Fragment: illustrative, not compiled.
+class HybridAIFlow {
+    constructor() {
+        this.localModel = new LocalAIModel();
+        this.piiDetector = new ClientPIIDetector();
+        this.serverEndpoint = "/api/v1/agent/chat";
+    }
+
+    async init() {
+        await Promise.all([
+            this.localModel.init(),
+            this.piiDetector.init()
+        ]);
+    }
+
+    async process(query) {
+        // Step 1: Detect PII locally
+        const piiEntities = await this.piiDetector.detect(query);
+        const hasPII = piiEntities.length > 0;
+
+        // Step 2: Classify intent locally
+        const intent = await this.localModel.classify(query);
+
+        // Step 3: Decide routing
+        if (this.canHandleLocally(intent, hasPII)) {
+            return this.handleLocally(query, intent);
+        }
+
+        // Step 4: Mask PII before sending to server
+        const maskedQuery = hasPII ?
+            this.piiDetector.mask(query, piiEntities) : query;
+
+        // Step 5: Send to server with classification hints
+        const response = await fetch(this.serverEndpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                message: maskedQuery,
+                intent: intent,
+                has_pii: hasPII
+            })
+        });
+
+        return response.json();
+    }
+
+    canHandleLocally(intent, hasPII) {
+        // Simple queries without PII can be handled locally
+        const localIntents = ["balance", "hours", "location"];
+        return localIntents.includes(intent) && !hasPII;
+    }
+
+    handleLocally(query, intent) {
+        // Return cached/static responses for simple queries
+        const responses = {
+            balance: "Please check your balance in the app.",
+            hours: "<opening hours from your content system>",
+            location: "<branch finder link>"
+        };
+        return { content: responses[intent] || "How can I help?" };
+    }
+}
+\end{verbatim}
+
+This flow demonstrates several key patterns:
+
+\textbf{Local-first PII handling}: PII is detected and masked before any server communication.
+
+\textbf{Classification-based routing}: Intent classification determines whether the query can be handled locally.
+
+\textbf{Graceful enhancement}: The server receives classification hints, improving its processing without requiring it.
+
+\section{Security Considerations}\label{security-considerations-client}
+
+Client-side AI introduces specific security considerations:
+
+\textbf{Model integrity}: Ensure models are loaded from trusted sources. Implement integrity checks (SHA-256 hashes) on downloaded model files.
+
+\textbf{Client-side trust}: Never trust client-provided classification in security decisions. Use it for optimisation (pre-selecting tools) but verify server-side.
+
+\textbf{Data persistence}: Browser caches may retain model outputs. Implement appropriate cache headers and consider clearing sensitive data.
+
+\textbf{Inference tampering}: Users can modify client-side code. Do not rely on client-side classification for authorisation. The server must validate all requests.
+
+\begin{warning}
+Client-side processing improves privacy for the happy path, but a compromised client provides no guarantees. Server-side validation and policy enforcement remain essential. Client-side is a layer of defence, not a replacement for server-side controls.
+\end{warning}
+
+\section{Progressive Enhancement}\label{progressive-enhancement}
+
+Not all customers have devices capable of client-side AI. Implement progressive enhancement:
+
+\begin{verbatim}
+// Fragment: illustrative, not compiled.
+// WasmOnlyFlow and ServerOnlyFlow are omitted.
+class AdaptiveAIClient {
+    constructor() {
+        this.capabilities = {
+            webgpu: false,
+            wasm: false
+        };
+    }
+
+    async detectCapabilities() {
+        // Check WebGPU support
+        if (navigator.gpu) {
+            try {
+                const adapter = await navigator.gpu.requestAdapter();
+                this.capabilities.webgpu = adapter !== null;
+            } catch (e) {
+                this.capabilities.webgpu = false;
+            }
+        }
+
+        // Check WASM support
+        this.capabilities.wasm =
+            typeof WebAssembly === "object" &&
+            typeof WebAssembly.instantiate === "function";
+    }
+
+    async createClient() {
+        await this.detectCapabilities();
+
+        if (this.capabilities.webgpu) {
+            return new HybridAIFlow();  // Full client-side capabilities
+        } else if (this.capabilities.wasm) {
+            return new WasmOnlyFlow();  // PII detection only
+        } else {
+            return new ServerOnlyFlow();  // All processing server-side
+        }
+    }
+}
+\end{verbatim}
+
+Customers with capable devices get enhanced privacy. Others get equivalent functionality through server-side processing. The experience adapts to capabilities without requiring manual configuration.
+
+\begin{actionitem}
+Monitor the distribution of client capabilities in your customer base. This data informs investment in client-side capabilities. If most customers have WebGPU support, client-side AI may be worth the investment; if few do, focus on server-side optimisation.
+\end{actionitem}
+
+\vspace{1em}
+\emph{Next: Chapter 15, Testing Strategies}

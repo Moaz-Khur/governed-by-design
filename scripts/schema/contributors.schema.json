@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Governed by Design contributors.yml",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["roles"],
+    "anyOf": [
+      { "required": ["github"], "properties": { "github": { "type": "string" } } },
+      { "required": ["credit_as"], "properties": { "credit_as": { "type": "string" } } }
+    ],
+    "properties": {
+      "github": { "type": ["string", "null"], "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$" },
+      "name": { "type": ["string", "null"] },
+      "credit_as": { "type": ["string", "null"] },
+      "affiliation": { "type": ["string", "null"] },
+      "roles": {
+        "type": "array",
+        "minItems": 1,
+        "uniqueItems": true,
+        "items": { "enum": ["author", "series-editor", "jurisdiction-editor", "practitioner-reviewer", "technical-reviewer", "verifier", "code", "errata", "illustration", "translation"] }
+      },
+      "volumes": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+      "chapters": { "type": "array", "items": { "type": "string", "pattern": "^[A-Z][A-Za-z0-9-]*[0-9]+$" }, "uniqueItems": true }
+    }
+  }
+}

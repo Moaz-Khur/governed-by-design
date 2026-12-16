@@ -1,0 +1,40 @@
+{
+  "name": "governed-by-design-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Companion web reader for Governed by Design, a series from Esploro Group Press",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "dev": "nuxt dev",
+    "build": "nuxt build",
+    "generate": "nuxt generate",
+    "preview": "nuxt preview",
+    "postinstall": "nuxt prepare",
+    "convert": "python3 ../scripts/latex-to-content.py",
+    "build:search": "node scripts/build-search-index.cjs",
+    "build:verification": "node scripts/build-verification.mjs",
+    "build:content": "npm run convert && npm run build:search && npm run build:verification",
+    "predev": "npm run build:verification",
+    "prebuild": "npm run build:verification",
+    "pregenerate": "npm run build:verification",
+    "typecheck": "nuxt typecheck"
+  },
+  "dependencies": {
+    "@nuxt/content": "^3.17.0",
+    "@nuxtjs/tailwindcss": "^6.14.0",
+    "fuse.js": "^7.5.0",
+    "nuxt": "^4.7.1",
+    "vue": "^3.5.47"
+  },
+  "devDependencies": {
+    "@tailwindcss/typography": "^0.5.20",
+    "@types/node": "^24.19.5",
+    "gray-matter": "^4.0.3",
+    "typescript": "^5.9.3",
+    "yaml": "^2.9.1"
+  }
+}

@@ -1,0 +1,30 @@
+# Contributors to Governed by Design.
+#
+# This file is the single source of credit. scripts/credits.py turns it into
+# latex/common/acknowledgements.tex (printed in every book) and
+# web/data/contributors.json (shown in the web reader). Add yourself in the
+# same pull request as your contribution, or ask a maintainer to do it.
+#
+# Fields:
+#   github:      your GitHub login (optional when credit_as is given)
+#   name:        your name as you want it printed (null for anonymous credit)
+#   credit_as:   an anonymous role descriptor used instead of your name, for
+#                example "A model-risk lead at a UK bank"
+#   affiliation: shown only if you want it shown; views are your own, not
+#                your employer's
+#   roles:       author | series-editor | jurisdiction-editor |
+#                practitioner-reviewer | technical-reviewer | verifier |
+#                code | errata | illustration | translation
+#   volumes:     volume ids from series.yml, e.g. [uk]
+#   chapters:    e.g. [A4, C10]; empty means the whole series
+#
+# Verifiers are also credited per chapter from verified_by in
+# verification/<volume>/<chapter>.yml.
+
+- github: sarkar-dipankar
+  name: Dipankar Sarkar
+  credit_as: null
+  affiliation: null
+  roles: [author, series-editor]
+  volumes: [uk]
+  chapters: []

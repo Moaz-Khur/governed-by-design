@@ -1,0 +1,48 @@
+% Annex skeleton: the jurisdiction-specific annex to core Book B or Book C.
+% Governed by Design series, published by Esploro Group Press
+% Licence: CC BY-NC-SA 4.0 (see LICENSE)
+%
+% Copy to latex/vol-<id>/annex-b/ or annex-c/ and build with:
+%   latexmk -r ../../common/latexmkrc main.tex
+
+\input{../../common/preamble}
+
+% Volume settings: TODO replace every value marked TODO
+\renewcommand{\seriestitle}{AI Agents for TODO Jurisdiction Financial Services}
+\renewcommand{\volumename}{TODO Jurisdiction}
+\renewcommand{\editionline}{Draft edition, law as at TODO Month Year}
+
+% Annex settings: B for an Architecture & Strategy annex, C for Implementation & Operations
+\renewcommand{\bookletter}{B}
+\renewcommand{\booksubtitle}{Architecture \& Strategy: TODO Jurisdiction Annex}
+\renewcommand{\booktarget}{For architects and engineers building for TODO Jurisdiction}
+\renewcommand{\otherbooks}{%
+Part A: Governance \& Risk (TODO Jurisdiction)\\
+Core Part B: Architecture \& Strategy\\
+Core Part C: Implementation \& Operations}
+
+\input{../../common/glossary}
+
+\begin{document}
+
+\frontmatter
+\input{../../common/frontmatter}
+\tableofcontents
+\input{../../common/acknowledgements}
+
+\chapter*{About This Annex}
+\addcontentsline{toc}{chapter}{About This Annex}
+
+This annex covers only the places where TODO Jurisdiction's rules change the architecture or implementation described in the core book. Read it alongside the core chapter that each section cites.
+
+\mainmatter
+
+% Chapters BX1, BX2, ... (or CX1, ...), each with a ledger in verification/<id>/
+\input{chapters/X1}
+
+\backmatter
+\printglossary[type=\acronymtype,title=Acronyms]
+\printglossary[title=Glossary]
+\printindex
+
+\end{document}

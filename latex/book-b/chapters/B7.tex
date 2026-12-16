@@ -1,0 +1,126 @@
+\chapter{Privacy Architecture}\label{ch:7}
+
+\section{Key Decisions}
+
+This chapter addresses privacy considerations in AI agent architecture. How should you minimise PII exposure to LLM providers? Where in the architecture should privacy controls be implemented? How do you balance privacy with functionality? And how should international data transfers be handled?
+
+\begin{regulatoryref}
+\textbf{Control objective:} personal data reaches a model provider only when it is needed for the task, only to a provider under suitable contract terms and in a permitted location, and every such disclosure can be reconstructed afterwards.
+
+\textbf{UK mapping:} the UK GDPR principles of data minimisation and purpose limitation (Article 5(1)(b) and (c)), security (Article 32), data protection by design and by default (Article 25), and processor terms (Article 28). The Data (Use and Access) Act 2025 amended the UK GDPR, including the rules on automated decision-making (new Articles 22A to 22D) and on international transfers; its provisions have been commenced in stages since Royal Assent on 19 June 2025.\footnote{Data (Use and Access) Act 2025: \url{https://www.legislation.gov.uk/ukpga/2025/18}. Check the commencement regulations for the provision you rely on.} Part A covers the law in detail.
+\end{regulatoryref}
+
+\section{Privacy by Design}
+
+\subsection{Core Principles}
+
+Five principles guide privacy architecture for AI agents.
+
+Minimisation means sending only necessary data to the LLM. Every piece of personal data that reaches the LLM provider represents exposure; reducing this exposure reduces risk. The question to ask is: does the LLM need this specific data to generate a useful response?
+
+Purpose limitation means processing data only for the stated purpose. Customer data gathered for one purpose should not be repurposed without appropriate basis. AI agents should not use data beyond what is needed for the immediate interaction.
+
+Security means encrypting data in transit and at rest. All communication with LLM providers should use TLS. Data stored for context or logging should be encrypted. Security controls should be proportionate to data sensitivity.
+
+Transparency means logging what data goes where. The organisation should be able to reconstruct what personal data was sent to which provider at what time. This supports both data subject requests and regulatory examination.
+
+Control means enabling data subject rights. Customers should be able to understand what data is processed, request correction of inaccuracies, and request deletion where appropriate. Architecture must support these rights.
+
+\section{PII Handling Architecture}
+
+\subsection{Data Flow with Privacy Controls}
+
+PII handling occurs at multiple points in the data flow. Customer input arrives containing potential personal data. A PII detection component identifies personal data such as names, account numbers, and addresses. A PII handling decision determines how each piece of identified PII should be processed.
+
+Three handling options exist. Masking removes the PII entirely, replacing it with generic placeholders or removing it from the text. Tokenisation replaces PII with tokens that can be reversed later, preserving the ability to reconstruct the original. Pass-through sends the PII to the LLM, appropriate when the data is needed for the response, with logging of the decision.
+
+After LLM processing, if tokenisation was used, the response undergoes PII re-insertion to restore original values before delivery to the customer.
+
+\subsection{PII Categories and Handling}
+
+Different PII categories require different handling approaches:
+
+\begin{tabular}{p{0.22\textwidth}p{0.25\textwidth}p{0.18\textwidth}p{0.25\textwidth}}
+\toprule
+\textbf{PII Category} & \textbf{Detection} & \textbf{Handling} & \textbf{Rationale} \\
+\midrule
+Account numbers & Regex patterns & Tokenise & LLM doesn't need actual number \\
+Names & NER models & Context-dependent & Sometimes needed for personalisation \\
+Addresses & NER models & Mask & Rarely needed by LLM \\
+Phone/Email & Regex patterns & Mask & Rarely needed \\
+Financial amounts & Regex + context & Pass through & Often needed for responses \\
+Dates & Regex patterns & Context-dependent & Transaction dates OK; DOB mask \\
+\bottomrule
+\end{tabular}
+
+\begin{keypoint}
+Tokenisation replaces PII with reversible tokens while preserving semantic structure. ``Transfer £500 to John Smith at 12345678'' becomes ``Transfer £500 to [NAME\_1] at [ACCT\_1].'' The token map enables re-insertion after LLM processing.
+\end{keypoint}
+
+\subsection{Tokenisation Strategy}
+
+Tokenisation replaces PII with reversible tokens while preserving semantic structure. For example, ``Transfer five hundred pounds to John Smith at account 12345678'' becomes ``Transfer five hundred pounds to [NAME\_1] at account [ACCT\_1]''. A token map maintains the mapping: [NAME\_1] maps to ``John Smith'' and [ACCT\_1] maps to ``12345678''.
+
+The tokenised text is sent to the LLM. The LLM response might be: ``I'll transfer five hundred pounds to [NAME\_1] at [ACCT\_1].'' After re-insertion, the final response becomes: ``I'll transfer five hundred pounds to John Smith at account 12345678.''
+
+This approach protects PII from the LLM provider while preserving the functionality needed for useful responses. The token map is stored securely within the organisation's infrastructure.
+
+Be precise about what tokenisation achieves. Data that the bank can re-identify with its token map is \emph{pseudonymised}, not anonymised, and remains personal data in the bank's hands. Tokenisation reduces what the provider sees and the harm from a provider-side breach; it does not take the processing outside data protection law. The surrounding text can still identify a person (``my sister who works at the school on Mill Road''), so tokenisation should be combined with the provider controls below.
+
+\subsection{Provider Controls}
+
+Minimisation at the platform is only half the control. The other half is contractual and technical control over what the provider does with what it receives: processor terms; no use of prompts or outputs to train models; the shortest data retention the provider offers (some offer zero retention for eligible customers, often subject to exceptions such as abuse monitoring, which the contract should spell out); the processing locations and sub-processors; and how the provider will support data-subject requests and incident notification. Record these terms in the model inventory so the LLM gateway can enforce them, for example by refusing to route personal data to an endpoint without approved terms.
+
+\section{Logging Privacy}
+
+\subsection{What to Log and What Not to Log}
+
+Logging must balance audit requirements against privacy protection.
+
+Trace IDs should be logged for correlation across components. Timestamps should be logged for audit trail reconstruction. Customer IDs should be logged in pseudonymised form, enabling tracing without exposing the actual identifier in logs. Use a keyed hash (for example HMAC with a key held in the secrets manager) rather than a plain hash: customer numbers have so few possible values that a plain hash can be reversed by trying them all.
+
+Query text logging is configurable. Full queries may be logged for debugging and quality analysis, or sensitive portions may be redacted. The decision depends on the use case and regulatory requirements.
+
+Response text logging is similarly configurable, with potential redaction of PII that appears in responses.
+
+Full account numbers should never be logged. Logs should contain at most truncated versions showing the last four digits. Passwords and secrets should never be logged under any circumstances.
+
+\section{International Data Transfers}
+
+When using LLM providers with infrastructure outside the UK, a transfer mechanism must be in place. In the UK this means either a destination approved by UK regulations (previously called adequacy regulations), or appropriate safeguards such as the ICO's International Data Transfer Agreement (IDTA) or the UK Addendum to the EU Standard Contractual Clauses, supported by a transfer risk assessment.\footnote{ICO guidance on international transfers: \url{https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/international-transfers/}. The Data (Use and Access) Act 2025 amended Chapter V of the UK GDPR; check the ICO's current guidance.} Architecturally, the location of each model endpoint should be a routing attribute in the LLM gateway, so that a request carrying personal data can only go to an endpoint whose location and transfer basis have been approved.
+
+Organisations should prefer providers offering UK or EU data residency where available, and should document the legal basis for any international transfers. Note that ``residency'' offered by a provider may cover stored data but not every processing step (for example abuse monitoring or support access); confirm what it covers.
+
+\begin{regulatoryref}
+\textbf{Jurisdiction note.} Data-location rules are where privacy architecture differs most between jurisdictions, and they can force a change of design rather than of paperwork. Examples to be covered in the relevant volumes: EU GDPR transfer rules (Chapter V) and the EU's adequacy decisions, including the decision for the UK, which the European Commission renewed in December 2025; India's Digital Personal Data Protection Act 2023 and its rules, together with the Reserve Bank of India's requirement that payment system data be stored in India; and transfer obligations under Singapore's Personal Data Protection Act. Design the gateway so that permitted locations are configuration per data category and per jurisdiction, not code.
+\end{regulatoryref}
+
+\section{Key Takeaways}
+
+Five points summarise this chapter.
+
+First, minimise PII sent to LLM providers. Every piece of personal data represents exposure; send only what is necessary.
+
+Second, use tokenisation to preserve functionality while protecting data. Tokenisation enables useful responses without exposing actual personal data.
+
+Third, log decisions about data handling for audit. The organisation must be able to demonstrate what data went where and why.
+
+Fourth, different PII categories need different handling. A one-size-fits-all approach either over-protects data needed for functionality or under-protects sensitive data.
+
+Fifth, re-insertion must be accurate to avoid customer confusion. Errors in token re-insertion create confusing or incorrect responses.
+
+\section{Further Reading}
+
+\begin{tabular}{ll}
+\toprule
+\textbf{Topic} & \textbf{Where to Find It} \\
+\midrule
+UK GDPR requirements & Part A, Chapter 6 \\
+System architecture & Chapter 4 \\
+Observability architecture & Chapter 11 \\
+Implementation details & Part C \\
+\bottomrule
+\end{tabular}
+
+\vspace{1em}
+\emph{Next: Chapter 8 --- Resilience and Kill Switch Architecture}

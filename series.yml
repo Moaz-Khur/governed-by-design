@@ -1,0 +1,73 @@
+# Governed by Design: series manifest.
+#
+# A volume is one jurisdiction edition (or "core"). Each jurisdiction volume
+# has its own governance book (the Book A equivalent). Books B and C are
+# largely jurisdiction-neutral; a jurisdiction adds an annex to them where its
+# rules bite on architecture or implementation. See SERIES.md.
+#
+# status: proposed | outline | draft | in-review | verified | published
+# jurisdiction_editor: a GitHub login, once someone takes the role.
+# Planned volumes are listed with status: proposed and a proposal file.
+
+series: Governed by Design
+publisher: Esploro Group Press
+licence: { text: CC-BY-NC-SA-4.0, code: Apache-2.0 }
+volumes:
+  - id: uk
+    title: "UK Banking"
+    jurisdiction: United Kingdom
+    status: draft
+    jurisdiction_editor: null
+    books:
+      - { id: a, slug: governance-risk, title: "Governance & Risk", latex: latex/book-a, chapters: 15 }
+      - { id: b, slug: architecture-strategy, title: "Architecture & Strategy", latex: latex/book-b, chapters: 19 }
+      - { id: c, slug: implementation-operations, title: "Implementation & Operations", latex: latex/book-c, chapters: 23 }
+
+  - id: eu
+    title: "EU Financial Services"
+    jurisdiction: European Union
+    status: proposed
+    jurisdiction_editor: null
+    proposal: proposals/eu.md
+
+  - id: sg
+    title: "Singapore Financial Services"
+    jurisdiction: Singapore
+    status: proposed
+    jurisdiction_editor: null
+    proposal: proposals/sg.md
+
+  - id: in
+    title: "India Banking and Financial Services"
+    jurisdiction: India
+    status: proposed
+    jurisdiction_editor: null
+    proposal: proposals/in.md
+
+  - id: us
+    title: "US Banking"
+    jurisdiction: United States
+    status: proposed
+    jurisdiction_editor: null
+    proposal: proposals/us.md
+
+  - id: hk
+    title: "Hong Kong Banking"
+    jurisdiction: Hong Kong SAR
+    status: proposed
+    jurisdiction_editor: null
+    proposal: proposals/hk.md
+
+  - id: au
+    title: "Australian Financial Services"
+    jurisdiction: Australia
+    status: proposed
+    jurisdiction_editor: null
+    proposal: proposals/au.md
+
+  - id: ae
+    title: "UAE Financial Services (ADGM, DIFC, CBUAE)"
+    jurisdiction: United Arab Emirates
+    status: proposed
+    jurisdiction_editor: null
+    proposal: proposals/ae.md

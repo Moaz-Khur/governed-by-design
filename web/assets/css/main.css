@@ -1,0 +1,156 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    @apply scroll-smooth;
+  }
+
+  body {
+    @apply antialiased text-gray-800 bg-paper;
+  }
+
+  h1, h2, h3 {
+    @apply font-serif tracking-tight text-ink-900;
+  }
+
+  h4, h5, h6 {
+    @apply font-semibold tracking-tight;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-gold-600;
+  }
+}
+
+@layer components {
+  /* Page furniture */
+  .container-page {
+    @apply max-w-6xl mx-auto px-4 sm:px-6 lg:px-8;
+  }
+
+  .eyebrow {
+    @apply text-xs font-semibold uppercase tracking-[0.18em] text-gold-600;
+  }
+
+  .rule-gold {
+    @apply w-12 h-0.5 bg-gold;
+  }
+
+  .btn {
+    @apply inline-flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-colors;
+  }
+
+  .btn-primary {
+    @apply btn bg-ink text-white hover:bg-ink-900;
+  }
+
+  .btn-gold {
+    @apply btn bg-gold text-ink-900 hover:bg-gold-600 hover:text-white;
+  }
+
+  .btn-outline {
+    @apply btn border border-ink-200 text-ink hover:border-ink hover:bg-ink-50;
+  }
+
+  .card {
+    @apply bg-white rounded-lg border border-ink-100;
+  }
+
+  /* Callout boxes from the LaTeX environments */
+  .callout {
+    @apply p-4 my-6 rounded-md border-l-4;
+  }
+
+  .callout-title {
+    @apply font-semibold mb-2;
+  }
+
+  .callout-keypoint {
+    @apply bg-ink-50 border-ink;
+  }
+
+  .callout-keypoint .callout-title {
+    @apply text-ink;
+  }
+
+  .callout-warning {
+    @apply bg-red-50 border-red-700;
+  }
+
+  .callout-warning .callout-title {
+    @apply text-red-800;
+  }
+
+  .callout-regulatory {
+    @apply bg-gold-50 border-gold;
+  }
+
+  .callout-regulatory .callout-title {
+    @apply text-gold-700;
+  }
+
+  .callout-action {
+    @apply bg-emerald-50 border-emerald-700;
+  }
+
+  .callout-action .callout-title {
+    @apply text-emerald-800;
+  }
+
+  /* Book badges */
+  .book-badge {
+    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium;
+  }
+
+  .book-badge-a {
+    @apply bg-ink-100 text-ink;
+  }
+
+  .book-badge-b {
+    @apply bg-gold-100 text-gold-700;
+  }
+
+  .book-badge-c {
+    @apply bg-ink-900 text-gold-200;
+  }
+
+  /* Navigation */
+  .nav-link {
+    @apply text-ink-100 hover:text-white transition-colors duration-200;
+  }
+
+  .nav-link-active {
+    @apply text-gold-300 font-medium;
+  }
+
+  /* Chapter navigation */
+  .chapter-nav {
+    @apply flex justify-between items-center gap-6 py-8 border-t border-ink-100 mt-12;
+  }
+
+  .chapter-nav-link {
+    @apply flex items-center gap-2 text-ink hover:text-gold-600 transition-colors;
+  }
+
+  /* Search */
+  .search-input {
+    @apply w-full px-4 py-2 border border-ink-200 rounded-md focus:ring-2 focus:ring-gold focus:border-gold outline-none;
+  }
+
+  .search-highlight {
+    @apply bg-gold-100 px-0.5 rounded;
+  }
+
+  /* Audience cards */
+  .audience-card {
+    @apply block p-6 rounded-lg border border-ink-100 bg-white transition-all duration-200 hover:border-gold hover:shadow-md;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}

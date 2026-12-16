@@ -1,0 +1,17 @@
+# latexmk configuration for Governed by Design.
+# Use from a book directory:  latexmk -r ../common/latexmkrc main.tex
+$pdf_mode = 1;
+$pdflatex = 'pdflatex -interaction=nonstopmode -halt-on-error -file-line-error %O %S';
+
+# Glossaries and acronyms (glossaries package with makeindex backend)
+add_cus_dep('glo', 'gls', 0, 'run_makeglossaries');
+add_cus_dep('acn', 'acr', 0, 'run_makeglossaries');
+sub run_makeglossaries {
+  my ($base_name, $path) = fileparse($_[0]);
+  my @args = ($base_name);
+  unshift @args, '-q' if $silent;
+  unshift @args, '-d', $path if $path ne '' && $path ne './';
+  return system('makeglossaries', @args);
+}
+push @generated_exts, 'glo', 'gls', 'glg', 'acn', 'acr', 'alg', 'ist', 'glsdefs';
+$clean_ext .= ' %R.ist %R.xdy';

@@ -1,0 +1,382 @@
+\chapter{Case Study: Governing a Payment Agent}\label{ch:12}
+
+\section{Executive Summary}
+
+\begin{quote}
+\textbf{In 60 seconds:} This is an illustrative, fictional case study. ``PayAssist'' and the bank are invented, and all figures, timings and results are constructed to show how the frameworks fit together; they are not data from a real deployment. The case follows the governance journey of PayAssist, an AI agent for customer payment services at a mid-sized UK bank. We trace the project from initial proposal through governance review, risk assessment, control implementation, validation, and go-live. The case illustrates how the frameworks in this book apply in practice: how the AI Governance Forum assessed the proposal, how risk appetite guided tier classification, how SS1/23 drove validation requirements, how Consumer Duty shaped outcome monitoring, and how the control framework prevented foreseeable harm. Key lessons: governance engagement from day one saved months; proportionate controls enabled confident deployment; evidence generation was designed in, not bolted on.
+\end{quote}
+
+\begin{keypoint}
+\textbf{Illustrative case.} Key lessons from PayAssist: governance engagement from Week 2 (not Week 12) avoided late rework. Phased rollout built confidence, from 5\% to 25\% to full deployment. Evidence generation was designed in from day one, not retrofitted. The figures in this chapter are invented for illustration.
+\end{keypoint}
+
+\section{The Business Context}
+
+\subsection{The Proposal}
+
+The proposal before the AI Governance Forum was for PayAssist, an AI-powered payment assistant. The business owner was the Head of Retail Payments.
+
+The proposed capabilities included answering questions about payments and transfers, helping customers set up new payees, initiating domestic payments subject to limits, and providing payment status and history.
+
+The business case (illustrative figures) was compelling. Thirty-five percent of the bank's contact centre calls were payment-related. The bank's own average call cost was \pounds 5.20, while AI interaction cost was projected at \pounds 0.35. Projected annual savings were \pounds 4.2 million, with additional benefits including 24/7 availability and reduced wait times.
+
+\subsection{Initial Risk Assessment}
+
+The business sponsor completed an initial risk screening.
+
+\begin{tabular}{p{0.35\textwidth}p{0.55\textwidth}}
+\toprule
+\textbf{Risk Category} & \textbf{Initial Assessment} \\
+\midrule
+Customer impact & Direct financial transactions \\
+Autonomy level & Can execute payments within limits \\
+Volume & Expected 50,000+ interactions per month \\
+Regulatory sensitivity & Payment Services Regulations 2017, APP scam reimbursement rules, Consumer Duty \\
+Vulnerable customers & Will serve general retail population \\
+\bottomrule
+\end{tabular}
+
+\vspace{1em}
+
+The initial tier assessment was Tier 1 (High) due to autonomous transaction capability.
+
+\section{Governance Pathway}
+
+\subsection{Stage 1: AI Governance Forum Review}
+
+In Week 2, the proposal was submitted to the AI Governance Forum. Attendance included the CRO delegate as Chair, the Head of Retail Payments as Business Sponsor, the Technology Lead for the AI Platform, and representatives from Risk, Compliance, the DPO function, and Legal.
+
+The Forum discussion illuminated key considerations:
+
+\emph{Risk Representative:} ``This is clearly Tier 1 given the transaction capability. What are the proposed limits?''
+
+\emph{Business Sponsor:} ``We're proposing \pounds 1,000 per transaction, \pounds 5,000 per day, to existing payees only. New payee setup will be initiated but require app-based confirmation.''
+
+\emph{Compliance:} ``How will we ensure customers understand they're using AI? And what about vulnerable customers?''
+
+\emph{Business Sponsor:} ``Clear AI disclosure at start of interaction. Vulnerability detection will route to human agents.''
+
+\emph{DPO:} ``Customer query text will be sent to the LLM provider. We'll need to complete the DPIA and ensure international transfer mechanisms are in place. And we need to confirm whether any payment decision the agent takes is a significant decision under Article 22A.''
+
+The Forum confirmed the Tier 1 classification and approved the project to proceed to detailed risk assessment. The DPO was tasked with completing the DPIA, Compliance would map Consumer Duty requirements, and Technology would develop the control specification.
+
+\subsection{Stage 2: Detailed Risk Assessment}
+
+During Weeks 3-4, the Risk function completed a detailed assessment.
+
+\begin{tabular}{p{0.20\textwidth}p{0.11\textwidth}p{0.09\textwidth}p{0.10\textwidth}p{0.28\textwidth}}
+\toprule
+\textbf{Risk} & \textbf{Likelihood} & \textbf{Impact} & \textbf{Rating} & \textbf{Mitigant} \\
+\midrule
+Incorrect payment to wrong recipient & Medium & High & High & Confirmation flow, existing payees only \\
+Prompt injection manipulation & Medium & High & High & Input sanitisation, output filtering \\
+Customer doesn't understand AI is making payment & Medium & Medium & Medium & Clear disclosure, confirmation step \\
+Vulnerable customer not identified & Medium & Medium & Medium & Vulnerability detection, escalation \\
+LLM provider outage & Medium & High & High & Fallback to non-AI channel \\
+Cost explosion from unusual usage & Low & Medium & Medium & Rate limits, cost monitoring \\
+\bottomrule
+\end{tabular}
+
+\vspace{1em}
+
+The residual risk assessment with proposed controls was Medium. The risk appetite decision was that the proposal was within appetite, subject to control implementation and monitoring.
+
+\subsection{Stage 3: Consumer Duty Assessment}
+
+During Weeks 3-4, Compliance mapped Consumer Duty requirements.
+
+\begin{tabular}{p{0.22\textwidth}p{0.70\textwidth}}
+\toprule
+\textbf{Outcome} & \textbf{Requirements for PayAssist} \\
+\midrule
+Products and Services & AI agent designed to meet genuine payment needs; escalation when unable to help \\
+Price and Value & No direct fee impact; cost savings should improve value overall \\
+Consumer Understanding & Clear AI disclosure; clear confirmation of payment details; easy-to-understand language \\
+Consumer Support & Easy human escalation; no friction to reach human; 24/7 availability \\
+\bottomrule
+\end{tabular}
+
+\vspace{1em}
+
+Vulnerable customer requirements included detecting vulnerability indicators in conversation, offering human support proactively, routing financial difficulty indicators to the specialist team, and not disadvantaging vulnerable customers.
+
+Foreseeable harms were documented: customers making unintended payments (mitigated by confirmation), customers receiving incorrect information (mitigated by response validation and human escalation), vulnerable customers not being identified (mitigated by detection, training, and monitoring), and large-scale harm from systematic error (mitigated by circuit breakers and monitoring).
+
+\subsection{Stage 4: Privacy Impact Assessment}
+
+During Weeks 4-5, the DPO completed the DPIA. Personal data processed included customer name and identifier, payment history and account details, query text which may contain additional personal information, and conversation history.
+
+The lawful basis was contract performance for payment services and legitimate interests for efficient service delivery.
+
+The LLM provider assessment (for a fictional US-based provider) found processing in the US, with the transfer covered by the UK--US data bridge because the provider participated in the UK Extension to the Data Privacy Framework, backed by the UK Addendum to the EU standard contractual clauses as a fallback. Under the enterprise terms, prompts and responses were retained only for a short, contractually defined abuse-monitoring window, and the provider did not use customer data for training. Real providers' terms differ and change; check the actual contract.
+
+The DPIA outcome was a Medium risk level with mitigations including data minimisation in prompts, contractual protections, and monitoring. The DPO approved, subject to mitigations.
+
+\section{Control Specification}
+
+\subsection{Stage 5: Control Framework}
+
+During Weeks 5-7, Technology and Risk developed the control specification.
+
+\textbf{Input Controls:}
+
+\begin{tabular}{p{0.25\textwidth}p{0.35\textwidth}p{0.32\textwidth}}
+\toprule
+\textbf{Control} & \textbf{Specification} & \textbf{Testing Required} \\
+\midrule
+Input validation & Max 1,000 characters, no special characters & Automated test suite \\
+Prompt injection prevention & Pattern detection, input sanitisation & Adversarial testing \\
+Rate limiting & 20 requests per customer per hour & Load testing \\
+Authentication & Must be authenticated customer & Integration testing \\
+\bottomrule
+\end{tabular}
+
+\vspace{1em}
+
+\textbf{Processing Controls:}
+
+\begin{tabular}{p{0.25\textwidth}p{0.35\textwidth}p{0.32\textwidth}}
+\toprule
+\textbf{Control} & \textbf{Specification} & \textbf{Testing Required} \\
+\midrule
+Policy enforcement & Only authenticated customer's accounts accessible & Penetration testing \\
+Transaction limits & \pounds 1,000 per transaction, \pounds 5,000 daily & Functional testing \\
+Payee restrictions & Existing payees only; new payee requires app confirmation & Functional testing \\
+PII handling & Minimise data in prompts; no logging of full account numbers & Code review, testing \\
+\bottomrule
+\end{tabular}
+
+\vspace{1em}
+
+\textbf{Output Controls:}
+
+\begin{tabular}{p{0.25\textwidth}p{0.35\textwidth}p{0.32\textwidth}}
+\toprule
+\textbf{Control} & \textbf{Specification} & \textbf{Testing Required} \\
+\midrule
+Output filtering & Block harmful, offensive, off-topic content & Adversarial testing \\
+Response validation & Validate payment details before execution & Functional testing \\
+Confidence threshold & Low confidence responses trigger escalation & Threshold calibration \\
+Compliance checks & Regulatory disclosures included where required & Content review \\
+\bottomrule
+\end{tabular}
+
+\vspace{1em}
+
+\textbf{Decision Controls:}
+
+\begin{tabular}{p{0.25\textwidth}p{0.35\textwidth}p{0.32\textwidth}}
+\toprule
+\textbf{Control} & \textbf{Specification} & \textbf{Testing Required} \\
+\midrule
+Confirmation flow & All payments require explicit confirmation & User testing \\
+Vulnerability routing & Vulnerability indicators trigger human offer & Scenario testing \\
+Escalation triggers & Complex, complaint, distress route to human & Scenario testing \\
+Human override & Staff can override any AI decision & Functional testing \\
+\bottomrule
+\end{tabular}
+
+\vspace{1em}
+
+\textbf{System Controls:}
+
+\begin{tabular}{p{0.25\textwidth}p{0.35\textwidth}p{0.32\textwidth}}
+\toprule
+\textbf{Control} & \textbf{Specification} & \textbf{Testing Required} \\
+\midrule
+Kill switch & Immediate suspension capability & Kill switch drill \\
+Circuit breaker & Trips at 2\% error rate & Load testing \\
+Monitoring & Real-time quality and safety metrics & Monitoring validation \\
+Audit logging & Complete interaction and decision logging & Log completeness check \\
+\bottomrule
+\end{tabular}
+
+\section{Validation}
+
+\subsection{Stage 6: Independent Validation}
+
+During Weeks 8-11, the Model Risk team conducted validation. The scope included control design assessment, functional testing, adversarial testing, performance testing, and documentation review.
+
+\begin{tabular}{p{0.40\textwidth}p{0.52\textwidth}}
+\toprule
+\textbf{Activity} & \textbf{Finding} \\
+\midrule
+Control design review & Controls appropriate for risk; no gaps identified \\
+Functional testing & 47 scenarios tested; all passed \\
+Adversarial testing & 23 prompt injection attempts; all blocked \\
+Payment accuracy & 200 test payments; 100\% correct execution \\
+Vulnerability detection & 15 vulnerability scenarios; 14/15 detected (93\%) \\
+Performance testing & P99 latency 3.2s (within 10s threshold) \\
+Documentation review & Complete and adequate \\
+\bottomrule
+\end{tabular}
+
+\vspace{1em}
+
+One validation finding required attention: one vulnerability scenario was not detected, involving financial difficulty without explicit language. The recommendation was to enhance the detection model for subtle indicators.
+
+Validation outcome: conditionally approved, subject to enhanced vulnerability detection.
+
+\subsection{Stage 7: Pre-Go-Live Review}
+
+In Week 12, the AI Governance Forum conducted its pre-go-live review.
+
+\begin{tabular}{ll}
+\toprule
+\textbf{Item} & \textbf{Status} \\
+\midrule
+Risk assessment complete & Yes \\
+Consumer Duty assessment complete & Yes \\
+DPIA complete and approved & Yes \\
+Control specification approved & Yes \\
+Validation complete & Yes (conditional) \\
+Validation conditions addressed & Yes \\
+Monitoring in place & Yes \\
+Incident procedures documented & Yes \\
+Fallback procedures tested & Yes \\
+SM\&CR accountability confirmed & Yes \\
+\bottomrule
+\end{tabular}
+
+\vspace{1em}
+
+The Forum decision was approval for phased go-live. Phase 1 would deploy to 5\% of eligible customers in Week 13. Phase 2 would expand to 25\% of customers after two weeks if metrics were positive. Phase 3 would achieve full rollout after four weeks if metrics remained positive. Enhanced monitoring would continue during all phases, with daily review during the first week.
+
+\section{Go-Live and Monitoring}
+
+\subsection{Stage 8: Phased Deployment}
+
+Weeks 13-17 saw the phased go-live.
+
+\textbf{Phase 1 results (5\% of customers):}
+
+\begin{tabular}{lll}
+\toprule
+\textbf{Metric} & \textbf{Target} & \textbf{Actual} \\
+\midrule
+Customer satisfaction & >4.0 & 4.3 \\
+First-contact resolution & >70\% & 76\% \\
+Escalation rate & <30\% & 24\% \\
+Payment accuracy & 100\% & 100\% \\
+Safety incidents & 0 & 0 \\
+Complaint rate & <2/1000 & 0.8/1000 \\
+\bottomrule
+\end{tabular}
+
+\vspace{1em}
+
+The decision was to proceed to Phase 2.
+
+Phase 2 results at 25\% of customers showed metrics remaining stable. One near-miss occurred when a customer attempted to send to a new payee, which was correctly blocked. Vulnerability detection triggered 12 times, with 11 confirmed as appropriate.
+
+The decision was to proceed to Phase 3 for full rollout.
+
+\subsection{Stage 9: Steady-State Monitoring}
+
+From Week 17 onwards, full production monitoring was established. The monitoring dashboard provided real-time quality metrics, daily summary reports, weekly trend analysis, and monthly Risk Committee reporting.
+
+\begin{tabular}{lll}
+\toprule
+\textbf{Metric} & \textbf{Threshold} & \textbf{Reporting} \\
+\midrule
+Payment accuracy & 100\% & Real-time alert \\
+Customer satisfaction & >4.0 & Daily \\
+Escalation rate & 15-35\% & Daily \\
+Safety blocks & <0.5\% & Real-time alert \\
+Error rate & <1\% & Real-time alert \\
+Cost per interaction & <\pounds 0.50 & Daily \\
+\bottomrule
+\end{tabular}
+
+\section{Governance Lessons}
+
+\subsection{What Worked Well}
+
+\begin{tabular}{p{0.40\textwidth}p{0.52\textwidth}}
+\toprule
+\textbf{Success Factor} & \textbf{Impact} \\
+\midrule
+Early governance engagement & Risk and Compliance involved from Week 2; no late surprises \\
+Clear tier classification & Expectations set early; appropriate rigour applied \\
+Proportionate controls & Controls matched risk; did not over-engineer \\
+Phased rollout & Issues detected early; confidence built progressively \\
+Evidence from design & Monitoring and logging designed in; no retrofitting \\
+Cross-functional collaboration & Business, Technology, Risk, Compliance worked together \\
+\bottomrule
+\end{tabular}
+
+\subsection{What Could Have Been Better}
+
+\begin{tabular}{p{0.40\textwidth}p{0.52\textwidth}}
+\toprule
+\textbf{Challenge} & \textbf{Lesson} \\
+\midrule
+Vulnerability detection gap & Should have included more subtle scenarios in initial testing \\
+Timeline pressure & Business initially wanted faster deployment; governance timeline was necessary \\
+Contractual negotiation & LLM provider contract took longer than expected \\
+\bottomrule
+\end{tabular}
+
+\subsection{Six-Month Results (Illustrative)}
+
+\begin{tabular}{ll}
+\toprule
+\textbf{Metric} & \textbf{Result} \\
+\midrule
+Cost savings & \pounds 3.8M annualised (vs \pounds 4.2M projected) \\
+Customer satisfaction & 4.2 average (comparable to human channel) \\
+Payment accuracy & 100\% \\
+Safety incidents & 0 \\
+Regulatory queries & 0 \\
+Complaints & 0.6 per 1,000 (better than target) \\
+\bottomrule
+\end{tabular}
+
+\section{Key Takeaways}
+
+Seven lessons emerge from this case study.
+
+\begin{enumerate}
+\item Engage governance early (Week 2, not Week 12) to avoid late surprises and rework.
+\item Tier classification sets expectations; getting it right early ensures appropriate rigour throughout.
+\item Consumer Duty assessment should drive design, not just serve as compliance checking.
+\item Independent validation adds value; it found the vulnerability gap that internal testing missed.
+\item Phased rollout provides confidence and catches issues before they affect all customers.
+\item Evidence generation must be designed in from the start, not retrofitted later.
+\item Cross-functional collaboration is essential; this is not just a technology project.
+\end{enumerate}
+
+\section{Questions for Reflection}
+
+\subsection{For Your Board}
+
+Do your AI agent governance processes follow a similarly structured approach? Would you catch the issues that were caught here? Is your governance timeline realistic for the risks involved?
+
+\subsection{For Your Risk Function}
+
+Do you have a tiering framework that would classify this appropriately? Would your validation process have found the vulnerability detection gap? Is your risk assessment sufficiently detailed?
+
+\subsection{For Your Compliance Function}
+
+Would you have mapped Consumer Duty requirements as thoroughly? How would you assess vulnerable customer handling? Is your DPIA process integrated with AI governance?
+
+\subsection{For Your Technology Teams}
+
+Are governance requirements clear enough to implement against? Is control specification detailed enough? Is evidence generation built into your architecture?
+
+\section{Further Reading}
+
+\begin{tabular}{ll}
+\toprule
+\textbf{Topic} & \textbf{Where to Find It} \\
+\midrule
+Model risk validation & Chapter 4 \\
+Consumer Duty framework & Chapter 8 \\
+Control framework & Chapter 9 \\
+Technical architecture & Part B \\
+Implementation details & Part C \\
+\bottomrule
+\end{tabular}
+
+\vspace{1em}
+\emph{Next: Chapter 13 -- Case Study: Governing a KYC Agent}

@@ -1,0 +1,31 @@
+chapter: C3
+book: c
+volume: uk
+title: "Spring Boot Starters for AI Agents"
+law_as_at: 2026-12-16
+status: unverified
+sources:
+  - id: fca-ps21-3
+    title: "FCA PS21/3 Building operational resilience"
+    url: https://www.fca.org.uk/publications/policy-statements/ps21-3-building-operational-resilience
+    version: "March 2021; transition ended 31 March 2025"
+  - id: pra-ps6-21
+    title: "PRA PS6/21 Operational resilience: Impact tolerances for important business services"
+    url: https://www.bankofengland.co.uk/prudential-regulation/publication/2021/march/operational-resilience-impact-tolerances-for-important-business-services
+    version: "March 2021"
+  - id: langchain4j-spring
+    title: "LangChain4j Spring Boot integration"
+    url: https://docs.langchain4j.dev/tutorials/spring-boot-integration
+    version: "LangChain4j 1.x"
+  - id: spring-boot-support
+    title: "Spring Boot project page and support schedule"
+    url: https://spring.io/projects/spring-boot
+    version: "as at December 2026"
+claims_to_check:
+  - "Open-source support for Spring Boot 3.5 ended on 30 June 2026 and Spring Boot 4.x is the current line"
+  - "LangChain4j 1.0 renamed ChatLanguageModel to ChatModel, generate(...) to chat(...), and the AiServices builder method to chatModel(...)"
+  - "LangChain4j 1.x Spring Boot property prefixes are langchain4j.open-ai.chat-model.*, langchain4j.anthropic.chat-model.* and langchain4j.ollama.chat-model.*"
+  - "PRA (SS1/21, PS6/21) and FCA (PS21/3, SYSC 15A) operational resilience rules require important business services, impact tolerances and the ability to remain within them in severe but plausible scenarios, and do not prescribe specific technical controls"
+  - "The FCA operational resilience transition period ended on 31 March 2025"
+verified_by: []
+open_issues: [97]

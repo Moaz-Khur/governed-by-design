@@ -1,0 +1,41 @@
+chapter: C21
+book: c
+volume: uk
+title: "Building a Payment Agent"
+law_as_at: 2026-12-16
+status: unverified
+sources:
+  - id: psr-app-scams
+    title: "PSR APP scams reimbursement requirement"
+    url: https://www.psr.org.uk/our-work/app-scams/
+    version: "In force from 7 October 2024; PS25/5 consolidated policy statement May 2025"
+  - id: psr-ps25-5
+    title: "PSR PS25/5 APP scams reimbursement requirement: consolidated policy statement"
+    url: https://www.psr.org.uk/media/rhelv4op/ps25-5-app-scams-reimbursement-consolidated-policy-statement-may-2025.pdf
+    version: "May 2025"
+  - id: ofsi
+    title: "Office of Financial Sanctions Implementation (HM Treasury)"
+    url: https://www.gov.uk/government/organisations/office-of-financial-sanctions-implementation
+    version: "As at December 2026"
+  - id: samla-2018
+    title: "Sanctions and Anti-Money Laundering Act 2018"
+    url: https://www.legislation.gov.uk/ukpga/2018/13/contents
+    version: "As amended"
+  - id: langchain4j-ai-services
+    title: "LangChain4j AI Services documentation"
+    url: https://docs.langchain4j.dev/tutorials/ai-services
+    version: "LangChain4j 1.x"
+  - id: opa-v1
+    title: "OPA: upgrading to Rego v1"
+    url: https://www.openpolicyagent.org/docs/v0-upgrade
+    version: "OPA 1.x"
+claims_to_check:
+  - "APP fraud reimbursement applies to Faster Payments and CHAPS from 7 October 2024 with a maximum of £85,000 per claim"
+  - "Status of the transfer of the PSR's functions to the FCA as at December 2026, and which body administers the reimbursement regime"
+  - "Whether the £85,000 cap has been or is being revised following the PSR's 2026 review"
+  - "No UK rule sets a single amount above which an agent must seek step-up verification; transaction limits are firm risk-appetite choices"
+  - "LangChain4j 1.x uses ChatModel and AiServices.builder(...).chatModel(...); @AiService lives in the LangChain4j Spring Boot starter"
+  - "Spring Boot 3.5 open-source support ended in June 2026 and the LangChain4j Spring Boot starter still targets 3.5"
+  - "Rego listing compiles under OPA 1.x and matches code/book-c/policies/payment/limits.rego"
+verified_by: []
+open_issues: [115]

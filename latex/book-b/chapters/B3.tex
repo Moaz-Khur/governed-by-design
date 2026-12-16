@@ -1,0 +1,162 @@
+\chapter{Governance as Architecture Constraint}\label{ch:3}
+
+\section{Key Decisions}
+
+This chapter addresses the fundamental relationship between governance and architecture. How do governance requirements shape architecture? What must be implemented architecturally rather than procedurally? How can you make controls impossible to bypass? And how can you generate evidence automatically rather than manually?
+
+\begin{keypoint}
+Governance requirements are not features to add later: they are constraints that shape architecture from day one. Architecture that embeds governance succeeds; retrofitting governance fails.
+\end{keypoint}
+
+\section{The Governance-Architecture Relationship}
+
+\subsection{Why Governance Must Be Architectural}
+
+The distinction between procedural and architectural controls is fundamental:
+
+\begin{tabular}{p{0.22\textwidth}p{0.35\textwidth}p{0.33\textwidth}}
+\toprule
+\textbf{Aspect} & \textbf{Procedural Controls} & \textbf{Architectural Controls} \\
+\midrule
+Enforcement & People follow processes & System design enforces \\
+Bypass risk & Can be bypassed/forgotten & Cannot be circumvented \\
+Evidence & Manual capture required & Generated automatically \\
+Audit & Requires reconstruction & Built-in trails \\
+Scaling & Linear with volume & Scales with system \\
+\bottomrule
+\end{tabular}
+
+\begin{warning}
+Controls that can be bypassed will eventually be bypassed: through error, time pressure, or deliberate intent. In regulated environments, architectural controls are the only reliable option.
+\end{warning}
+
+\subsection{Translating Governance to Architecture}
+
+Every governance requirement has an architectural implementation:
+
+\begin{tabular}{p{0.35\textwidth}p{0.55\textwidth}}
+\toprule
+\textbf{Governance Requirement} & \textbf{Architectural Implementation} \\
+\midrule
+Auditable decisions & Logging all decisions with inputs, outputs, context \\
+Human oversight (high-stakes) & Workflow routing, approval queues \\
+Kill switch capability & Feature flags, circuit breakers, admin controls \\
+Data minimisation & PII filtering before LLM, data masking \\
+Explainable decisions & Capture of inputs, retrieved context, tool calls and policy decisions \\
+Proportionate governance & Tiered processing pipelines \\
+\bottomrule
+\end{tabular}
+
+A note on explainability. Some model providers expose the model's intermediate reasoning, some summarise it and some withhold it, and research has shown that stated reasoning is not always a faithful account of how a model reached its output. Do not make the audit trail depend on it. The durable evidence is what the platform itself controls: the exact inputs, the context retrieved, the tools called with their arguments and results, the policy decisions, and the output. Capture reasoning text as supplementary evidence where it is available.
+
+\begin{regulatoryref}
+\textbf{Control objective:} the firm can show, for any AI-assisted interaction, which controls applied and that they operated, without relying on people having followed a procedure.
+
+\textbf{UK mapping:} the UK regulators have not made AI-specific rules for banks; they apply the existing framework. The FCA has said so in its AI Update.\footnote{FCA, \emph{AI Update}, April 2024: \url{https://www.fca.org.uk/publication/corporate/ai-update.pdf}.} The relevant requirements include the general organisational requirement in SYSC 4.1.1R to have robust governance arrangements, effective risk-management processes and internal control mechanisms;\footnote{FCA Handbook, SYSC 4.1: \url{https://www.handbook.fca.org.uk/handbook/SYSC/4/1.html}.} the accountability of named Senior Managers under the Senior Managers and Certification Regime; and, where the AI component is a model in scope, the PRA's model risk management principles in SS1/23 (see Part A). Architectural controls are not mandated as such, but they are the most reliable way to produce the evidence these requirements imply.
+\end{regulatoryref}
+
+\section{Architectural Patterns for Governance}
+
+\subsection{Pattern 1: Policy Enforcement Layer}
+
+The policy enforcement layer ensures that policies are consistently enforced across all requests. Requests pass through input policy checks before processing, and outputs pass through output policy checks before delivery. Both checks reference a policy engine that evaluates against a policy store containing declarative rules.
+
+When policy violations are detected, the system can block the request entirely, modify it to comply, or escalate it for human review. When policies pass, processing proceeds with logging of the policy evaluation.
+
+Four key design elements make this pattern effective. Policies are defined declaratively rather than embedded in code, enabling changes without software deployment. Policy checks occur at both ingress and egress, catching violations in inputs and outputs. Policy violations trigger defined responses rather than undefined behaviour. And policy changes can be made without code deployment, enabling rapid response to emerging concerns.
+
+\subsection{Pattern 2: Mandatory Audit Trail}
+
+The mandatory audit trail ensures complete reconstruction of any interaction is possible. Every processing step emits audit records to an immutable audit store. Logging is not optional: it is built into every component at the architectural level.
+
+Each audit record includes a trace ID that links all steps of a single interaction, a timestamp, the component that generated the record, sanitised input, sanitised output, the basis for any decisions made, and the policy checks that were applied. Trace IDs correlate all steps, enabling reconstruction of complete interaction flows. Logs are append-only and tamper-evident, for example by hash-chaining records or writing them to write-once storage, so that any alteration can be detected. Retention policies are enforced automatically rather than relying on manual processes.
+
+\begin{regulatoryref}
+\textbf{Jurisdiction note.} Some regimes turn audit logging from good practice into a legal requirement with a defined content. The EU AI Act requires high-risk AI systems to allow automatic recording of events over their lifetime (Article 12) and requires deployers to keep the logs under their control for at least six months unless other law says otherwise (Article 26(6)).\footnote{Regulation (EU) 2024/1689 (AI Act): \url{https://eur-lex.europa.eu/eli/reg/2024/1689/oj}.} Credit-scoring of natural persons is listed as high-risk in Annex III. The application date of the Annex III obligations was the subject of postponement legislation in 2026; check the current date before planning. An architecture that already produces the audit trail described here needs little change, but retention and log content should be mapped to the Act in the EU volume.
+\end{regulatoryref}
+
+\subsection{Pattern 3: Tiered Processing Pipeline}
+
+The tiered processing pipeline enables proportionate governance based on risk. A classifier examines each incoming request and routes it to the appropriate tier.
+
+Tier 3, the standard pipeline, handles low-risk requests with normal processing and standard controls. Tier 2, the enhanced pipeline, adds additional validation and may route certain decisions to senior review queues. Tier 1, the full pipeline, provides complete validation, requires human approval for certain actions, and applies enhanced monitoring throughout.
+
+Classification triggers include transaction value, customer type (retail, professional, or vulnerable), query sensitivity, detected risk indicators, and explicit escalation requests from customers.
+
+\subsection{Pattern 4: Kill Switch Architecture}
+
+The control objective is an independent means of stopping or narrowing the AI service that the business can operate quickly enough to keep the service it supports within its tolerance for disruption. Chapter~\ref{ch:8} maps this to the UK operational resilience rules. The kill switch architecture provides immediate suspension capability. A feature flag service receives kill switch commands from an admin console, API calls, or monitoring automation. All request processing checks the flag service before proceeding.
+
+If the kill switch is engaged, requests route to fallback handling. Fallback options include routing to human agents, returning static responses, or indicating service unavailability. The choice depends on the reason for the kill switch and the nature of the service.
+
+Critically, the kill switch must not depend on the AI system functioning, the LLM provider being available, or code deployment. If any of these dependencies existed, the kill switch would fail precisely when it was most needed.
+
+Kill switches operate at multiple levels. Global switches disable all AI agents. Agent-specific switches disable individual agents. Feature-specific switches disable particular capabilities within agents. Customer-specific switches disable AI for specific customers, useful when individual issues are identified.
+
+\section{Making Controls Unskippable}
+
+\subsection{Architectural Principles}
+
+Five principles ensure controls cannot be bypassed. The no-bypass-path principle requires that all requests pass through the policy layer: there is no alternative route. The default-deny principle blocks unclassified requests rather than permitting them. The fail-closed principle ensures that on error, the system denies rather than permits. The separation-of-concerns principle separates policy evaluation from policy definition, preventing those who evaluate from changing the rules. The independent-monitoring principle ensures monitoring cannot be disabled by the main system.
+
+\subsection{Anti-Bypass Patterns}
+
+Specific bypass risks require specific countermeasures. The risk of direct API calls to the LLM is countered by network segmentation that ensures LLM access is only possible through the platform. The risk of debug or test modes bypassing controls is countered by ensuring no unenforced modes exist in production. The risk of configuration overrides is countered by requiring approval and audit for policy changes. The risk of emergency bypass is countered by ensuring emergency procedures are logged, reviewed, and time-limited.
+
+\section{Evidence Generation}
+
+\subsection{Automated Evidence Architecture}
+
+Evidence generation should be automatic rather than manual. Processing components emit structured event logs that flow through a log pipeline to log storage, accessible through a query interface. Metrics are exported through a metrics pipeline. Control results are captured in control logs. All these sources feed an evidence generation service that produces compliance reports.
+
+This architecture ensures evidence is contemporaneous (captured at the time of the event), comprehensive (all events are captured), consistent (the same format is used throughout), and tamper-evident (modifications would be detectable).
+
+\subsection{Evidence Types}
+
+Different evidence types serve different governance purposes. Interaction logs provide automatic logging of all inputs and outputs. Decision records provide structured capture of the basis for each decision. Control effectiveness metrics come from policy enforcement. Quality metrics come from automated sampling and scoring. Incident records come from automated incident detection and logging.
+
+Each type is generated automatically, ensuring evidence exists regardless of whether anyone remembers to create it manually.
+
+\section{Key Takeaways}
+
+Seven points summarise this chapter.
+
+First, governance controls must be architectural, not just procedural. Procedural controls that can be bypassed will be bypassed.
+
+Second, policies should be declarative and evaluated at enforcement points. This enables change without deployment and ensures consistency.
+
+Third, audit trails must be built into every component, not bolted on after the fact. Retrofit is expensive and incomplete.
+
+Fourth, tiered pipelines enable proportionate governance. Not every request needs the same level of scrutiny.
+
+Fifth, kill switches must be independent of the systems they control. Dependency on the failing system defeats the purpose.
+
+Sixth, controls should have no bypass paths in normal operation. Every alternative route is a governance gap.
+
+Seventh, evidence generation should be automated and continuous. Manual evidence generation is unreliable and expensive.
+
+\section{Questions for Review}
+
+\subsection{For Architecture Review}
+
+When reviewing architecture against governance requirements, assess whether governance controls can be bypassed through any path. Verify that evidence generation is automatic and complete. Confirm that the kill switch works even when the AI system is failing. Ensure that policies are declarative and their evaluation is auditable.
+
+\subsection{For Security Review}
+
+When reviewing security, verify that the policy enforcement layer itself is secure against manipulation. Confirm that audit logs cannot be tampered with. Ensure that kill switch controls are appropriately restricted to authorised personnel.
+
+\section{Further Reading}
+
+\begin{tabular}{ll}
+\toprule
+\textbf{Topic} & \textbf{Where to Find It} \\
+\midrule
+System architecture & Chapter 4 \\
+Policy enforcement & Chapter 5 \\
+Resilience architecture & Chapter 8 \\
+Implementation details & Part C \\
+\bottomrule
+\end{tabular}
+
+\vspace{1em}
+\emph{Next: Chapter 4 --- System Architecture Overview}

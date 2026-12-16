@@ -1,0 +1,229 @@
+\chapter{Declarative Pipeline DSL}\label{ch:4}
+
+\section{Why Declarative Pipelines?}\label{why-declarative-pipelines}
+
+Imperative code describes \textit{how} to do something. Declarative configuration describes \textit{what} should happen. For AI agent pipelines, the declarative approach offers significant advantages.
+
+Consider a typical request flow: validate input, sanitise for prompt injection, classify intent, check policies, assemble context, invoke the LLM, filter output, and log the interaction. You could implement this as a series of method calls in a controller. But this approach creates problems.
+
+\textbf{Rigidity}: Changing the pipeline requires code changes and deployment. Adding a new sanitisation rule means modifying code, testing, and releasing.
+
+\textbf{Opacity}: Understanding the pipeline requires reading code. Non-developers cannot easily review or audit the flow.
+
+\textbf{Inconsistency}: Different agents may implement pipelines differently. Shared steps get copied rather than reused.
+
+\textbf{Testing complexity}: Each pipeline variation needs its own integration tests. Combinatorial explosion makes comprehensive testing impractical.
+
+Declarative pipelines solve these problems. The pipeline is defined in configuration, typically YAML. The framework interprets the configuration and executes the steps. Changes to the pipeline require only configuration changes. The configuration serves as documentation. Shared steps are defined once and referenced by name.
+
+\begin{keypoint}
+Declarative pipelines separate \textit{what} from \textit{how}. The configuration declares what steps should execute and in what order. The framework handles execution. This separation enables non-developers to understand and modify pipelines while ensuring consistent execution.
+\end{keypoint}
+
+\section{Pipeline Structure}\label{pipeline-structure}
+
+A pipeline definition consists of three sections: input, processing, and output. Each section contains steps that execute in sequence.
+
+\subsection{Input Section}\label{input-section}
+
+The input section prepares requests for processing. Steps in this section validate, sanitise, and classify incoming messages.
+
+\textbf{Validation} confirms that the request is well-formed. Is the message present? Does it meet length requirements? Are required fields populated? Validation catches malformed requests before they consume resources.
+
+\textbf{Sanitisation} neutralises dangerous content. Prompt injection patterns are detected and handled: removed, escaped, or flagged for rejection. PII detection identifies personal information that may need masking before reaching the LLM.
+
+\textbf{Classification} determines intent. What is the customer trying to accomplish? Is this a balance query, a payment request, or something else? Classification drives routing decisions and determines which policies apply downstream.
+
+Each step can take one of several actions: \texttt{continue} passes the request to the next step, \texttt{block} rejects the request with an explanation, \texttt{flag} marks the request for special handling while allowing it to proceed, and \texttt{modify} transforms the request before continuing.
+
+\begin{warning}
+The order of input steps matters. Sanitisation should occur before classification: you want to classify the sanitised message, not the potentially malicious original. Design your pipeline with defence in depth, where each step assumes previous steps may have missed something.
+\end{warning}
+
+\subsection{Processing Section}\label{processing-section}
+
+The processing section handles the core AI interaction. It assembles context, invokes the LLM, and manages tool execution.
+
+\textbf{Context assembly} gathers information the LLM needs. Customer data provides personalisation. Account data enables balance queries and transaction history. Knowledge bases provide policy information and FAQs. The configuration specifies which sources to query and how to format the results.
+
+\textbf{LLM invocation} calls the language model with the assembled prompt. The configuration specifies the provider, model, temperature, and token limits. Multiple providers can be configured with fallback chains.
+
+\textbf{Tool execution} handles function calls from the LLM. When the LLM decides to call a tool, the framework executes it and returns the result. Some tools may require confirmation before execution. The configuration names those tools, and the amount above which a human must review an action comes from the jurisdiction profile rather than the pipeline file.
+
+\subsection{Output Section}\label{output-section}
+
+The output section validates and enriches responses before they reach customers.
+
+\textbf{Filtering} checks the response for problems. Did the LLM include inappropriate content? Does the response contain PII that should not be revealed? Filtering catches issues that slipped through input processing or were introduced by the LLM.
+
+\textbf{Enrichment} adds required elements to responses. Regulatory disclaimers may be required for certain topics. Links to further information may be helpful. Formatting may need standardisation.
+
+\begin{regulatoryref}
+FCA Principle 7 requires firms to communicate in a way that is clear, fair and not misleading, and the Consumer Duty's consumer understanding outcome (PRIN 2A.5) requires communications that meet retail customers' information needs and that they are likely to understand. Output filtering and enrichment give a systematic, testable place to apply these standards to agent responses. They do not by themselves show that customers understood; that needs outcome testing. See \url{https://www.handbook.fca.org.uk/handbook/PRIN/2A/}.
+\end{regulatoryref}
+
+\section{Pipeline Definition Example}\label{pipeline-definition-example}
+
+A complete pipeline definition brings these sections together:
+
+\begin{verbatim}
+# Fragment: illustrative, not compiled. The companion code builds the
+# same stages with a Java builder; see
+# code/book-c/java/src/main/java/com/bank/agent/pipeline/AgentPipeline.java
+pipeline:
+  id: payment-agent-v1
+  version: "1.0.0"
+
+  input:
+    - type: validation
+      config:
+        max-length: 2000
+        required-fields: [message]
+
+    - type: sanitisation
+      config:
+        patterns:
+          - name: prompt-injection
+            action: block
+          - name: pii
+            action: mask
+
+    - type: classification
+      config:
+        model: intent-classifier-v2
+        intents: [balance, payment, history, complaint, other]
+
+  processing:
+    context:
+      sources:
+        - type: customer-api
+          fields: [name, segment, preferences]
+        - type: account-api
+          fields: [accounts, balances]
+        - type: knowledge-base
+          collection: policies
+          max-results: 3
+
+    llm:
+      provider: ${LLM_PROVIDER}
+      model: ${LLM_MODEL}
+      temperature: 0.0
+      max-tokens: 1000
+
+    tools:
+      enabled: [get-balance, get-transactions]
+      confirmation-required: [execute-payment]
+      # Amount above which a human reviews the action. Read from the
+      # jurisdiction profile (config/jurisdictions/<id>.yaml), not set here.
+      human-review-threshold: ${jurisdiction.human_review.payment_amount_threshold}
+
+  output:
+    - type: filter
+      config:
+        block-on: [harmful, pii-leak]
+
+    - type: enrichment
+      config:
+        disclaimers: [financial-advice]
+        format: markdown
+\end{verbatim}
+
+This configuration is readable by non-developers. (The \texttt{\$\{...\}} placeholders are resolved from environment and jurisdiction configuration when the pipeline is loaded.) A compliance officer can review it and understand what checks are in place. A risk manager can see what policies apply. Changes can be reviewed in version control with clear diffs.
+
+\section{The Pipeline Executor}\label{the-pipeline-executor}
+
+A PipelineExecutor service interprets pipeline configurations and coordinates execution. The companion code does not include a YAML interpreter; it provides the underlying \texttt{AgentPipeline} builder, \texttt{PipelineStage} interface and \texttt{StageResult} type that such an executor would drive. It maintains a registry of step executors, each capable of handling a specific step type.
+
+When a request arrives, the executor loads the appropriate pipeline configuration. It then processes each section in order, passing a context object that accumulates state as processing progresses.
+
+\textbf{Input execution} runs each input step sequentially. If any step blocks, execution stops immediately and a blocked result is returned. Steps that modify the request update the context, and subsequent steps see the modified version.
+
+\textbf{Processing execution} retrieves context from configured sources, constructs the prompt, and invokes the LLM. If the LLM requests tool calls, the executor handles them and may invoke the LLM again with results.
+
+\textbf{Output execution} runs each output step against the LLM response. Steps can modify the response (adding disclaimers) or block it (if harmful content is detected). The final response is returned only if all output steps pass.
+
+\begin{keypoint}
+The executor treats the pipeline as a transaction. If any step fails, the entire pipeline fails. This ensures that responses only reach customers after passing all configured checks. There is no partial success: either all guards pass, or the request is rejected.
+\end{keypoint}
+
+\section{Custom Steps}\label{custom-steps}
+
+The framework provides built-in steps for common operations, but you will inevitably need custom logic. The step extension mechanism enables this without modifying framework code.
+
+To create a custom step, implement the \texttt{StepExecutor} interface. The interface requires two methods: \texttt{getType()} returns a unique identifier for your step type, and \texttt{execute()} performs the step logic.
+
+\begin{verbatim}
+// Fragment: illustrative, not compiled. Compare the PipelineStage interface
+// in code/book-c/java/src/main/java/com/bank/agent/pipeline/PipelineStage.java
+@Component
+public class FraudCheckStep implements StepExecutor {
+
+    @Override
+    public String getType() {
+        return "fraud-check";
+    }
+
+    @Override
+    public StepResult execute(StepConfig config, PipelineContext context) {
+        String customerId = context.getCustomerId();
+        BigDecimal amount = context.getAmount();
+
+        FraudScore score = fraudService.evaluate(customerId, amount);
+
+        if (score.isHighRisk()) {
+            return StepResult.blocked("Transaction flagged for review");
+        }
+
+        context.setAttribute("fraud-score", score.getValue());
+        return StepResult.proceed();   // 'continue' is a Java keyword
+    }
+}
+\end{verbatim}
+
+Register the step as a Spring component. The executor discovers it through dependency injection and adds it to the step registry. You can then reference it in pipeline configurations:
+
+\begin{verbatim}
+# Fragment: illustrative, not compiled.
+input:
+  - type: fraud-check
+    config:
+      threshold: 0.8
+      action-on-high-risk: block
+\end{verbatim}
+
+\begin{actionitem}
+Before creating custom steps, check whether built-in steps can meet your needs through configuration. Custom steps add maintenance burden and testing requirements. Create them only when the built-in capabilities are genuinely insufficient.
+\end{actionitem}
+
+\section{Configuration Management}\label{configuration-management}
+
+Pipeline configurations should be managed like code: version controlled, reviewed, and tested before deployment.
+
+\textbf{Version control}: Store configurations in Git alongside application code. Every change has an author, timestamp, and commit message explaining why.
+
+\textbf{Review process}: Pipeline changes affect security and compliance. Require reviews from appropriate stakeholders before merging.
+
+\textbf{Validation}: Validate configuration syntax and semantics before deployment. Does the YAML parse correctly? Do referenced steps exist? Are required fields present?
+
+\textbf{Testing}: Run the test suite against new configurations. Do existing tests still pass? Do new behaviours work as expected?
+
+\textbf{Hot reload}: The framework should support loading new configurations without restart. This enables rapid iteration in development and quick response to production issues.
+
+\begin{warning}
+Hot reload in production is powerful but dangerous. Implement appropriate controls, such as requiring approval before production reload, or limiting who can trigger it. A misconfigured pipeline could block all requests or allow dangerous ones through.
+\end{warning}
+
+\section{Pipeline Metrics}\label{pipeline-metrics}
+
+Instrument your pipelines to understand how they behave in production.
+
+Track \textbf{step timing} to identify bottlenecks. If one step consistently takes far longer than the others, you know where to optimise.
+
+Track \textbf{block rates} by step. High block rates in sanitisation might indicate attack attempts. High block rates in output filtering might indicate prompt engineering issues.
+
+Track \textbf{modification rates} for steps that transform requests. Are PII masking rules triggering frequently? This might indicate customers sharing more information than necessary.
+
+These metrics feed into dashboards and alerts. A sudden spike in sanitisation blocks might indicate an attack in progress. A gradual increase in output filtering blocks might indicate model drift.
+
+\vspace{1em}
+\emph{Next: Chapter 5, Policy Enforcement Implementation}

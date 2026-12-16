@@ -1,0 +1,78 @@
+# Agent platform alert rules
+# Reference: Book C, Chapter C19 (Monitoring Implementation)
+#
+# Metric names are the ones the companion code exports:
+#   Java (Micrometer):  llm_requests_total, agent_killswitch_global_active,
+#                       agent_killswitch_agents_count,
+#                       agent_security_injection_attempts_total,
+#                       resilience4j_circuitbreaker_state
+#   Python:             llm_requests_total, llm_request_duration_seconds,
+#                       agent_tool_decisions_total, injection_detections_total
+# Thresholds are illustrative starting points; set them from your own
+# baseline and service-level objectives.
+#
+#   promtool check rules monitoring/prometheus/rules/agent-alerts.yml
+
+groups:
+  - name: ai-agent-platform
+    rules:
+      - alert: LLMErrorRateHigh
+        expr: |
+          sum(rate(llm_requests_total{status!="success"}[5m]))
+            / sum(rate(llm_requests_total[5m])) > 0.05
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: LLM error or fallback rate above 5%
+          description: "{{ $value | humanizePercentage }} of LLM calls failed or fell back over 5 minutes"
+
+      - alert: LLMLatencyHigh
+        expr: |
+          histogram_quantile(0.95, sum by (le) (rate(llm_request_duration_seconds_bucket[5m]))) > 10
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: LLM p95 latency above 10 seconds
+          description: "p95 latency is {{ $value | humanizeDuration }}"
+
+      - alert: ToolCallDenialSpike
+        expr: |
+          sum(rate(agent_tool_decisions_total{effect="deny"}[10m]))
+            / sum(rate(agent_tool_decisions_total[10m])) > 0.2
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: Unusual share of agent tool calls refused by policy
+          description: "{{ $value | humanizePercentage }} of proposed tool calls were denied"
+
+      - alert: CircuitBreakerOpen
+        expr: resilience4j_circuitbreaker_state{state="open"} == 1
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: Circuit breaker open
+          description: "Circuit breaker {{ $labels.name }} is open"
+
+      - alert: KillSwitchActive
+        expr: max(agent_killswitch_global_active) == 1 or max(agent_killswitch_agents_count) > 0
+        for: 0m
+        labels:
+          severity: critical
+        annotations:
+          summary: A kill switch is engaged
+          description: "Global or per-agent kill switch is active; follow the C20 runbook"
+
+      - alert: InjectionAttemptsSpike
+        expr: |
+          sum(rate(agent_security_injection_attempts_total[10m]))
+            + sum(rate(injection_detections_total[10m])) > 0.5
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: Sustained prompt-injection pattern matches
+          description: "{{ $value }} matches per second over 10 minutes"

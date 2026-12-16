@@ -1,0 +1,37 @@
+chapter: C16
+book: c
+volume: uk
+title: "Observability Implementation"
+law_as_at: 2026-12-16
+status: unverified
+sources:
+  - id: otel-genai-semconv
+    title: "OpenTelemetry semantic conventions for generative AI"
+    url: https://github.com/open-telemetry/semantic-conventions-genai
+    version: "v0.1.0, 21 November 2026; status Development"
+  - id: fca-sysc-9
+    title: "FCA Handbook SYSC 9 Record-keeping"
+    url: https://www.handbook.fca.org.uk/handbook/SYSC/9/1.html
+    version: "as at December 2026"
+  - id: mlr-2017-reg-40
+    title: "The Money Laundering, Terrorist Financing and Transfer of Funds (Information on the Payer) Regulations 2017, regulation 40"
+    url: https://www.legislation.gov.uk/uksi/2017/692/regulation/40
+    version: "as amended, December 2026"
+  - id: ico-pseudonymisation
+    title: "ICO guidance on anonymisation and pseudonymisation"
+    url: https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/data-sharing/anonymisation/
+    version: "as at December 2026"
+  - id: regulus
+    title: "regulus (Esploro Group): EU/UK compliance plane for Google ADK"
+    url: https://github.com/esploro-group/regulus
+    version: "repository main branch"
+claims_to_check:
+  - "GenAI semantic conventions moved to the open-telemetry/semantic-conventions-genai repository; first release v0.1.0 on 21 November 2026; status Development"
+  - "Inference span name is '{gen_ai.operation.name} {gen_ai.request.model}', kind CLIENT; gen_ai.operation.name and gen_ai.provider.name are required; gen_ai.provider.name replaced gen_ai.system"
+  - "Tool execution span is named 'execute_tool {gen_ai.tool.name}' with gen_ai.tool.name and gen_ai.tool.call.id"
+  - "SYSC 9.1.1R wording ('orderly records ... sufficient to enable the FCA to monitor compliance') and which firm types it applies to"
+  - "MLR 2017 regulation 40 sets five years for CDD and transaction records, generally from the end of the business relationship"
+  - "Keyed hashes of customer identifiers are pseudonymised personal data under UK GDPR (Recital 26), not anonymous data"
+  - "The audit retention default of 2190 days in the Logback example is labelled as an example only, and the UK example value in code/book-c/config/jurisdictions/uk.yaml is consistent with it"
+verified_by: []
+open_issues: [110]

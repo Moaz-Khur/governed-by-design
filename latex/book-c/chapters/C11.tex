@@ -1,0 +1,237 @@
+\chapter{MCP and A2A Implementation}\label{ch:11}
+
+\section{Understanding MCP}\label{understanding-mcp}
+
+The Model Context Protocol (MCP) provides a standardised way to expose tools and resources to AI agents. Rather than each agent implementing its own tool integrations, MCP defines a common protocol that tools implement once and agents consume universally.
+
+Think of MCP as the USB of AI tooling. Before USB, every peripheral needed its own connector and driver. After USB, devices implement a standard interface and work with any compliant host. MCP aims to do the same for AI tools: implement the protocol once, and your tools work with any MCP-compliant agent.
+
+\begin{keypoint}
+MCP separates tool implementation from agent implementation. Tool developers focus on building capabilities. Agent developers focus on reasoning and orchestration. The protocol handles the interface between them.
+\end{keypoint}
+
+\section{MCP Server Implementation}\label{mcp-server-implementation}
+
+An MCP server exposes tools and resources through a standardised interface. Tools are actions the agent can invoke. Resources are data the agent can access.
+
+\subsection{Defining Tools}\label{defining-tools}
+
+Tools are functions that agents can call. Each tool has a name, description, and schema defining its parameters. The listing uses version 2 of the official MCP Python SDK (the \texttt{mcp} package on PyPI), in which the high-level server class is \texttt{MCPServer}; in version 1.x the same class was called \texttt{FastMCP} and lived in \texttt{mcp.server.fastmcp}. The SDK derives each tool's input schema from the type hints and its description from the docstring.
+
+\begin{verbatim}
+# Fragment; runnable version: code/book-c/python/mcp_server/banking_server.py
+from decimal import Decimal
+
+from mcp.server import MCPServer
+from mcp.server.mcpserver import Context
+from mcp.server.mcpserver.exceptions import ToolError
+
+from governance.jurisdiction import load_jurisdiction
+
+mcp = MCPServer("banking-tools")
+profile = load_jurisdiction()  # e.g. config/jurisdictions/uk.yaml
+
+
+@mcp.tool()
+async def get_account_balance(account_id: str, ctx: Context) -> str:
+    """Get the current balance for one of the customer's accounts."""
+    # Identity comes from the authenticated session, never from an
+    # argument the model fills in.
+    customer_id = current_customer_id(ctx)
+    if not await owns_account(customer_id, account_id):
+        raise ToolError("Access denied: you can only view your own accounts")
+
+    balance = await account_service.get_balance(account_id)
+    return (f"Account ****{account_id[-4:]}: "
+            f"{balance.amount:.2f} {profile.currency}")
+
+
+@mcp.tool()
+async def initiate_transfer(
+    from_account: str,
+    to_account: str,
+    amount: Decimal,
+    reference: str,
+    ctx: Context,
+) -> dict:
+    """Create a transfer. It is never executed without confirmation."""
+    customer_id = current_customer_id(ctx)
+    if not await owns_account(customer_id, from_account):
+        raise ToolError("Access denied")
+
+    # The threshold is jurisdiction configuration, not a constant
+    status = ("pending_approval"
+              if amount > profile.human_review_threshold
+              else "pending_confirmation")
+
+    payment_id = await payment_service.create_pending(
+        from_account, to_account, amount, reference, status=status)
+
+    return {"payment_id": payment_id, "status": status,
+            "amount": str(amount), "currency": profile.currency}
+\end{verbatim}
+
+Notice the security considerations. The customer's identity is resolved from the authenticated session, not taken from a tool argument: anything the model passes as an argument may have been influenced by a prompt injection. Access validation ensures customers can only act on their own accounts. Transfers are only ever created in a pending state; those above the human-review threshold in the jurisdiction profile wait for a person to approve them, and the rest wait for explicit customer confirmation. \texttt{current\_customer\_id}, \texttt{owns\_account} and the service objects are stand-ins for your own authentication and core-banking integrations.
+
+\subsection{Defining Resources}\label{defining-resources}
+
+Resources provide read-only access to data. Unlike tools, they do not perform actions:
+
+\begin{verbatim}
+# Fragment; runnable version: code/book-c/python/mcp_server/banking_server.py
+@mcp.resource("customer://{customer_id}/profile")
+async def customer_profile(customer_id: str) -> dict:
+    """Customer profile information (minimised)."""
+    profile = await customer_service.get_profile(customer_id)
+
+    return {
+        "segment": profile.segment,
+        "preferences": profile.communication_preferences,
+        # No name, full address or date of birth: the agent does not
+        # need them for the tasks this server supports.
+    }
+\end{verbatim}
+
+Resources are identified by URI templates. The client requests a resource by URI, and the server returns the data. A resource handler must apply the same authorisation as a tool: check that the authenticated caller is entitled to the \texttt{customer\_id} in the URI.
+
+\begin{warning}
+MCP tools execute with the server's permissions, not the agent's. A tool that accesses banking APIs can perform any operation those APIs allow. Authenticate the client at the transport layer (the MCP specification defines an OAuth-based authorisation framework for HTTP transports; see \url{https://modelcontextprotocol.io/specification}), and still implement authorisation checks within every tool.
+\end{warning}
+
+A policy gate in front of the MCP server is a useful second line: it evaluates every tool call against deterministic policy and records the decision before the call reaches the bank's systems. Esploro's open-source closegate (\url{https://github.com/esploro-group/closegate}) is one implementation of this pattern for finance agents using MCP; the policy approach itself is described in Chapter~5.
+
+\section{Tool Registry}\label{tool-registry}
+
+On the Java platform side, a tool registry manages available tools and their metadata:
+
+\begin{verbatim}
+// Fragment: illustrative, not compiled.
+@Service
+public class ToolRegistry {
+    private final Map<String, ToolDefinition> tools = new ConcurrentHashMap<>();
+
+    @PostConstruct
+    public void loadTools() {
+        // Load from configuration
+        toolConfigs.forEach(config -> {
+            ToolDefinition tool = ToolDefinition.builder()
+                .name(config.getName())
+                .description(config.getDescription())
+                .inputSchema(config.getSchema())
+                .requiresConfirmation(config.isConfirmationRequired())
+                .policies(config.getPolicies())
+                .build();
+
+            tools.put(tool.getName(), tool);
+        });
+    }
+
+    public Optional<ToolDefinition> getTool(String name) {
+        return Optional.ofNullable(tools.get(name));
+    }
+
+    public List<ToolDefinition> getToolsForAgent(String agentId) {
+        Set<String> enabledTools = agentConfig.getEnabledTools(agentId);
+        return tools.values().stream()
+            .filter(t -> enabledTools.contains(t.getName()))
+            .collect(toList());
+    }
+}
+\end{verbatim}
+
+The registry enables filtering tools by agent. A payment agent might have payment tools enabled, while a support agent might only have read-only tools.
+
+\begin{keypoint}
+Tool availability should be agent-specific. Not every agent needs every tool. Restricting tools reduces the attack surface and prevents the LLM from attempting inappropriate operations.
+\end{keypoint}
+
+\section{Agent-to-Agent Communication}\label{agent-to-agent-communication}
+
+Complex workflows often require multiple specialised agents working together. A customer service agent might delegate fraud detection to a fraud analysis agent, or KYC verification to a KYC agent.
+
+The Agent2Agent (A2A) protocol (\url{https://a2a-protocol.org}), now hosted by the Linux Foundation, standardises how agents discover each other (through published ``agent cards'') and exchange tasks over HTTP. Where both agents run inside your own platform, an internal service call, as below, is simpler and easier to audit. Use A2A when agents are built by different teams or vendors and need a common contract. Either way, the controls in this section apply.
+
+\subsection{The Agent Coordinator}\label{the-agent-coordinator}
+
+\begin{verbatim}
+// Fragment: illustrative, not compiled.
+@Service
+public class AgentCoordinator {
+    private final Map<String, AgentClient> agents;
+    private final Tracer tracer;
+
+    public AgentResponse delegate(
+        String targetAgent,
+        AgentRequest request
+    ) {
+        AgentClient client = agents.get(targetAgent);
+        if (client == null) {
+            throw new AgentNotFoundException(targetAgent);
+        }
+
+        // Propagate trace context
+        Span span = tracer.spanBuilder("agent.delegate")
+            .setAttribute("target.agent", targetAgent)
+            .startSpan();
+
+        try (Scope scope = span.makeCurrent()) {
+            return client.process(request);
+        } catch (Exception e) {
+            span.recordException(e);
+            span.setStatus(StatusCode.ERROR);
+            throw new DelegationFailedException(targetAgent, e);
+        } finally {
+            span.end();
+        }
+    }
+}
+\end{verbatim}
+
+Trace context propagation is crucial. When Agent A delegates to Agent B, the trace should show the complete flow. Without this, debugging multi-agent interactions becomes extremely difficult.
+
+\subsection{Delegation Patterns}\label{delegation-patterns}
+
+Several patterns emerge in agent-to-agent communication:
+
+\textbf{Specialist delegation}: Route specific query types to specialist agents. A payment agent delegates fraud scoring to a fraud specialist that has access to transaction patterns and risk models.
+
+\textbf{Hierarchical escalation}: Lower-tier agents escalate to higher-tier agents when they cannot handle a request. A general inquiry agent escalates complex complaints to a complaints specialist.
+
+\textbf{Collaborative processing}: Multiple agents contribute to a single response. A financial planning agent might consult mortgage, investment, and pension agents to assemble comprehensive advice.
+
+\begin{regulatoryref}
+When agents delegate to each other, the audit trail must capture the complete flow. Regulators may ask: ``Why did the system make this decision?'' The answer might involve multiple agents, and you need evidence of each agent's contribution.
+\end{regulatoryref}
+
+\section{Security Considerations}\label{security-considerations-mcp}
+
+MCP and A2A communication introduce security challenges:
+
+\textbf{Authentication}: Agents must authenticate to each other. Use mutual TLS or signed tokens. Never trust unauthenticated requests between agents.
+
+\textbf{Authorisation}: Just because Agent A can call a tool does not mean Agent A can delegate that capability to Agent B. Implement authorisation at the delegation layer.
+
+\textbf{Input validation}: Agents must validate inputs from other agents just as rigorously as inputs from users. A compromised agent could attempt to exploit other agents.
+
+\textbf{Rate limiting}: Apply rate limits to inter-agent communication to prevent runaway delegation loops or resource exhaustion.
+
+\begin{warning}
+Agent-to-agent communication creates trust relationships. If Agent A trusts Agent B's fraud assessments, and Agent B is compromised, Agent A makes decisions based on malicious data. Map your trust relationships and implement appropriate verification.
+\end{warning}
+
+\section{Testing A2A Flows}\label{testing-a2a-flows}
+
+Multi-agent flows require specific testing approaches:
+
+\textbf{Contract testing}: Verify that agents implement expected interfaces. When Agent A depends on Agent B's response format, contract tests catch format changes before they break production.
+
+\textbf{Integration testing}: Test complete flows with real agent instances. Mock external dependencies but use real agent implementations.
+
+\textbf{Chaos testing}: Introduce failures in delegation paths. What happens when the fraud agent is unavailable? Does the payment agent fail safely?
+
+\begin{actionitem}
+Document your agent topology before building it. Which agents exist? What can each agent do? Which agents delegate to which? This documentation becomes essential for security review and incident response.
+\end{actionitem}
+
+\vspace{1em}
+\emph{Next: Chapter 12, Model Routing Implementation}

@@ -1,0 +1,215 @@
+\chapter{Observability and Audit Evidence}\label{ch:10}
+
+\section{Executive Summary}
+
+\begin{quote}
+\textbf{In 60 seconds:} Regulators expect firms to demonstrate that AI agents operate correctly, not just assert it. Observability means comprehensive visibility into AI agent operation: what went in, what came out, what decisions were made, what controls activated. Audit evidence means records sufficient to reconstruct AI agent behaviour and demonstrate compliance. This is not merely logging: it is structured, queryable, retained records that can answer questions from supervisors, auditors, and complaint handlers. Every AI agent interaction should be traceable, every decision should be explainable from records, and every control should generate evidence of its operation.
+\end{quote}
+
+\begin{actionitem}
+When a regulator asks about your AI agents, you need to answer with data, not assertions. You should be able to present outcomes you measured, demonstrate how controls work with evidence, and provide sample interactions for review. If you cannot do this, your governance framework lacks credibility.
+\end{actionitem}
+
+\section{The Evidence Imperative}
+
+\subsection{Why Evidence Matters}
+
+Governance frameworks are only credible if supported by evidence. Different stakeholders require different types of evidence.
+
+Regulators need evidence to demonstrate compliance with regulatory requirements. Internal Audit needs evidence to verify control effectiveness. Risk functions need evidence to monitor risk metrics and trends. Compliance needs evidence to show Consumer Duty outcomes and fair treatment. Complaint handlers need evidence to reconstruct what happened for customer complaints. Legal needs evidence to support defence if disputes arise. Operations needs evidence to diagnose issues and improve performance.
+
+\subsection{The Regulator's Question}
+
+When a regulator asks about your AI agents, they will want to see evidence. The question might be: ``Show me how you know this AI agent is treating customers fairly.''
+
+You need to answer with data, not assertions. You should be able to present the outcomes you measured, explain how you detected and addressed issues, demonstrate the controls and provide evidence they work, and provide a sample interaction for review. If you cannot do this, your governance framework lacks credibility regardless of how well-designed it appears on paper.
+
+\section{Observability Architecture}
+
+\subsection{What to Observe}
+
+Comprehensive observability covers multiple levels of AI agent operation.
+
+At the interaction level, you should capture customer input in full text, AI agent response in full text, timestamp and duration, customer identifier, and session or conversation context.
+
+At the processing level, you should capture the prompt constructed and sent to the LLM, the raw and processed LLM response, context retrieved including what information was used, tools and functions invoked, and processing steps completed.
+
+At the decision level, you should capture decisions made, decision inputs and rationale, human involvement if any, actions taken, and outcomes resulting.
+
+At the control level, you should capture input controls activated including blocks and sanitisation, output controls activated including filters and modifications, policy checks performed with results, escalations triggered, and circuit breaker or kill switch activations.
+
+At the system level, you should capture performance metrics including latency and throughput, error events, LLM provider interactions, resource utilisation, and cost metrics.
+
+\subsection{Structured Logging}
+
+Logs should be structured for query and analysis, not unstructured text. A well-structured interaction log should include the interaction identifier, timestamp, customer identifier (hashed or encrypted for privacy), session identifier, agent identifier, input details including text, channel, and metadata, processing details including prompt template used, context retrieved, tools invoked, LLM model, and LLM latency, output details including response text, confidence score, and response type, control details including whether input was sanitised, whether output was filtered, policy check results, and whether escalation was triggered, and outcome details including whether the customer goal was achieved and whether follow-up is required.
+
+\subsection{Tracing}
+
+Distributed tracing connects related events across the processing chain. A trace ID provides a unique identifier for the end-to-end interaction. A span ID identifies each processing step. Parent span links show steps in sequence. Timing captures start and duration of each step. Metadata captures relevant attributes for each step.
+
+Tracing enables reconstructing full interaction flows, identifying where delays occurred, understanding control activation sequences, and debugging complex multi-step interactions.
+
+\section{Audit Evidence Requirements}
+
+\subsection{What Auditors Need}
+
+Auditors ask specific questions that require specific evidence. When asked whether AI agents are in the model inventory, evidence required is an inventory extract showing AI agents. When asked whether controls are implemented, evidence required is control specifications and implementation documentation. When asked whether controls are effective, evidence required is test results, monitoring data, and sample reviews. When asked whether customers are treated fairly, evidence required is outcome data, complaint analysis, and sample reviews. When asked whether monitoring is adequate, evidence required is monitoring configuration, alert history, and response records. When asked to explain AI decisions, evidence required is interaction logs, decision records, and context retrieval records.
+
+\subsection{Evidence Hierarchy}
+
+Different types of evidence carry different weight. Automated evidence generated by systems is strongest because it is contemporaneous and, if stored immutably, hard to alter after the fact. Contemporaneous records created at the time of events are strong evidence. Testing evidence with documented test results and dates is also strong. Sample reviews providing documented assessment of sampled interactions are moderate evidence. Self-assessment through statements of compliance is weaker evidence. After-the-fact reconstruction through analysis done after an issue occurred is weakest because it cannot demonstrate what was known or done at the time.
+
+The principle is clear: generate automated, contemporaneous evidence wherever possible.
+
+\subsection{Audit Trail Completeness}
+
+For any AI agent interaction, you should be able to answer key questions from your records. Who was the customer? The interaction log contains the customer ID. What did they ask? The interaction log contains the input text. What information did the AI agent use? The processing log shows context retrieved. What did the AI agent respond? The interaction log contains the output text. Were any controls activated? The control log shows activations. Was the response appropriate? Quality metrics and sample reviews provide assessment. What was the outcome? Outcome tracking and follow-up data show results.
+
+If you cannot answer these questions for a randomly selected interaction, your audit trail is incomplete.
+
+\section{Regulatory Reporting}
+
+\subsection{Management Information}
+
+Regular management information should cover AI agent operations at appropriate frequencies. An AI agent dashboard showing key metrics for all agents should be available in real-time. A performance summary showing throughput, accuracy, and latency trends should be produced daily or weekly. A quality report showing customer satisfaction and complaint rates should be produced weekly. A control report showing control activations, escalations, and incidents should be produced weekly. A risk report showing risk metrics, threshold breaches, and emerging issues should be produced monthly. A board report summarising position, key issues, and actions should be produced quarterly.
+
+\subsection{Metrics for Governance}
+
+Governance-relevant metrics span multiple categories. Volume metrics include interactions by agent, by channel, and trends over time. Performance metrics include latency, throughput, and availability. Quality metrics include sampled accuracy, customer satisfaction, and first-contact resolution. Safety metrics include blocked outputs, escalations, complaints, and incidents. Control metrics include control activations and policy violations prevented. Cost metrics include cost per interaction, total cost, and trends.
+
+\subsection{Regulatory Submissions}
+
+Be prepared to provide regulators with AI agent inventory and classification, governance framework documentation, sample interaction logs appropriately anonymised, outcome data and analysis, incident reports and remediation, and control testing evidence.
+
+\section{Evidence Retention}
+
+\subsection{Retention Requirements}
+
+There is no single UK retention period for AI agent records. The period for each record type should be derived from the rules that apply to the underlying activity and documented. Relevant drivers include SYSC 9 (general record-keeping), activity-specific conduct rules, the Money Laundering Regulations 2017 (generally five years for customer due diligence and transaction records after the relationship ends), the time limits for complaints to the Financial Ombudsman Service, and the six-year limitation period for most contract and tort claims under the Limitation Act 1980. Against these sits the UK GDPR storage limitation principle.
+
+An illustrative schedule, to be validated by the firm's legal and records teams, might be: customer interaction logs and decision records for six to seven years; control logs for three to five years; performance metrics for one to three years; incident records for six to seven years. These figures are not regulatory requirements.
+
+\subsection{Retention Implementation}
+
+Evidence retention must satisfy several requirements. Immutability ensures logs cannot be modified after creation. Completeness ensures no gaps in logging. Accessibility ensures records can be retrieved and queried. Security protects records from unauthorised access. And automated deletion removes records after the retention period expires.
+
+\subsection{Privacy Considerations}
+
+Retention requirements must be balanced with data protection principles. Retain only the minimum necessary personal data. Apply pseudonymisation where possible. Enable deletion requests subject to regulatory retention exceptions. And document the justification for retention periods.
+
+\section{Explainability}
+
+\subsection{What Explainability Means}
+
+Explainability is the ability to explain why an AI agent produced a particular output. Different levels can be explained with varying completeness.
+
+At the input level, you can explain what the customer asked. At the context level, you can explain what information the AI agent retrieved. At the processing level, you can explain what prompt was sent to the LLM and what tools were used. At the output level, you can explain what response was produced. At the controls level, you can explain what controls were applied. At the decision basis level, you can explain what factors drove decisions.
+
+The ICO and the Alan Turing Institute's guidance \emph{Explaining decisions made with AI} is a useful UK reference for structuring explanations to individuals. Where a decision is a solely automated significant decision, UK GDPR Article 22C requires the firm to give the individual information about it and a route to contest it (Chapter 7).
+
+\subsection{Explainability Limitations}
+
+LLMs have inherent explainability limitations that must be acknowledged. Neural network opacity means you cannot fully explain internal LLM reasoning because the model's internal processes are not transparent even to its creators. The statistical nature of LLMs means the same input may produce different outputs on different occasions. Training data influence means you cannot trace a specific output to specific training examples.
+
+\subsection{Practical Explainability}
+
+Focus explainability efforts on what you can actually explain.
+
+For a customer complaint, you can explain: ``Here's what you asked, here's the information we used, here's what we responded, here's the outcome.''
+
+For a regulator, you can explain: ``Here's our process, here are the controls, here's the evidence they work, here's the outcome data.''
+
+For an auditor, you can explain: ``Here's the complete audit trail, here's the testing, here's the monitoring data.''
+
+This practical explainability satisfies most stakeholder needs even though full internal LLM explainability is not achievable.
+
+\section{Sample Review Framework}
+
+\subsection{Purpose}
+
+Automated metrics cannot catch everything. Sample reviews provide qualitative assurance that complements quantitative monitoring.
+
+Random samples assess general quality across interactions. Targeted samples examine specific scenarios or concerns. Exception samples review interactions flagged by monitoring systems. Outcome-based samples examine interactions with specific outcomes such as complaints or escalations.
+
+\subsection{Sample Review Process}
+
+A systematic sample review process includes selection of samples per defined methodology, review against quality criteria, rating of each interaction, analysis to identify patterns and issues, actions to address issues found, and documentation of reviews and findings.
+
+\subsection{Review Criteria}
+
+Sample reviews should assess multiple criteria. Accuracy asks whether the information was correct. Appropriateness asks whether the response was suitable for the query. Clarity asks whether the response was clear and understandable. Completeness asks whether the response fully addressed the query. Safety asks whether anything harmful or inappropriate occurred. Compliance asks whether regulatory requirements were met. Customer outcome asks whether the result for the customer was good.
+
+\section{Dashboard Design}
+
+\subsection{Operational Dashboard}
+
+Operations teams need real-time visibility through dashboards showing health status including overall AI agent status and active alerts, volume showing current throughput versus baseline, performance showing latency and error rates, quality showing customer satisfaction and escalation rate, and controls showing recent control activations.
+
+\subsection{Management Dashboard}
+
+Leadership needs a summary view through dashboards showing an executive summary of key metrics, status, and issues, trends showing volume, quality, and cost over time, comparisons between AI agent and human outcomes, risk indicators showing key risk metrics and threshold status, and actions showing open issues and remediation status.
+
+\subsection{Audit Dashboard}
+
+Audit functions need an evidence-focused view through dashboards showing control status for all controls with last test date and status, logging completeness highlighting any gaps in audit trail, sample review status showing reviews conducted and findings, and incident status showing open incidents, age, and resolution progress.
+
+\section{Incident Records}
+
+\subsection{What to Record}
+
+For every AI agent incident, record the incident ID as a unique identifier, detection details explaining how and when the incident was detected, description of what happened, impact assessment including customers affected and harm caused, root cause analysis explaining why it happened, response actions taken, remediation explaining how it was fixed, prevention measures explaining how recurrence will be prevented, and lessons learned.
+
+From 18 March 2027 the new operational incident reporting rules (FCA PS26/2; PRA PS7/26 and SS1/26) apply a single incident definition and reporting thresholds across the FCA, PRA and Bank of England. Incident records for AI agents should capture the information those reports will need, so that a reportable AI incident can be reported on time.
+
+\subsection{Incident Categories}
+
+Incidents fall into several categories. Availability incidents include AI agent outages and slow responses. Accuracy incidents involve incorrect information being provided. Safety incidents involve harmful or inappropriate outputs. Control failure incidents occur when controls do not activate when they should. Compliance incidents involve regulatory requirements not being met. Customer harm incidents occur when customers suffer detriment.
+
+\section{Key Takeaways}
+
+Seven conclusions emerge from this chapter.
+
+\begin{enumerate}
+\item Evidence is essential: governance without evidence is assertion without proof, and regulators will not accept assertions alone.
+\item Observability means comprehensive visibility across interaction, processing, decision, and control levels, not just basic logging.
+\item Audit trails must be complete, immutable, and queryable to support investigation and demonstrate compliance.
+\item Retention periods must be derived from the rules that apply to each activity and documented; there is no single AI-specific retention period.
+\item Explainability has inherent limits with LLMs: focus on what can be explained: inputs, context, outputs, and controls.
+\item Sample reviews provide qualitative assurance that automated metrics cannot capture.
+\item Dashboards should serve different audiences with different needs: operations, management, and audit.
+\end{enumerate}
+
+\section{Questions for Challenge}
+
+\subsection{For the Board}
+
+Do we have adequate evidence to demonstrate compliance to regulators? Can we explain AI agent decisions if challenged? Is our audit trail complete and retained appropriately?
+
+\subsection{For Audit}
+
+Can we access and query AI agent logs effectively? Is the evidence sufficient for our audit methodology? Are retention periods compliant with requirements?
+
+\subsection{For Compliance}
+
+Can we demonstrate Consumer Duty compliance with evidence? Do we have evidence of fair treatment across customer groups? Can we reconstruct interactions for complaints?
+
+\subsection{For Technology}
+
+Is logging comprehensive across all levels? Are logs structured for query and analysis? Is the evidence pipeline reliable and complete?
+
+\section{Further Reading}
+
+\begin{tabular}{ll}
+\toprule
+\textbf{Topic} & \textbf{Where to Find It} \\
+\midrule
+Control framework & Chapter 9 \\
+Monitoring for risk & Chapter 11 \\
+Technical observability architecture & Part B \\
+Logging implementation & Part C \\
+\bottomrule
+\end{tabular}
+
+\vspace{1em}
+\emph{Next: Chapter 11 -- Monitoring for Risk}

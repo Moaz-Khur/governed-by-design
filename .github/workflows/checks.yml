@@ -1,0 +1,52 @@
+# Validate the data files and check that generated credits are up to date.
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ledger-and-credits:
+    name: Ledger, contributors and credits
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install pyyaml jsonschema
+
+      - name: Validate verification ledgers
+        run: python3 scripts/verification.py
+
+      - name: Validate contributors.yml and series.yml, check generated credits
+        run: |
+          if ! python3 scripts/credits.py --check; then
+            echo "::error::latex/common/acknowledgements.tex or web/data/contributors.json is stale. Run 'make credits' and commit the result."
+            python3 scripts/credits.py >/dev/null 2>&1 || true
+            git --no-pager diff --stat
+            exit 1
+          fi
+
+      - name: Check every proposed volume has its proposal file
+        run: |
+          python3 - <<'PY'
+          import sys, yaml
+          from pathlib import Path
+          series = yaml.safe_load(open("series.yml"))
+          missing = [v["proposal"] for v in series["volumes"] if v.get("proposal") and not Path(v["proposal"]).is_file()]
+          if missing:
+              print("::warning::proposal files not found: " + ", ".join(missing))
+          PY
+
+      - name: Status summary
+        run: python3 scripts/verification.py --markdown >> "$GITHUB_STEP_SUMMARY"

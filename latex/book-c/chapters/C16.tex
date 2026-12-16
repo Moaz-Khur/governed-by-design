@@ -1,0 +1,381 @@
+\chapter{Observability Implementation}\label{ch:16}
+
+\section{Why Observability Matters}\label{why-observability-matters}
+
+You cannot improve what you cannot measure. You cannot debug what you cannot see. And you cannot explain to regulators what you cannot prove.
+
+Observability encompasses three pillars: logs record what happened, metrics measure how often and how fast, and traces show how requests flow through the system. For AI agents, each pillar requires AI-specific considerations.
+
+\begin{keypoint}
+Observability is not optional for regulated AI systems. Firms must be able to show supervisors, auditors and their own risk functions that AI systems behave as intended. Without observability, you cannot provide that evidence.
+\end{keypoint}
+
+\section{Structured Logging}\label{structured-logging-c16}
+
+Traditional log messages are designed for humans: ``Processing payment for customer 12345.'' Structured logs are designed for machines: key-value pairs that can be searched, aggregated, and analysed.
+
+\begin{verbatim}
+// Fragment: illustrative, not compiled.
+// kv() is net.logstash.logback.argument.StructuredArguments.kv
+@Component
+public class StructuredLogger {
+    private final Logger logger = LoggerFactory.getLogger("agent");
+
+    public void logRequest(AgentRequest request) {
+        logger.info("agent_request", kv("event", "agent_request"),
+            kv("session_id", request.sessionId()),
+            kv("customer_id", mask(request.customerId())),
+            kv("agent_type", request.metadata().get("agent_type")),
+            kv("input_length", request.message().length()),
+            kv("timestamp", Instant.now().toString())
+        );
+    }
+
+    public void logLLMCall(String model, int promptTokens,
+                          int completionTokens, long durationMs) {
+        logger.info("llm_completion", kv("event", "llm_completion"),
+            kv("model", model),
+            kv("prompt_tokens", promptTokens),
+            kv("completion_tokens", completionTokens),
+            kv("duration_ms", durationMs),
+            kv("trace_id", MDC.get("trace_id"))
+        );
+    }
+
+    public void logPolicyDecision(String policyId, PolicyEffect effect,
+                                  List<String> matchedRules) {
+        logger.info("policy_decision", kv("event", "policy_decision"),
+            kv("policy_id", policyId),
+            kv("effect", effect.name()),
+            kv("matched_rules", String.join(",", matchedRules))
+        );
+    }
+
+    private String mask(String value) {
+        if (value == null || value.length() < 4) return "****";
+        return "****" + value.substring(value.length() - 4);
+    }
+}
+\end{verbatim}
+
+The \texttt{mask} function reduces exposure while retaining enough information for correlation. A masked customer ID like \texttt{****5678} can be matched against records but does not expose the full identifier. Masked and hashed identifiers are still personal data under UK GDPR if they can be linked back to a person (pseudonymised data, UK GDPR Recital 26), so logs remain in scope of your data protection controls.
+
+\subsection{Logback Configuration}\label{logback-configuration}
+
+Configure Logback for JSON output suitable for log aggregation. The audit retention period is a parameter, not a constant: it comes from the jurisdiction configuration (in the companion code, \texttt{code/book-c/config/jurisdictions/uk.yaml} is the UK example).
+
+\begin{verbatim}
+<!-- Fragment: illustrative, not compiled. -->
+<configuration>
+    <!-- Retention in days, from the jurisdiction configuration -->
+    <property name="AUDIT_RETENTION_DAYS"
+              value="${AUDIT_RETENTION_DAYS:-2190}"/>
+
+    <appender name="JSON" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+            <includeMdcKeyName>trace_id</includeMdcKeyName>
+            <includeMdcKeyName>span_id</includeMdcKeyName>
+            <includeMdcKeyName>session_id</includeMdcKeyName>
+            <customFields>
+                {"service":"payment-agent","env":"${ENV}"}
+            </customFields>
+        </encoder>
+    </appender>
+
+    <appender name="AUDIT" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>/var/log/agent/audit.log</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <fileNamePattern>/var/log/agent/audit.%d{yyyy-MM-dd}.log</fileNamePattern>
+            <maxHistory>${AUDIT_RETENTION_DAYS}</maxHistory>
+        </rollingPolicy>
+        <encoder class="net.logstash.logback.encoder.LogstashEncoder"/>
+    </appender>
+
+    <logger name="agent" level="INFO" additivity="false">
+        <appender-ref ref="JSON"/>
+    </logger>
+
+    <logger name="audit" level="INFO" additivity="false">
+        <appender-ref ref="AUDIT"/>
+    </logger>
+</configuration>
+\end{verbatim}
+
+Separate audit logs with longer retention. Operational logs may rotate daily; audit logs must be retained for as long as your record-keeping analysis requires. That period differs by record type and jurisdiction. In the UK, for example, the Money Laundering Regulations 2017 (regulation 40, \url{https://www.legislation.gov.uk/uksi/2017/692/regulation/40}) set a five-year period for customer due diligence and transaction records, generally running from the end of the business relationship, and FCA SYSC 9 requires records sufficient for supervision. The default of six years (2190 days) above is an example value, not a recommendation. A local rolling file is also not tamper-evident storage: ship audit events to write-once storage and keep the local file as a buffer.
+
+\begin{warning}
+Log aggregation systems often have broad access. Ensure that sensitive data is masked before logging, not just before display. A masked value in Elasticsearch cannot be unmasked by a curious analyst.
+\end{warning}
+
+\section{Metrics with Micrometer}\label{metrics-with-micrometer}
+
+Micrometer provides a vendor-neutral metrics facade, supporting Prometheus, Datadog, CloudWatch, and others.
+
+\begin{verbatim}
+// Fragment: illustrative, not compiled.
+@Component
+public class AgentMetrics {
+    private final MeterRegistry registry;
+    private final Counter requestCounter;
+    private final Timer requestTimer;
+    private final DistributionSummary tokenSummary;
+
+    public AgentMetrics(MeterRegistry registry) {
+        this.registry = registry;
+        this.requestCounter = Counter.builder("agent.requests")
+            .description("Total agent requests")
+            .tag("agent_type", "payment")
+            .register(registry);
+
+        this.requestTimer = Timer.builder("agent.request.duration")
+            .description("Request processing time")
+            .publishPercentiles(0.5, 0.95, 0.99)
+            .register(registry);
+
+        this.tokenSummary = DistributionSummary.builder("agent.tokens")
+            .description("Token usage distribution")
+            .publishPercentiles(0.5, 0.95, 0.99)
+            .register(registry);
+    }
+
+    public void recordRequest(String agentType, String outcome) {
+        requestCounter.increment();
+        Counter.builder("agent.requests.detailed")
+            .tag("agent_type", agentType)
+            .tag("outcome", outcome)
+            .register(registry)   // Micrometer returns the cached meter
+            .increment();
+    }
+
+    public Timer.Sample startTimer() {
+        return Timer.start();
+    }
+
+    public void stopTimer(Timer.Sample sample) {
+        sample.stop(requestTimer);
+    }
+
+    public void recordTokenUsage(String model, int promptTokens,
+                                 int completionTokens) {
+        tokenSummary.record(promptTokens + completionTokens);
+        DistributionSummary.builder("agent.tokens.by_model")
+            .tag("model", model)
+            .tag("type", "input")
+            .register(registry)
+            .record(promptTokens);
+    }
+}
+\end{verbatim}
+
+Tags enable slicing metrics by dimension. You can query total requests, requests by agent type, or requests by outcome.
+
+\begin{keypoint}
+Define metrics that answer operational questions. ``How many requests per second?'' (counter). ``What is the 95th percentile latency?'' (timer). ``How many tokens are we using?'' (summary). Each metric should have a purpose.
+\end{keypoint}
+
+\section{Distributed Tracing}\label{distributed-tracing}
+
+Traces show how a single request flows through multiple services. For AI agents, a trace might span the API gateway, orchestrator, policy engine, LLM gateway, and back.
+
+Use the OpenTelemetry semantic conventions for generative AI rather than inventing attribute names, so that tracing back ends can interpret the spans. As at December 2026 these conventions have status \emph{Development} and live in their own repository (\url{https://github.com/open-telemetry/semantic-conventions-genai}, first release v0.1.0, November 2026). Key points: an inference span is named \texttt{\{gen\_ai.operation.name\} \{gen\_ai.request.model\}} (for example \texttt{chat model-x}) with kind \texttt{CLIENT}; \texttt{gen\_ai.operation.name} and \texttt{gen\_ai.provider.name} are required (the latter replaced the older \texttt{gen\_ai.system}); token counts go in \texttt{gen\_ai.usage.input\_tokens} and \texttt{gen\_ai.usage.output\_tokens}; a tool call is an \texttt{execute\_tool \{gen\_ai.tool.name\}} span. Because the conventions are still changing, pin the version you follow and record it.
+
+\begin{verbatim}
+// Fragment: illustrative, not compiled.
+// Attribute names follow the OpenTelemetry GenAI semantic conventions
+// (status: Development). Python equivalent:
+// code/book-c/python/observability/genai_tracing.py
+@Component
+public class AgentTracer {
+    private final Tracer tracer;
+
+    public AgentTracer(Tracer tracer) {
+        this.tracer = tracer;
+    }
+
+    public Span startAgentSpan(AgentRequest request) {
+        return tracer.spanBuilder("agent.process")
+            .setSpanKind(SpanKind.SERVER)
+            .setAttribute("session.id", request.sessionId())
+            .setAttribute("agent.type", request.agentType())
+            .startSpan();
+    }
+
+    public Span startLLMSpan(String provider, String model) {
+        return tracer.spanBuilder("chat " + model)
+            .setSpanKind(SpanKind.CLIENT)
+            .setAttribute("gen_ai.operation.name", "chat")
+            .setAttribute("gen_ai.provider.name", provider)
+            .setAttribute("gen_ai.request.model", model)
+            .startSpan();
+    }
+
+    public void recordLLMResult(Span span, long inputTokens,
+                                long outputTokens, String finishReason) {
+        span.setAttribute("gen_ai.usage.input_tokens", inputTokens);
+        span.setAttribute("gen_ai.usage.output_tokens", outputTokens);
+        span.setAttribute(AttributeKey.stringArrayKey(
+            "gen_ai.response.finish_reasons"), List.of(finishReason));
+    }
+
+    public Span startToolSpan(String toolName, String toolCallId) {
+        return tracer.spanBuilder("execute_tool " + toolName)
+            .setSpanKind(SpanKind.INTERNAL)
+            .setAttribute("gen_ai.operation.name", "execute_tool")
+            .setAttribute("gen_ai.tool.name", toolName)
+            .setAttribute("gen_ai.tool.call.id", toolCallId)
+            .startSpan();
+    }
+}
+\end{verbatim}
+
+OpenTelemetry provides automatic instrumentation for HTTP clients, databases, and messaging systems. Add manual spans for AI-specific operations. Do not record prompt or completion content on spans by default: the conventions treat content capture as opt-in, and in a bank it is customer data subject to the same minimisation and retention rules as any other record.
+
+\section{Python Observability}\label{python-observability}
+
+Python services use structlog for structured logging and prometheus\_client for metrics:
+
+\begin{verbatim}
+# Fragment: illustrative, not compiled.
+import structlog
+from prometheus_client import Counter, Histogram, Gauge
+from opentelemetry import trace
+
+def add_trace_context(logger, method_name, event_dict):
+    span = trace.get_current_span()
+    if span.is_recording():
+        ctx = span.get_span_context()
+        event_dict["trace_id"] = format(ctx.trace_id, "032x")
+        event_dict["span_id"] = format(ctx.span_id, "016x")
+    return event_dict
+
+# Configure structlog
+structlog.configure(
+    processors=[
+        structlog.contextvars.merge_contextvars,
+        structlog.processors.add_log_level,
+        structlog.processors.TimeStamper(fmt="iso"),
+        add_trace_context,
+        structlog.processors.JSONRenderer()
+    ]
+)
+
+# Define metrics
+REQUEST_COUNT = Counter(
+    "llm_gateway_requests_total",
+    "Total requests",
+    ["model", "status"]
+)
+
+REQUEST_LATENCY = Histogram(
+    "llm_gateway_request_duration_seconds",
+    "Request latency",
+    buckets=[0.1, 0.5, 1.0, 2.0, 5.0, 10.0, 30.0]
+)
+
+ACTIVE_REQUESTS = Gauge(
+    "llm_gateway_active_requests",
+    "Currently processing requests"
+)
+\end{verbatim}
+
+The \texttt{add\_trace\_context} function enriches log entries with trace identifiers, enabling correlation between logs and traces.
+
+GenAI spans in Python follow the same conventions as the Java tracer above:
+
+\begin{verbatim}
+# Fragment; runnable version:
+# code/book-c/python/observability/genai_tracing.py
+from opentelemetry import trace
+from opentelemetry.trace import SpanKind
+
+tracer = trace.get_tracer("agent.llm_gateway")
+
+def traced_chat(provider: str, model: str, call):
+    with tracer.start_as_current_span(
+        f"chat {model}", kind=SpanKind.CLIENT,
+        attributes={
+            "gen_ai.operation.name": "chat",
+            "gen_ai.provider.name": provider,
+            "gen_ai.request.model": model,
+        },
+    ) as span:
+        result = call()
+        span.set_attribute("gen_ai.usage.input_tokens",
+                           result.input_tokens)
+        span.set_attribute("gen_ai.usage.output_tokens",
+                           result.output_tokens)
+        return result
+\end{verbatim}
+
+\section{Audit Trail Implementation}\label{audit-trail-implementation}
+
+Beyond operational observability, regulated systems require audit trails that record decisions for compliance review:
+
+\begin{verbatim}
+// Fragment: illustrative, not compiled.
+@Service
+public class AuditLogger {
+    private final Logger auditLog = LoggerFactory.getLogger("audit");
+
+    public void logDecision(AgentRequest request, AgentResponse response,
+                           List<PolicyDecision> policies) {
+        AuditEntry entry = AuditEntry.builder()
+            .timestamp(Instant.now())
+            .traceId(MDC.get("trace_id"))
+            .sessionId(request.sessionId())
+            .customerId(hmac(auditKey, request.customerId()))
+            .action("agent.response")
+            .decision(response.status().name())
+            .policies(policies.stream()
+                .map(p -> p.policyId() + ":" + p.effect())
+                .collect(toList()))
+            .inputHash(hmac(auditKey, request.message()))
+            .build();
+
+        auditLog.info("decision", kv("entry", entry.toJson()));
+    }
+}
+\end{verbatim}
+
+The customer ID and the input are stored as keyed hashes (HMAC) rather than in clear. A plain SHA-256 of a customer number can be reversed by hashing every possible number, so use a key held in your secrets manager. This reduces exposure but does not anonymise: whoever holds the key can link entries to a customer, so the audit store is still personal data. If you must be able to reproduce exactly what the customer said (for complaints or disputes), store the input encrypted in a separate, access-controlled store with its own retention period, and reference it from the audit entry.
+
+For agents built on Google's Agent Development Kit, Esploro's open-source regulus (\url{https://github.com/esploro-group/regulus}, Java) is one worked example of this audit, retention and kill-switch layer.
+
+\begin{regulatoryref}
+FCA SYSC 9.1.1R requires a firm to arrange for orderly records to be kept of its business and internal organisation, sufficient to enable the FCA to monitor its compliance (\url{https://www.handbook.fca.org.uk/handbook/SYSC/9/1.html}). The rule does not mention AI. Applied to an agent platform, a reasonable reading is that records should show what the agent decided, on what inputs, and under which policy version. Check which SYSC 9 provisions apply to your firm type.
+\end{regulatoryref}
+
+\section{Dashboard Queries}\label{dashboard-queries}
+
+Grafana dashboards visualise observability data. Define queries that answer operational questions:
+
+\begin{verbatim}
+# Fragment: illustrative, not compiled. PromQL; alert rules using the
+# same metrics: code/book-c/monitoring/prometheus/rules/agent-alerts.yml
+# Request rate by agent
+sum(rate(agent_requests_total[5m])) by (agent_type)
+
+# 95th percentile latency
+histogram_quantile(0.95,
+  sum(rate(agent_request_duration_seconds_bucket[5m])) by (le))
+
+# Error rate
+sum(rate(agent_requests_total{outcome="error"}[5m]))
+  / sum(rate(agent_requests_total[5m]))
+
+# Token usage by model
+sum(rate(agent_tokens_by_model_total[1h])) by (model)
+
+# Policy denial rate
+sum(rate(agent_policy_decisions_total{effect="deny"}[5m]))
+  / sum(rate(agent_policy_decisions_total[5m]))
+\end{verbatim}
+
+Build dashboards for different audiences: operations teams need real-time health, product teams need usage patterns, and compliance teams need policy effectiveness.
+
+\begin{actionitem}
+Define your observability requirements before production deployment. What questions will you need to answer? What evidence will supervisors, auditors and your own risk function ask for? Build instrumentation that answers these questions from day one.
+\end{actionitem}
+
+\vspace{1em}
+\emph{Next: Chapter 17, CI/CD Pipeline Implementation}

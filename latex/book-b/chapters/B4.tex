@@ -1,0 +1,189 @@
+\chapter{System Architecture Overview}\label{ch:4}
+
+\section{Key Decisions}
+
+This chapter presents the reference architecture for AI agents in banking. What are the core components and their responsibilities? How do components interact to process requests? And what are the key architectural boundaries that govern data flow and trust?
+
+\begin{keypoint}
+The reference architecture has four layers: gateway, platform, services, and external. Each layer has distinct responsibilities. The policy engine sits at the centre of governance, and trust boundaries define where validation must occur.
+\end{keypoint}
+
+\section{Reference Architecture}
+
+\subsection{High-Level View}
+
+The reference architecture comprises four major layers: channels, the platform layer, the services layer, and external systems.
+
+Channels include mobile applications, web portals, API partners, and internal tools. Each channel connects to customers or internal users through appropriate interfaces. All channels route through a common platform layer.
+
+The platform layer provides the core capabilities for AI agent operation. An API gateway handles authentication, rate limiting, and routing. A session manager maintains conversation context, tracks authentication state, and manages session lifecycles. An agent registry catalogues available AI agents with their configurations and routing rules.
+
+Within the platform layer, the orchestration layer coordinates request processing. It contains input pipelines that validate and prepare requests, agent core logic that assembles prompts and generates responses, and output pipelines that filter and validate responses before delivery.
+
+The services layer provides supporting capabilities. A policy engine evaluates policies against requests and responses. A context service retrieves relevant data from various sources. An LLM gateway abstracts provider specifics and manages connections. A tool service executes tools called by agents and connects to banking systems.
+
+External systems include LLM providers, banking systems, data stores, and external services. These sit outside the platform boundary but are essential to AI agent operation.
+
+\section{Core Components}
+
+\subsection{API Gateway}
+
+The API gateway provides the entry point for all requests. Its responsibilities include request authentication and authorisation, rate limiting and throttling to protect backend services, request routing to appropriate agents, TLS termination for secure communication, and request/response logging for audit purposes.
+
+Key design choices include using an enterprise API gateway such as Kong, Apigee, or AWS API Gateway. The gateway integrates with the organisation's identity provider for authentication. Routing decisions consider agent type and customer segment to direct requests appropriately.
+
+\subsection{Session Manager}
+
+The session manager maintains state across multi-turn conversations. Its responsibilities include maintaining conversation context, tracking customer authentication state, storing conversation history, and managing session lifecycle from creation through expiry.
+
+Key design choices include using Redis or a similar technology for session state storage. Session timeout must be configurable to balance security against user experience. Context size limits prevent unbounded growth. History retention policies ensure compliance with data protection requirements.
+
+\subsection{Agent Registry}
+
+The agent registry provides a catalogue of available AI agents. Its responsibilities include maintaining the agent catalogue, managing agent configuration and versioning, controlling feature flags per agent, and defining agent routing rules.
+
+Key design choices include configuration-driven agent definition rather than code-driven. Version control applies to agent configurations, enabling rollback if issues arise. Feature flag integration supports kill switches at the agent level.
+
+Two open standards now shape what a registry holds. Agents that are exposed to other agents over the Agent2Agent (A2A) protocol publish an \emph{Agent Card} describing their skills, endpoint and security schemes; A2A version 1.0 allows cards to be signed. Tools exposed over the Model Context Protocol (MCP) can be catalogued with the \texttt{server.json} format used by the public MCP Registry. The public registry lists only publicly available servers and was still described as a preview in late 2026, so a bank needs its own internal registry, populated only with agents and servers that have passed review (Chapter~\ref{ch:9}). The registry is a control: an agent or tool that is not in it should not be reachable.
+
+\subsection{Orchestration Layer}
+
+The orchestration layer coordinates request processing through its lifecycle. Its responsibilities include coordinating the processing flow, executing input and output pipelines, routing to appropriate agent logic, and handling multi-turn conversations.
+
+Three components comprise the orchestration layer. The input pipeline validates input format, sanitises against prompt injection, classifies by risk tier and intent, and enriches with customer context. The agent core handles main agent logic, prompt assembly, and response generation. The output pipeline filters harmful content and PII, validates for accuracy and compliance, and enriches with required disclosures.
+
+\subsection{Policy Engine}
+
+The policy engine is central to governance. Its responsibilities include evaluating policies against requests and responses, enforcing action restrictions, applying customer-specific rules, and logging policy decisions for audit.
+
+Key design choices include defining policies in a declarative policy language, such as Rego for Open Policy Agent (OPA) or Cedar, rather than in application code (Chapter~\ref{ch:5} compares them). Policies can be reloaded without redeploying the services that enforce them, enabling rapid response to issues. Policy versioning and audit trail ensure changes are tracked and accountable.
+
+\subsection{Context Service}
+
+The context service assembles the information needed for effective responses. Its responsibilities include retrieving relevant context for requests, accessing customer data, querying knowledge bases, and assembling context for prompts.
+
+Key design choices include parallel retrieval from multiple sources to minimise latency. Caching improves performance for frequently accessed data. Access control applies per data source, ensuring the context service respects authorisation boundaries. Context size is optimised to stay within token limits while maximising relevance.
+
+\subsection{LLM Gateway}
+
+The LLM gateway abstracts the specifics of LLM providers. Its responsibilities include abstracting provider-specific interfaces, managing provider connections, handling retries and fallbacks, and tracking token usage and costs.
+
+Key design choices include a provider abstraction layer that enables switching providers without code changes. Multi-provider support improves resilience through failover. Usage tracking enables cost attribution to business units. Response caching applies where appropriate to reduce costs and latency.
+
+\subsection{Tool Service}
+
+The tool service executes actions on behalf of agents. Its responsibilities include executing tools called by agents, connecting to banking systems, enforcing tool-level policies, and auditing tool executions.
+
+Key design choices include a tool registry with capability definitions. Tool-level authorisation ensures agents can only use permitted tools. Execution timeout and resource limits prevent runaway operations. Comprehensive execution logging supports audit requirements.
+
+Where tools are exposed as MCP servers, the tool service is usually implemented as an \emph{MCP gateway}: a single proxy through which every agent reaches every approved MCP server. The gateway is where tool-level policy (enforcement point 2 in Chapter~\ref{ch:5}), credential handling and logging happen, so that no agent connects to an MCP server directly.
+
+\section{Data Flows}
+
+\subsection{Request Processing Flow}
+
+Request processing follows a defined sequence. The customer sends a message via a channel. The API gateway authenticates the request, applies rate limiting, and routes to the platform. The session manager retrieves or creates conversation context.
+
+The input pipeline then processes the request. It validates input format, sanitises to prevent prompt injection, classifies by risk tier and intent, and enriches with customer context. The policy engine evaluates input policies, potentially blocking, modifying, or escalating if policies are triggered.
+
+The agent core then processes the request. The context service retrieves relevant data. Prompts are assembled with context. The LLM gateway calls the LLM provider for inference.
+
+The output pipeline processes the response. It filters for harmful content and PII, validates for accuracy and compliance, and enriches with required disclosures. The policy engine evaluates output policies, again potentially blocking, modifying, or escalating.
+
+Finally, the session manager updates context with the interaction, and the response is returned to the customer.
+
+\subsection{Tool Execution Flow}
+
+When an LLM response includes a tool call, a separate flow executes. The tool service receives the call request. The policy engine evaluates whether this tool call is permitted with the specified parameters. The tool service authenticates to the target system using appropriate credentials. The tool executes the operation against banking systems. The result is validated and logged. The result is returned to the agent core for incorporation into the response or the next processing step.
+
+\section{Architectural Boundaries}
+
+\subsection{Trust Boundaries}
+
+Three trust levels govern data handling:
+
+\begin{tabular}{p{0.18\textwidth}p{0.30\textwidth}p{0.42\textwidth}}
+\toprule
+\textbf{Trust Level} & \textbf{Sources} & \textbf{Required Handling} \\
+\midrule
+Untrusted & Customer input, external data, retrieved documents, tool and agent results & Validate, sanitise, classify before use; never treat as instructions \\
+Semi-trusted & LLM responses & Filter, validate, constrain \\
+Trusted & Internal systems, policy engine & Log (trust but verify) \\
+\bottomrule
+\end{tabular}
+
+\begin{warning}
+Never trust LLM output for security decisions. LLM responses belong in the semi-trusted zone: they must be filtered and validated before reaching customers or executing actions. Content the model reads, such as a retrieved document, an email, a web page or the result of another agent, is untrusted, because it can carry instructions that the model may follow (indirect prompt injection). Authorisation must therefore be decided outside the model, by the policy engine, using the authenticated identity of the customer and agent, never on the strength of text the model has produced.
+\end{warning}
+
+\subsection{Network Boundaries}
+
+Network zones provide defence in depth. The DMZ contains the API gateway and handles internet-facing traffic. The application zone contains platform services and allows internal access only. The data zone contains databases and caches, accessible only from the application zone. External zones for LLM providers and banking systems have controlled egress only.
+
+\subsection{Data Boundaries}
+
+Data boundaries ensure proper isolation. Customer isolation ensures customers can only access their own data. The PII boundary ensures personal data is minimised before reaching the LLM. The audit boundary ensures all cross-boundary calls are logged. The configuration boundary keeps configuration separate from code. A location boundary records where each data store and model endpoint is hosted, so that data-residency and transfer requirements (Chapter~\ref{ch:7}) can be enforced by routing rather than by convention.
+
+\section{Scalability Design}
+
+\subsection{Horizontal Scaling}
+
+Components scale horizontally to handle load. The API gateway is load balanced and stateless. The orchestration layer is stateless and horizontally scalable. The session manager uses distributed cache such as Redis cluster. The policy engine is stateless with local policy caching. The LLM gateway uses connection pooling and load balancing across providers.
+
+\subsection{Bottleneck Analysis}
+
+Potential bottlenecks require attention and mitigation. LLM inference creates latency and may hit rate limits; mitigation includes caching and multiple providers. Context retrieval involves database queries that may be slow; mitigation includes caching and read replicas. Session state may strain memory and network; mitigation includes distributed cache and TTL. Policy evaluation may be computationally intensive; mitigation includes policy caching and efficient rule design.
+
+\section{Deployment Architecture}
+
+\subsection{Kubernetes Deployment}
+
+The platform deploys to Kubernetes for flexibility and resilience. A dedicated namespace such as ai-agents contains all platform components. Deployments include orchestrator, policy-engine, llm-gateway, and other services, each with appropriate replica counts for availability and load handling.
+
+Services use ClusterIP for internal communication; external traffic enters through the API gateway, configured with the Kubernetes Gateway API or an Ingress controller. ConfigMaps store agent configuration, and policy bundles are distributed to the policy engine from a signed, versioned source (Chapter~\ref{ch:5}). Credentials are held in an external secrets manager and injected at run time rather than stored as plain Kubernetes Secrets. NetworkPolicy, or the equivalent egress controls in a service mesh, restricts outbound traffic so that only the LLM gateway can reach model providers. Where a policy agent or proxy runs alongside each service, native sidecar containers (stable since Kubernetes 1.33) guarantee that it starts before, and stops after, the application container it protects.
+
+This deployment model provides rolling updates, automatic restart on failure, resource limits, and the ability to scale components independently based on load.
+
+\section{Key Takeaways}
+
+Seven points summarise this chapter.
+
+First, the reference architecture has clear layers: gateway, platform, services, and external. Each layer has distinct responsibilities.
+
+Second, the orchestration layer handles the request lifecycle with input and output pipelines that provide natural points for policy enforcement and filtering.
+
+Third, the policy engine is central to governance. All decisions flow through it, ensuring consistent policy application.
+
+Fourth, the LLM gateway abstracts provider specifics, enabling portability between providers without application changes.
+
+Fifth, trust boundaries define where validation and filtering must occur. Different trust levels require different handling.
+
+Sixth, horizontal scaling is the primary approach. Components should be stateless where possible, with state externalised to distributed caches.
+
+Seventh, Kubernetes provides deployment flexibility and resilience, with rolling updates and automatic recovery.
+
+\section{Questions for Review}
+
+\subsection{For Architecture Review}
+
+When reviewing architecture, verify that all components are clearly defined with single responsibilities. Confirm that trust boundaries are clearly enforced with appropriate validation at each crossing. Assess whether each component can scale independently. Verify that the LLM provider is abstracted for portability.
+
+\subsection{For Security Review}
+
+When reviewing security, verify that all boundary crossings are authenticated and logged. Confirm that customer data is properly isolated. Ensure that secrets are managed securely through appropriate mechanisms.
+
+\section{Further Reading}
+
+\begin{tabular}{ll}
+\toprule
+\textbf{Topic} & \textbf{Where to Find It} \\
+\midrule
+Policy enforcement & Chapter 5 \\
+Privacy architecture & Chapter 7 \\
+Resilience patterns & Chapter 8 \\
+Deployment details & Chapter 12 \\
+\bottomrule
+\end{tabular}
+
+\vspace{1em}
+\emph{Next: Chapter 5 --- Policy Enforcement Architecture}

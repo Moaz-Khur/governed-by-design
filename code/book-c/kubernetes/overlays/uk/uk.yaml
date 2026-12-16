@@ -1,0 +1,92 @@
+# Jurisdiction profile: United Kingdom (example configuration)
+# Reference: Book C, Chapters C5, C9, C10, C21, C22
+#
+# Rules that differ between jurisdictions live here, not in code. The Python
+# services (governance/jurisdiction.py), the Java platform
+# (config/JurisdictionProperties.java) and the OPA policies (data.jurisdiction)
+# all read this shape. To add a jurisdiction, copy this file and change the
+# values; do not fork the code.
+#
+# Every value is tagged with its basis:
+#   regulation  - set by law or regulator; the source is cited and must be
+#                 checked by a practitioner before use (see verification/uk/)
+#   firm-policy - an example risk-appetite choice for a fictional bank. It is
+#                 NOT a regulatory requirement and you must set your own.
+#
+# Law and guidance as at 2026-12-16. Not legal advice.
+
+jurisdiction:
+  id: uk
+  name: United Kingdom
+  currency: GBP
+  law_as_at: "2026-12-16"
+
+  data_residency:
+    # UK GDPR does not require data to stay in the UK; it restricts
+    # international transfers (UK GDPR Chapter V). Keeping processing in UK
+    # regions is a firm-policy choice that simplifies transfer assessments.
+    basis: firm-policy
+    # Example cloud region identifiers for UK data centres. Check your
+    # provider's current region list.
+    allowed_regions: [uksouth, ukwest, eu-west-2, europe-west2]
+    allow_model_inference_outside_region: false
+
+  retention:
+    # Money Laundering Regulations 2017, regulation 40: CDD records and
+    # transaction records kept for five years (see the regulation for when
+    # the period starts).
+    aml_records_years: 5
+    aml_records_basis: "regulation: MLR 2017 reg. 40"
+    # Agent decision and policy audit logs: example firm policy, aligned to
+    # the AML period so audit evidence outlives the records it explains.
+    agent_audit_log_years: 5
+    agent_audit_log_basis: firm-policy
+    # Raw conversation transcripts: example firm policy under the UK GDPR
+    # storage-limitation principle (Article 5(1)(e)).
+    conversation_transcript_days: 90
+    conversation_transcript_basis: firm-policy
+
+  human_review:
+    basis: firm-policy
+    # Agent-initiated payments above this amount (in `currency`) are held
+    # for a human to approve before execution.
+    payment_amount_threshold: 10000
+    # Step-up authentication above this amount.
+    step_up_auth_threshold: 1000
+    # Payments to a payee the customer has not paid before need explicit
+    # customer confirmation.
+    new_payee_requires_confirmation: true
+    # Decisions with legal or similarly significant effects are routed to a
+    # human. UK GDPR Articles 22A-22D (inserted by section 80 of the Data
+    # (Use and Access) Act 2025, in force 5 February 2026 under
+    # SI 2026/82) set the safeguards for automated decisions.
+    significant_decision_requires_human: true
+
+  payment_limits:
+    basis: firm-policy
+    # Per-segment limits in `currency`. Illustrative numbers only.
+    # Unknown segments use `default`.
+    segments:
+      default: { single: 1000, daily: 5000 }
+      retail: { single: 5000, daily: 10000 }
+      premium: { single: 25000, daily: 50000 }
+      business: { single: 100000, daily: 250000 }
+
+  input_limits:
+    basis: firm-policy
+    max_message_chars: 4000
+    max_requests_per_minute: 20
+
+  # Identifiers the PII detector should look for in this jurisdiction, in
+  # addition to generic entities (names, emails, phone numbers, card numbers).
+  pii_entities:
+    - UK_NI_NUMBER
+    - UK_SORT_CODE
+    - UK_BANK_ACCOUNT
+    - IBAN_CODE
+
+  # Customer-facing contact details used in fallback messages. Placeholders:
+  # replace with your firm's real values at deployment.
+  contact:
+    support_phone: "<SUPPORT_PHONE_NUMBER>"
+    support_url: "https://bank.example/help"

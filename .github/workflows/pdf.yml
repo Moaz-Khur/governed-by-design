@@ -1,0 +1,64 @@
+# Build the PDFs and attach them to the workflow run as artifacts.
+# Nothing is published or released.
+name: Build PDFs
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pdf-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  books:
+    name: Build books A, B and C
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    container:
+      image: texlive/texlive:latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build all books
+        run: ./scripts/build-books.sh all
+
+      - name: Build the new-volume template
+        run: |
+          for d in book-a annex; do
+            (cd latex/_template/$d && latexmk -r ../../common/latexmkrc main.tex)
+          done
+
+      - name: Report LaTeX warnings
+        if: always()
+        run: |
+          for b in a b c; do
+            log="latex/book-$b/main.log"
+            [ -f "$log" ] || continue
+            echo "Book ${b^^}: $(grep -c 'LaTeX Warning' "$log" || true) LaTeX warnings, $(grep -c 'Overfull' "$log" || true) overfull boxes"
+          done
+
+      - name: Upload PDFs
+        uses: actions/upload-artifact@v7
+        with:
+          name: pdfs
+          path: build/*.pdf
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload build logs
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: build-logs
+          path: |
+            build/*.build.log
+            latex/**/main.log

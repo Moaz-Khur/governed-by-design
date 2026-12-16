@@ -1,0 +1,74 @@
+# Book C Java platform configuration
+# Reference: Book C, Chapters C3, C5, C6, C10
+#
+# Jurisdiction rules (thresholds, retention, residency) are imported from the
+# shared profile in code/book-c/config/jurisdictions/<id>.yaml and bound to
+# JurisdictionProperties. Run from code/book-c/java, or set
+# JURISDICTION_CONFIG_DIR.
+
+spring:
+  application:
+    name: ai-agent-platform
+  config:
+    import: "optional:file:${JURISDICTION_CONFIG_DIR:../config/jurisdictions}/${JURISDICTION:uk}.yaml"
+  threads:
+    virtual:
+      enabled: true
+
+agent:
+  jurisdiction: ${JURISDICTION:uk}
+  policy:
+    opa-url: ${OPA_URL:http://localhost:8181}
+    decision-path: payment/limits/decision
+  memory:
+    max-messages: 20
+
+# One primary model. Leave api-key empty to start without an LLM (policy,
+# kill switch and sanitiser endpoints still work).
+llm:
+  provider: ${LLM_PROVIDER:openai}       # openai | anthropic
+  model: ${LLM_MODEL:}                    # e.g. a current model id from your provider
+  api-key: ${LLM_API_KEY:}
+  timeout: 30s
+  temperature: 0.0
+  max-tokens: 800
+
+rag:
+  enabled: false
+  jdbc-url: ${RAG_JDBC_URL:jdbc:postgresql://localhost:5432/agent}
+  username: ${RAG_DB_USER:agent}
+  password: ${RAG_DB_PASSWORD:}
+  min-score: 0.7
+  max-results: 5
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      llm:
+        sliding-window-size: 20
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 60s
+        permitted-number-of-calls-in-half-open-state: 3
+  retry:
+    instances:
+      llm:
+        max-attempts: 3
+        wait-duration: 1s
+  ratelimiter:
+    instances:
+      llm:
+        limit-for-period: 100
+        limit-refresh-period: 1m
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}

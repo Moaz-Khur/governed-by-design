@@ -1,0 +1,92 @@
+# AI Agent Platform Deployment
+# Reference: Book C, Chapter C18 (Kubernetes Deployment)
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ai-agent-platform
+  labels:
+    app: ai-agent-platform
+    version: v1
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: ai-agent-platform
+  template:
+    metadata:
+      labels:
+        app: ai-agent-platform
+        version: v1
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+        prometheus.io/path: "/actuator/prometheus"
+    spec:
+      serviceAccountName: ai-agent-platform
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: platform
+          # Pin an immutable tag or digest; never deploy :latest.
+          image: registry.example.com/ai-agent-platform:0.2.0
+          ports:
+            - containerPort: 8080
+              name: http
+            - containerPort: 8081
+              name: management
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: kubernetes
+            # Jurisdiction profile mounted from the overlay's ConfigMap
+            - name: JURISDICTION_CONFIG_DIR
+              value: /config/jurisdiction
+            - name: JAVA_OPTS
+              value: "-XX:MaxRAMPercentage=75.0 -XX:+UseG1GC"
+          envFrom:
+            - configMapRef:
+                name: ai-agent-config
+            - secretRef:
+                name: ai-agent-secrets
+          resources:
+            requests:
+              memory: "1Gi"
+              cpu: "500m"
+            limits:
+              memory: "2Gi"
+              cpu: "2000m"
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: management
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: management
+            initialDelaySeconds: 60
+            periodSeconds: 30
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            - name: jurisdiction
+              mountPath: /config/jurisdiction
+              readOnly: true
+      volumes:
+        - name: tmp
+          emptyDir: {}
+        - name: jurisdiction
+          configMap:
+            name: jurisdiction-config

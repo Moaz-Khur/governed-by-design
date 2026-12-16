@@ -1,0 +1,302 @@
+\chapter{The UK Regulatory Landscape}\label{ch:2}
+
+\section{Executive Summary}
+
+\begin{quote}
+\textbf{In 60 seconds:} As at December 2026 the UK has not enacted AI-specific financial services regulation, and the FCA has said it does not plan to. Existing frameworks cover most of the ground when properly applied to AI agents: PRA SS1/23 for model risk, the PRA and FCA operational resilience rules (PRA SS1/21, FCA PS21/3), PRA SS2/21 for outsourcing and third parties, the Consumer Duty for retail outcomes, SM\&CR for accountability, and UK GDPR as amended by the Data (Use and Access) Act 2025 for personal data and automated decisions. The regulatory approach is principles-based and outcomes-focused: regulators care about what AI does, not how it works. Your responsibility is to demonstrate that AI agents deliver good outcomes, operate resiliently, and have clear human accountability.
+\end{quote}
+
+\begin{keypoint}
+UK regulators do not regulate AI; they regulate financial services firms that use AI. Expectations do not change because the technology is new. Firms must demonstrate they are applying existing frameworks appropriately.
+\end{keypoint}
+
+\section{The UK Regulatory Philosophy}
+
+\subsection{Principles Over Prescription}
+
+UK financial services regulation is deliberately principles-based. Rather than prescribing exactly how to implement technology, regulators set outcomes they expect and hold firms accountable for achieving them. This approach grants firms flexibility to innovate while maintaining rigorous standards.
+
+For AI agents, this philosophy has significant implications. There is no ``AI rulebook'' to follow mechanically: no checklist that, once completed, guarantees compliance. Instead, firms have flexibility to implement governance appropriate to their context, risk appetite, and business model. With this flexibility comes accountability: firms must demonstrate that their chosen approach actually works, producing the outcomes regulators expect. The underlying expectation is that firms will apply existing rules intelligently to new technology rather than waiting for specific AI regulation.
+
+\subsection{The Regulatory Bodies}
+
+Four regulatory bodies have jurisdiction over aspects of AI agent deployment in UK financial services.
+
+\begin{tabular}{p{0.16\textwidth}p{0.36\textwidth}p{0.40\textwidth}}
+\toprule
+\textbf{Regulator} & \textbf{Primary Concern} & \textbf{Key Frameworks} \\
+\midrule
+FCA & Conduct, consumer protection, market integrity & Consumer Duty (PRIN 2A), PRIN, SYSC (incl. SYSC 8 and 15A), SM\&CR \\
+PRA & Safety and soundness of banks and insurers & SS1/23, SS1/21, SS2/21, SM\&CR \\
+ICO (Information Commission) & Data protection and privacy & UK GDPR, DPA 2018, as amended by the Data (Use and Access) Act 2025 \\
+Bank of England (FPC) & Financial stability, systemic risk & Financial Policy Committee monitoring; critical third parties regime (with PRA and FCA) \\
+\bottomrule
+\end{tabular}
+
+\vspace{1em}
+
+The Financial Conduct Authority focuses on how firms treat customers and maintain market integrity. The Prudential Regulation Authority, part of the Bank of England, focuses on the safety and soundness of the firms it supervises. The data protection regulator oversees data protection regardless of whether the controller is a financial services firm; on 30 September 2026 the Information Commission took over the functions of the Information Commissioner's Office under the Data (Use and Access) Act 2025, with no change to its powers (\url{https://www.gov.uk/government/news/information-commission-succeeds-the-ico-as-uks-data-protection-regulator}). This book uses ``ICO'' for both. The Bank of England's Financial Policy Committee monitors systemic risks, including those that might arise from concentrated dependence on particular AI and cloud providers across the sector (see its April 2025 \emph{Financial Stability in Focus} on AI, \url{https://www.bankofengland.co.uk/financial-stability-in-focus/2025/april-2025}).
+
+\subsection{Regulatory Posture on AI}
+
+UK regulators' published messaging on AI has been broadly consistent. In the authors' reading, it can be summarised in one principle: regulators do not regulate AI as such; they regulate financial services firms that use AI. The FCA's AI approach page states that it does not plan to introduce extra regulations for AI and relies on existing frameworks (\url{https://www.fca.org.uk/firms/innovation/ai-approach}).
+
+Five positions follow from this reading. They are the authors' synthesis, not quotations. First, existing rules apply without exception; there is no regulatory holiday for AI. Second, proportionality matters: governance intensity should match risk, not default to maximum bureaucracy. Third, humans remain accountable: AI cannot be the accountable party under any regulatory framework. Fourth, outcomes matter more than process: regulators want to see results, not just paperwork. Fifth, proactive engagement is welcomed. The FCA's AI Lab offers routes for this, including AI Live Testing, in which firms test AI systems in real-world conditions with regulatory support (a second cohort began testing in 2026), and the Supercharged Sandbox (\url{https://www.fca.org.uk/firms/innovation/ai-lab}).
+
+\section{How Existing Frameworks Apply to AI Agents}
+
+Understanding which regulatory frameworks apply to any particular AI agent requires systematic analysis. The following decision tree captures the key questions.
+
+Every AI agent should be assessed against these questions: Does it contain a ``model'' within the meaning of SS1/23? Does it support an important business service under the operational resilience rules? Does it rely on third-party services such as LLM providers, engaging SS2/21? Does it interact with retail customers, triggering Consumer Duty obligations? Does it make decisions affecting customers, requiring SM\&CR accountability mapping? Does it process personal data, engaging UK GDPR?
+
+For most AI agents deployed in customer-facing banking contexts, the answer to all six questions is yes, meaning all six frameworks apply simultaneously. The remainder of this chapter introduces each framework; subsequent chapters examine them in detail.
+
+\section{SS1/23: Model Risk Management}
+
+\subsection{What It Is}
+
+Supervisory Statement 1/23, \emph{Model risk management principles for banks}, sets the PRA's expectations for how banks manage model risk. It was published on 17 May 2023 and took effect on 17 May 2024; a minor clarification took effect on 23 April 2026 (\url{https://www.bankofengland.co.uk/prudential-regulation/publication/2023/may/model-risk-management-principles-for-banks-ss}). Its formal scope is UK-incorporated banks, building societies and PRA-designated investment firms with internal-model approval to calculate regulatory capital. The PRA says other firms ``may find the proposed principles useful''. It did not replace SS3/18, which continues to cover stress-test model risk for firms without internal-model approval.
+
+\subsection{Why It Applies to AI Agents}
+
+SS1/23 defines a model broadly as ``a quantitative method, system, or approach that applies statistical, economic, financial, or mathematical theories, techniques, and assumptions to process input data into output'', where inputs and outputs may be quantitative or qualitative (Principle 1.1). The LLM at the core of an AI agent fits this definition. The fact that the underlying Large Language Model was developed by a third party does not exempt the deploying firm from model risk management obligations.
+
+\subsection{Key Requirements}
+
+The requirements of SS1/23 translate directly to AI agent contexts.
+
+\begin{tabular}{p{0.28\textwidth}p{0.64\textwidth}}
+\toprule
+\textbf{Requirement} & \textbf{Application to AI Agents} \\
+\midrule
+Model inventory & All AI agents must be registered in the firm's model inventory \\
+Tiered governance & Governance intensity proportionate to model materiality and risk \\
+Validation & Independent validation before deployment and periodically thereafter \\
+Ongoing monitoring & Continuous monitoring for performance degradation and drift \\
+Documentation & Comprehensive documentation of design, assumptions, and limitations \\
+Change management & Controlled process for model changes with appropriate approval \\
+\bottomrule
+\end{tabular}
+
+\subsection{The Tiered Approach}
+
+SS1/23 requires a consistent, firm-wide, risk-based model tiering approach that rates each model's materiality and complexity, and uses the tier to set the intensity of validation and other controls (Principle 1.3). It does not prescribe a number of tiers or what each tier requires. The three-tier scheme used in this book (Tier 1 high, Tier 2 medium, Tier 3 low) is an illustrative design choice, not a PRA requirement. Chapter 4 provides detailed guidance.
+
+\section{Operational Resilience}
+
+\subsection{What It Is}
+
+The UK operational resilience framework was published in March 2021 by the PRA (PS6/21 and SS1/21), the FCA (PS21/3) and the Bank of England. It requires firms to identify important business services, set impact tolerances for the maximum tolerable disruption, and be able to remain within those tolerances in severe but plausible disruption scenarios. The rules came into force on 31 March 2022, and the transitional period ended on 31 March 2025: firms must now be able to remain within their impact tolerances. The framework is in steady state.
+
+\subsection{Why It Applies to AI Agents}
+
+If an AI agent supports delivery of an Important Business Service, its failure could cause the firm to breach its impact tolerances. This is increasingly likely as AI agents become embedded in core customer journeys. A payment assistant that handles 40\% of payment queries, for example, cannot fail for extended periods without affecting the firm's ability to deliver its payment services within tolerance.
+
+\subsection{Key Requirements}
+
+\begin{tabular}{p{0.28\textwidth}p{0.64\textwidth}}
+\toprule
+\textbf{Requirement} & \textbf{Application to AI Agents} \\
+\midrule
+IBS identification & Determine whether AI agent supports an Important Business Service \\
+Impact tolerances & Set maximum tolerable disruption for AI agent failure \\
+Mapping & Understand all dependencies including LLM providers, data sources, infrastructure \\
+Scenario testing & Test severe but plausible scenarios including AI-specific failures \\
+Self-assessment & Written self-assessment, regularly updated and approved by the board \\
+\bottomrule
+\end{tabular}
+
+\subsection{AI-Specific Scenarios}
+
+Operational resilience testing for AI agents should include scenarios specific to the technology: LLM provider outage, whether planned or unplanned; a model producing consistently incorrect outputs without obvious failure; a prompt injection attack affecting multiple customers before detection; cost explosion from runaway AI usage consuming budget; and regulatory direction to suspend AI operations pending review. For each AI agent supporting an Important Business Service, define what happens during failure and test recovery procedures. Chapter 5 examines operational resilience requirements in detail.
+
+\section{SS2/21: Outsourcing and Third-Party Risk}
+
+\subsection{What It Is}
+
+PRA Supervisory Statement 2/21 sets expectations for managing risks from outsourcing and other third-party arrangements, including cloud and technology providers. It was published in March 2021 and took effect on 31 March 2022. An updated version, published in March 2026 alongside the new operational incident and third-party reporting rules, takes effect on 18 March 2027. FCA solo-regulated firms apply SYSC 8 and the FCA's cloud guidance (FG16/5). Separately, since July 2026 HM Treasury has designated a small number of critical third parties (CTPs) for direct oversight by the regulators; designation does not reduce a firm's own responsibility for its third-party risk. Chapter 6 covers all of this.
+
+\subsection{Why It Applies to AI Agents}
+
+Most AI agents depend on third-party LLM providers, either directly or through a cloud platform. These are often material third-party dependencies requiring appropriate governance. The firm cannot outsource accountability for outcomes, even when it outsources the technology that produces those outcomes.
+
+\subsection{Key Requirements}
+
+\begin{tabular}{p{0.28\textwidth}p{0.64\textwidth}}
+\toprule
+\textbf{Requirement} & \textbf{Application to AI Agents} \\
+\midrule
+Due diligence & Assess LLM provider's security, resilience, and compliance posture \\
+Contractual protections & Ensure contracts include audit rights, data handling terms, exit provisions \\
+Concentration risk & Assess and manage dependence on single LLM provider \\
+Exit planning & Maintain ability to transition to alternative provider \\
+Ongoing monitoring & Monitor provider performance, changes, and incidents \\
+\bottomrule
+\end{tabular}
+
+\subsection{LLM Provider Risk Considerations}
+
+Several risk areas merit particular attention when assessing LLM providers. Data residency: where is customer data processed, and does it leave UK or EEA jurisdiction? Data retention: does the provider retain prompts and responses, and for how long? Model updates: how are you notified of model changes, and can you control update timing? Service continuity: what SLAs exist, and what compensation is available for outages? Sub-processing: does the provider use sub-processors, and where are they located? Security: what certifications does the provider hold, and what penetration testing has been conducted?
+
+Complete third-party risk assessment for each LLM provider before production deployment. Chapter 6 provides detailed guidance.
+
+\section{Consumer Duty}
+
+\subsection{What It Is}
+
+The Consumer Duty (FCA PS22/9 and guidance FG22/5, July 2022; rules in PRIN 2A and Principle 12) requires firms to act to deliver good outcomes for retail customers. It applied from 31 July 2023 to products and services open to sale or renewal, and from 31 July 2024 to closed products. It sets a higher standard than the previous treating customers fairly requirements.
+
+\subsection{Why It Applies to AI Agents}
+
+AI agents interacting with retail customers must deliver good outcomes across the four Consumer Duty outcomes. Crucially, firms must avoid causing foreseeable harm, and the known failure modes of AI agents make many harms foreseeable. The FCA's agentic AI page applies the Duty's expectations directly to firms deploying AI agents (\url{https://www.fca.org.uk/firms/innovation/ai-approach/agentic-ai}).
+
+\subsection{The Four Outcomes}
+
+The Consumer Duty's four outcomes each have implications for AI agents.
+
+\begin{tabular}{p{0.23\textwidth}p{0.69\textwidth}}
+\toprule
+\textbf{Outcome} & \textbf{AI Agent Application} \\
+\midrule
+Products and Services & AI agents must be designed to meet genuine customer needs, not create friction or harm \\
+Price and Value & If AI agents affect pricing or service quality, they must deliver fair value \\
+Consumer Understanding & AI agents must communicate clearly; customers must understand they are using AI \\
+Consumer Support & AI agents must enable effective support with easy escalation to humans when needed \\
+\bottomrule
+\end{tabular}
+
+\subsection{Vulnerable Customers}
+
+Consumer Duty requires particular attention to vulnerable customers. AI agents must detect potential vulnerability indicators through conversation patterns, adapt behaviour appropriately when vulnerability is detected, enable easy escalation to human support, and avoid design choices that disadvantage vulnerable customers. The FCA's guidance on vulnerable customers (FG21/1) and its 2026 AI good-practice review both point the same way: firms should not exclude vulnerable customers from AI journeys by default without an alternative route to support. Chapter 8 examines Consumer Duty implementation in detail.
+
+\section{SM\&CR: Senior Managers and Certification Regime}
+
+\subsection{What It Is}
+
+The Senior Managers and Certification Regime establishes individual accountability for senior managers and sets standards for certified staff. Senior Manager Functions have defined responsibilities documented in Statements of Responsibilities, and can face personal liability for failures in their areas of accountability.
+
+\subsection{Why It Applies to AI Agents}
+
+AI agents do not remove the need for human accountability; they complicate it. The FCA's agentic AI page states that senior managers are responsible for AI models in their area, whether built in-house or by a third party, and must take reasonable steps to understand the risks and provide effective oversight. ``The AI did it'' is not an acceptable answer under SM\&CR.
+
+SM\&CR itself is under reform. HM Treasury, the PRA and the FCA have been consulting on changes since 2025 (see the PRA's ``Strengthening accountability'' page, \url{https://www.bankofengland.co.uk/prudential-regulation/key-initiatives/strengthening-accountability}). Check the current position before relying on detail, particularly on the Certification Regime. The core principle of named senior-manager accountability is not expected to change.
+
+\subsection{Accountability Mapping}
+
+Clear answers are required to fundamental accountability questions.
+
+\begin{tabular}{p{0.40\textwidth}p{0.52\textwidth}}
+\toprule
+\textbf{Question} & \textbf{Required Clarity} \\
+\midrule
+Who is accountable for AI agent decisions? & Named SMF with responsibility in Statement of Responsibilities \\
+Who is accountable for AI agent controls? & May be same or different SMF \\
+Who is accountable for AI agent development? & CTO/CIO function typically \\
+Who is accountable for customer outcomes? & Business line owner \\
+\bottomrule
+\end{tabular}
+
+\vspace{1em}
+
+Practical implementation requires that AI agent accountability be explicitly addressed in Statements of Responsibilities. Management Responsibilities Maps should show AI agent oversight clearly. The reasonable steps defence requires evidence of appropriate governance: a senior manager cannot claim they had no idea AI agents were being deployed in their area.
+
+\section{UK GDPR and Data Protection}
+
+\subsection{What It Is}
+
+UK GDPR (the retained, now ``assimilated'', version of the EU GDPR) and the Data Protection Act 2018 govern processing of personal data. Both were amended by the Data (Use and Access) Act 2025, whose main data protection changes, including the new automated decision-making rules, commenced on 5 February 2026. The ICO enforces these requirements independently of the financial services regulators.
+
+\subsection{Why It Applies to AI Agents}
+
+AI agents typically process personal data: customer queries inevitably contain personal information about the customer asking the question. LLM providers may also receive and process this data, creating joint controller or processor relationships requiring contractual clarity.
+
+\subsection{Key Requirements}
+
+\begin{tabular}{p{0.28\textwidth}p{0.64\textwidth}}
+\toprule
+\textbf{Requirement} & \textbf{Application to AI Agents} \\
+\midrule
+Lawful basis & Identify lawful basis for AI processing, typically contract or legitimate interests \\
+Transparency & Inform customers about AI processing in privacy notices \\
+Data minimisation & Do not send more data to LLM than necessary \\
+Purpose limitation & Do not use conversation data for undisclosed purposes \\
+Data subject rights & Enable access, correction, deletion of AI interaction data \\
+DPIA & Conduct Data Protection Impact Assessment where AI processing is high risk \\
+International transfers & Use UK adequacy regulations (including the UK--US data bridge for participating US organisations), the IDTA or the UK Addendum to EU SCCs \\
+\bottomrule
+\end{tabular}
+
+\subsection{Automated Decision-Making}
+
+Since 5 February 2026 the old Article 22 of UK GDPR has been replaced by Articles 22A to 22D, inserted by section 80 of the Data (Use and Access) Act 2025. A ``significant decision'' (one with a legal or similarly significant effect) is ``based solely on automated processing'' if there is no meaningful human involvement. Such decisions are now generally permitted, subject to safeguards: information about the decision, the ability to make representations, to obtain human intervention and to contest the decision (Article 22C). Tighter restrictions remain where special category data is involved, or where the processing relies on the new recognised legitimate interests basis (Article 22B). The ICO published final guidance on automated decision-making in December 2026. Chapter 7 covers this in detail.
+
+Complete a privacy impact assessment for AI agents processing customer data. Chapter 7 addresses the intersection of GDPR and AI agents in detail.
+
+\section{Key Takeaways}
+
+Seven conclusions emerge from this overview of the regulatory landscape.
+
+\begin{enumerate}
+\item The UK has no AI-specific financial services regulation and the FCA has said it does not plan any; existing frameworks apply to AI agents.
+\item SS1/23 applies to AI models used by banks with internal-model approval, and is a sound benchmark for others; it requires risk-based tiering but does not prescribe the tiers.
+\item The operational resilience rules, now past their March 2025 deadline, require firms to stay within impact tolerances; AI agents supporting important business services must be mapped and tested.
+\item SS2/21 requires due diligence and exit planning for LLM provider dependencies, recognising these as material third-party relationships.
+\item Consumer Duty requires good outcomes across all four dimensions; foreseeable AI harm must be prevented through appropriate controls.
+\item SM\&CR requires named human accountability for AI agent decisions and controls, documented in Statements of Responsibilities.
+\item UK GDPR requires lawful basis, transparency, and potentially DPIA for AI processing of personal data.
+\end{enumerate}
+
+\section{Questions for Challenge}
+
+\subsection{For Board and Executive Committee}
+
+When AI agent matters come to board or executive committee, these questions should be addressed. Do we have a clear view of all AI agents deployed or in development across the organisation? Have we tiered the models inside our AI agents for governance intensity, in line with SS1/23? Who is accountable under SM\&CR for AI agent decisions, and is this documented in their Statement of Responsibilities?
+
+\subsection{For Risk Committees}
+
+Risk committees should probe the following. What is our risk appetite for AI agent failures, and how is this documented? Have we tested AI agent dependencies in our operational resilience scenario testing? What is our exit strategy if our primary LLM provider fails or becomes unavailable?
+
+\subsection{For Compliance}
+
+Compliance functions should examine Consumer Duty compliance for AI agents: how do we demonstrate good outcomes? Have we completed DPIAs for AI agents processing personal data? Is our privacy notice accurate regarding AI processing, or does it need updating?
+
+\subsection{For Audit}
+
+Internal and external audit should verify that AI agents are included in the model inventory. Has independent validation been conducted proportionate to risk? Is ongoing monitoring in place and producing evidenced results?
+
+\section{Further Reading}
+
+\begin{tabular}{ll}
+\toprule
+\textbf{Topic} & \textbf{Where to Find It} \\
+\midrule
+SS1/23 deep dive & Chapter 4 \\
+Operational resilience deep dive & Chapter 5 \\
+SS2/21 deep dive & Chapter 6 \\
+Consumer Duty implementation & Chapter 8 \\
+Technical architecture for compliance & Part B \\
+Implementation details & Part C \\
+\bottomrule
+\end{tabular}
+
+\section{Regulatory Source Documents}
+
+\begin{tabular}{p{0.55\textwidth}p{0.37\textwidth}}
+\toprule
+\textbf{Document} & \textbf{Reference} \\
+\midrule
+SS1/23 Model risk management principles for banks & PRA, May 2023; updated April 2026 \\
+SS1/21 Operational resilience (PRA) & PRA, March 2021; updated March 2022 \\
+PS21/3 Building operational resilience (FCA) & FCA, March 2021 \\
+SS2/21 Outsourcing and third party risk management & PRA, March 2021; update effective 18 March 2027 \\
+PS16/24 (PRA) / PS24/16 (FCA) Critical third parties & November 2024; in force 1 January 2025 \\
+FG22/5 and PS22/9 Consumer Duty & FCA, July 2022 \\
+FCA AI Update & FCA, April 2024 \\
+SM\&CR & FCA and PRA rules; reform in progress \\
+UK GDPR, as amended by the Data (Use and Access) Act 2025 & legislation.gov.uk \\
+ICO guidance on AI and data protection; ADM guidance & ICO, 2023 (under review); December 2026 \\
+\bottomrule
+\end{tabular}
+
+\vspace{1em}
+\emph{Next: Chapter 3 -- The Governance-First Philosophy}

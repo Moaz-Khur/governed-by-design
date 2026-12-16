@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/esploro-group/governed-by-design/verification/schema/ledger.schema.json",
+  "title": "Governed by Design chapter verification ledger",
+  "description": "One file per chapter at verification/<volume>/<chapter>.yml. Dates are ISO 8601 (YYYY-MM-DD).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["chapter", "book", "volume", "title", "law_as_at", "status", "sources", "claims_to_check", "verified_by", "open_issues"],
+  "properties": {
+    "chapter": { "type": "string", "pattern": "^[A-Z][A-Za-z0-9-]*[0-9]+$", "description": "Chapter id, e.g. A4 or C10. Must match the file name." },
+    "book": { "type": "string", "pattern": "^[a-z]$", "description": "Book id within the volume, e.g. a." },
+    "volume": { "type": "string", "pattern": "^[a-z]{2,8}$", "description": "Volume id from series.yml. Must match the directory name." },
+    "title": { "type": "string", "minLength": 1 },
+    "law_as_at": { "type": "string", "format": "date", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+    "status": { "enum": ["unverified", "in-review", "verified", "needs-update"] },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "title", "url"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$" },
+          "title": { "type": "string", "minLength": 1 },
+          "url": { "type": "string", "pattern": "^https?://" },
+          "version": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "claims_to_check": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "verified_by": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["role", "date"],
+        "anyOf": [
+          { "required": ["github"] },
+          { "required": ["name"] },
+          { "required": ["credit_as"] }
+        ],
+        "properties": {
+          "github": { "type": ["string", "null"] },
+          "name": { "type": ["string", "null"] },
+          "credit_as": { "type": ["string", "null"], "description": "Anonymous role descriptor, printed instead of the name." },
+          "role": { "enum": ["practitioner-reviewer", "technical-reviewer", "verifier", "jurisdiction-editor", "series-editor", "author"] },
+          "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+          "notes": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "open_issues": { "type": "array", "items": { "type": "integer", "minimum": 1 } }
+  }
+}
