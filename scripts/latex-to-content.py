@@ -31,6 +31,7 @@ class LatexToMarkdownConverter:
             'warning': 'warning',
             'regulatoryref': 'regulatory',
             'actionitem': 'action',
+            'toolbox': 'tools',
         }
 
         # Code language mappings
@@ -149,6 +150,9 @@ class LatexToMarkdownConverter:
             def replace_callout(match):
                 inner = match.group(1).strip()
                 inner = self._clean_latex_text(inner)
+                if callout_type == 'tools':
+                    # The printed books point to their appendix; the web reader has a Tools page.
+                    inner = inner.replace('The appendix Tools and Open-Source Projects', 'The [Tools page](/tools)')
                 return f'\n::callout{{type="{callout_type}"}}\n{inner}\n::\n'
 
             content = re.sub(pattern, replace_callout, content, flags=re.DOTALL)
@@ -364,6 +368,11 @@ class LatexToMarkdownConverter:
         """Clean LaTeX formatting from text."""
         # Remove column specifications like p{0.45\textwidth}
         text = re.sub(r'p\{[^}]+\}', '', text)
+
+        # Keep links (Tooling boxes link each tool) as Markdown links
+        text = re.sub(r'\\href\{([^}]+)\}\{([^}]+)\}', r'[\2](\1)', text)
+        text = re.sub(r'\\path\{([^}]+)\}', r'`\1`', text)
+        text = text.replace('~', ' ')
 
         text = re.sub(r'\\textbf\{([^}]+)\}', r'\1', text)
         text = re.sub(r'\\(?:textit|emph)\{([^}]+)\}', r'\1', text)

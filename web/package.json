@@ -17,10 +17,12 @@
     "convert": "python3 ../scripts/latex-to-content.py",
     "build:search": "node scripts/build-search-index.cjs",
     "build:verification": "node scripts/build-verification.mjs",
-    "build:content": "npm run convert && npm run build:search && npm run build:verification",
-    "predev": "npm run build:verification",
-    "prebuild": "npm run build:verification",
-    "pregenerate": "npm run build:verification",
+    "build:tools": "node scripts/build-tools.mjs",
+    "build:data": "npm run build:verification && npm run build:tools",
+    "build:content": "npm run convert && npm run build:search && npm run build:data",
+    "predev": "npm run build:data",
+    "prebuild": "npm run build:data",
+    "pregenerate": "npm run build:data",
     "typecheck": "nuxt typecheck"
   },
   "dependencies": {

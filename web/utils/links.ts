@@ -8,6 +8,7 @@ export type IssueForm =
   | 'case-study'
   | 'jurisdiction-editor'
   | 'jurisdiction-proposal'
+  | 'tool-suggestion'
 
 export function issueFormUrl(form: IssueForm, params: Record<string, string> = {}): string {
   const query = new URLSearchParams({ template: `${form}.yml`, ...params })

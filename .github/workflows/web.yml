@@ -8,12 +8,14 @@ on:
       - "web/**"
       - "latex/**"
       - "scripts/latex-to-content.py"
+      - "tools.yml"
       - ".github/workflows/web.yml"
   pull_request:
     paths:
       - "web/**"
       - "latex/**"
       - "scripts/latex-to-content.py"
+      - "tools.yml"
       - ".github/workflows/web.yml"
   workflow_dispatch:
 

@@ -5,6 +5,7 @@ const navigation = [
   { name: 'Governance', title: 'Governance & Risk', path: '/governance' },
   { name: 'Architecture', title: 'Architecture & Strategy', path: '/architecture' },
   { name: 'Implementation', title: 'Implementation & Operations', path: '/implementation' },
+  { name: 'Tools', title: 'Tools and open-source projects', path: '/tools' },
   { name: 'Series', path: '/series' },
   { name: 'Contribute', path: '/contribute' },
   { name: 'Credits', path: '/credits' },
@@ -110,6 +111,7 @@ watch(() => route.path, () => { mobileMenuOpen.value = false })
             <h2 class="font-sans text-xs font-semibold uppercase tracking-wider text-gold-300 mb-3">Project</h2>
             <ul class="space-y-2 text-sm">
               <li><NuxtLink to="/series" class="hover:text-white">Series and volumes</NuxtLink></li>
+              <li><NuxtLink to="/tools" class="hover:text-white">Tools</NuxtLink></li>
               <li><NuxtLink to="/contribute" class="hover:text-white">Contribute</NuxtLink></li>
               <li><NuxtLink to="/credits" class="hover:text-white">Credits</NuxtLink></li>
               <li><NuxtLink to="/glossary" class="hover:text-white">Glossary</NuxtLink></li>

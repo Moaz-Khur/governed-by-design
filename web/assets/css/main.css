@@ -99,6 +99,14 @@
     @apply text-emerald-800;
   }
 
+  .callout-tools {
+    @apply bg-teal-50 border-teal-700;
+  }
+
+  .callout-tools .callout-title {
+    @apply text-teal-800;
+  }
+
   /* Book badges */
   .book-badge {
     @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium;

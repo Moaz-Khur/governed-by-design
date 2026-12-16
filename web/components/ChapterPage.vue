@@ -114,6 +114,8 @@ useHead({
         </div>
       </div>
 
+      <ChapterTools :chapter-id="id" />
+
       <section v-if="chapterQuizzes.length > 0" class="mt-12">
         <button
           class="flex items-center justify-between w-full p-4 card hover:border-gold transition-colors"

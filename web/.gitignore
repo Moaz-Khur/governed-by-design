@@ -6,3 +6,4 @@ dist
 content/
 public/search-index.json
 data/verification.json
+data/tools.json
