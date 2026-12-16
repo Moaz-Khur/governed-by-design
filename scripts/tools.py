@@ -228,9 +228,10 @@ def render(data: dict, book: str) -> str:
             f"\\section*{{{tex(controls[control])}}}",
             "",
             "{\\small",
-            "\\begin{longtable}{@{}>{\\raggedright\\arraybackslash}p{0.23\\textwidth}"
-            ">{\\raggedright\\arraybackslash}p{0.47\\textwidth}"
-            ">{\\raggedright\\arraybackslash}p{0.09\\textwidth}"
+            # Column widths plus the three inter-column gaps must stay within \\textwidth.
+            "\\begin{longtable}{@{}>{\\raggedright\\arraybackslash}p{0.22\\textwidth}"
+            ">{\\raggedright\\arraybackslash}p{0.45\\textwidth}"
+            ">{\\raggedright\\arraybackslash}p{0.08\\textwidth}"
             ">{\\raggedright\\arraybackslash}p{0.13\\textwidth}@{}}",
             "\\toprule",
             "Tool & What it helps with & Chapters & Licence \\\\",
