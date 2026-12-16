@@ -1,0 +1,26 @@
+{
+  // Everything needed to do the hands-on exercises and labs in the browser
+  // (GitHub Codespaces) or locally (VS Code Dev Containers): Python for the
+  // companion services, Java 21 for the platform, Node 22 for the web reader,
+  // OPA for the policies and kubectl for the manifests. No API keys needed.
+  "name": "Governed by Design: exercises and labs",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12",
+  "features": {
+    "ghcr.io/devcontainers/features/java:1": { "version": "21", "installGradle": "false" },
+    "ghcr.io/devcontainers/features/node:1": { "version": "22" },
+    "ghcr.io/devcontainers/features/kubectl-helm-minikube:1": { "helm": "none", "minikube": "none" }
+  },
+  "postCreateCommand": "bash .devcontainer/setup.sh",
+  "forwardPorts": [3000, 8000, 8080],
+  "portsAttributes": {
+    "3000": { "label": "Web reader" },
+    "8000": { "label": "Python services" },
+    "8080": { "label": "Java platform" }
+  },
+  "customizations": {
+    "codespaces": { "openFiles": ["exercises/README.md"] },
+    "vscode": {
+      "extensions": ["ms-python.python", "charliermarsh.ruff", "tsandall.opa", "vscjava.vscode-java-pack", "Vue.volar", "redhat.vscode-yaml"]
+    }
+  }
+}
