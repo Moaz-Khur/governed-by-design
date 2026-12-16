@@ -1,0 +1,7 @@
+# closegate integration: the companion platform's runtime requirements plus
+# closegate's policy library. closegate-policy is not on PyPI yet
+# (closegate issue #3), so it is pinned to a commit archive on GitHub.
+# Tests: also install ../../python/requirements-dev.txt. No API key or
+# running service is needed.
+-r ../../python/requirements.txt
+closegate-policy @ https://github.com/esploro-group/closegate/archive/b6ffcb866a40d8c1ae61781ac2ec7d6d30b474f0.tar.gz#subdirectory=packages/closegate_policy

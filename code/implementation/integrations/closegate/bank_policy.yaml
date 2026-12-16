@@ -1,0 +1,86 @@
+# Bank agent tool policy, written in closegate's vocabulary.
+# Reference: Implementation & Operations, IMP-5 (Policy Enforcement),
+# IMP-11 (MCP), IMP-21 (Payment Agent), IMP-22 (KYC Agent);
+# Governance & Risk, GOV-9 (Control Framework for AI Agents).
+#
+# This file is read by closegate_bank/policy.py and turned into a
+# closegate_policy.gate.PolicyConfig. It is NOT the closegate engine's
+# policy.yaml: that schema is for ledger reconciliation (GL accounts and
+# match strategies). The words are closegate's: materiality, segregation
+# of duties, always-human accounts, types that are never auto-confirmed,
+# and verbatim rule text that every audit row quotes.
+#
+# Every rule here is an example firm-policy choice for a fictional bank,
+# not a regulatory requirement. Amounts that differ by jurisdiction are not
+# in this file: the materiality threshold is
+# human_review.payment_amount_threshold in config/jurisdictions/<id>.yaml.
+
+version: "1"
+policy_id: gbd-bank-agent-tools
+
+# closegate PolicyReason -> the verbatim rule an auditor will read.
+rules:
+  MATERIALITY_OVER_THRESHOLD: >-
+    An agent-initiated payment above the human-review threshold
+    (human_review.payment_amount_threshold in the jurisdiction profile) is
+    never released automatically. A member of payments operations must
+    approve it.
+  SOD_SAME_ACTOR: >-
+    Segregation of duties: the actor that proposed a payment must not also
+    approve it. An agent may propose a payment; it may never approve its own
+    proposal or another agent's.
+  ACCOUNT_FORCED_HUMAN: >-
+    Payments from an account with a vulnerable-customer, power-of-attorney or
+    dormancy marker always need human review, whatever the amount.
+  MISSING_RATIONALE: >-
+    A person who approves a payment above the human-review threshold, or who
+    discounts a screening alert, must record a rationale. The rationale is
+    kept in the audit log.
+  STATE_INVALID: >-
+    Only a payment or alert that is still awaiting a decision can be
+    approved or dispositioned.
+  STRATEGY_REQUIRES_HUMAN: >-
+    Payment types listed under never_auto_release are not released
+    automatically.
+  LLM_PROPOSAL_REQUIRES_HUMAN: >-
+    An agent may propose a payment or summarise an alert. Approving a payment
+    or dispositioning an alert (tier T2 and above) is done by a person or by
+    the deterministic payment release service, never by an agent.
+  ENGINE_LLM_DISAGREE_HOLD: >-
+    When the release service and the agent disagree, the payment is held for
+    a person.
+  ENTITY_UNRESOLVED: >-
+    Payments whose owning entity cannot be resolved are held for a person.
+
+# closegate always_human_accounts: account markers that force a human.
+always_human_accounts:
+  - VULNERABLE-CUSTOMER
+  - POWER-OF-ATTORNEY
+  - DORMANT
+
+# closegate no_auto_confirm_match_types: payment types the release service
+# may never release on its own. Each has its own verbatim rule.
+never_auto_release:
+  international: >-
+    Cross-border payments proposed by an agent are not released
+    automatically; payments operations checks the payee and the corridor.
+
+# Customer-channel rules (IMP-21, IMP-22). These are not gate decisions in
+# closegate's matrix, but refusals under them cite this file in the same way.
+customer_channel:
+  own_records_only: >-
+    A customer may see and act on only their own accounts and applications.
+  upload_requires_open_application: >-
+    Document upload sessions are created only for applications that are in
+    progress.
+
+# KYC screening (IMP-22). A screening alert is a match the screening engine
+# proposes between a customer and a list entry. Confirming or discounting it
+# is a human decision for the lists below.
+screening:
+  always_human_lists:
+    - SANCTIONS
+    - PEP
+  rule: >-
+    Sanctions and PEP screening alerts are dispositioned by a KYC analyst.
+    An agent may summarise an alert; it may not confirm or discount it.
