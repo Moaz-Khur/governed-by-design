@@ -104,6 +104,7 @@ In `series.yml`, an accepted volume lists its books like this:
 
 - `latex/common/` holds the preamble, the glossary, the shared front matter (title, copyright and licence pages) and the generated acknowledgements. Every volume uses it.
 - The glossary is shared. Add jurisdiction-specific acronyms to it rather than redefining terms per volume.
+- Tools are series-wide. [`tools.yml`](tools.yml) lists the open-source tools that help implement each control objective, with the chapters they belong to; `scripts/tools.py` generates each book's tools appendix from it. A new volume adds its chapter ids to the entries that apply, and may add tools specific to its jurisdiction.
 - Credits are series-wide. `contributors.yml` records which volumes each person worked on, and the "Verified by" section of the acknowledgements is grouped by volume.
 
 ## Future books

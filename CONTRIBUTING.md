@@ -67,6 +67,12 @@ The code is in `code/` (templates for *Governance & Risk* and runnable examples 
 
 Issues labelled `good first issue` are a good place to start.
 
+### Suggest a tool
+
+Each book names open-source tools that help implement its controls, in Tooling boxes in the chapters, in a "Tools and Open-Source Projects" appendix, and on the web reader's Tools page. All three are generated from or checked against [`tools.yml`](tools.yml). To suggest a tool, or correct an entry (a licence change, a project that has been archived, a status that has moved on), use the **Suggest a tool** issue form. Say whether you are affiliated with the tool: affiliation does not rule a suggestion out, but we need to know.
+
+If you edit `tools.yml` in a pull request, run `make tools` to regenerate the appendices and `make check` to validate the file and the Tooling boxes. Esploro Group, which publishes the series, also publishes some of the tools listed; `scripts/tools.py` checks that they are marked and are never listed without an alternative.
+
 ### New case studies
 
 Each book has worked case studies (a payment agent and a KYC agent in the UK volume). New ones are welcome where they show something the existing ones do not: a different product, a different failure, a different regulatory angle.

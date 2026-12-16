@@ -1,0 +1,101 @@
+name: Suggest a tool
+description: Suggest an open-source tool, protocol or framework for the tools list (tools.yml), or correct an entry.
+title: "[Tool] "
+labels: ["tools", "help wanted"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The tools list in `tools.yml` feeds the Tooling boxes in the chapters, the "Tools and Open-Source Projects" appendix of each book, and the Tools page of the web reader. Tools are chosen for their fit to a chapter's control objectives, not for popularity.
+
+        We list open-source tools, open protocols and published frameworks. Vendor-only commercial products are out of scope unless they have an open-source core that does the job on its own. A listing is not an endorsement.
+
+        Esploro Group, which publishes this series, also publishes some of the tools listed. Its tools are marked and are always shown alongside alternatives.
+  - type: input
+    id: name
+    attributes:
+      label: Tool name
+      placeholder: "Open Policy Agent"
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: URL
+      description: The project's official site or source repository.
+      placeholder: "https://www.openpolicyagent.org/"
+    validations:
+      required: true
+  - type: input
+    id: licence
+    attributes:
+      label: Licence
+      description: As an SPDX identifier where there is one. For open-core projects, say which part is open.
+      placeholder: "Apache-2.0"
+    validations:
+      required: true
+  - type: input
+    id: chapters
+    attributes:
+      label: Chapters
+      description: The chapter ids where the tool helps, for example GOV-9, ARC-5, IMP-5.
+      placeholder: "ARC-5, IMP-5"
+    validations:
+      required: true
+  - type: textarea
+    id: control
+    attributes:
+      label: Which control does it help with?
+      description: The control objective it helps implement (for example deterministic policy enforcement, tamper-evident audit trail, PII redaction), what it does in one neutral sentence, and how it compares with the tools already listed for that control.
+    validations:
+      required: true
+  - type: textarea
+    id: status
+    attributes:
+      label: Maturity and maintenance
+      description: Latest release, release cadence, who maintains it, and any known limitations. Link to the evidence.
+    validations:
+      required: false
+  - type: dropdown
+    id: affiliation
+    attributes:
+      label: Are you affiliated with this tool?
+      description: For example as a maintainer, an employee or contractor of the company behind it, or an investor. Affiliation does not rule a suggestion out; we need to know so we can review it fairly.
+      options:
+        - "No"
+        - "Yes"
+    validations:
+      required: true
+  - type: textarea
+    id: affiliation_details
+    attributes:
+      label: If yes, describe the affiliation
+      placeholder: "I am a maintainer of the project."
+    validations:
+      required: false
+  - type: dropdown
+    id: anonymous
+    attributes:
+      label: How should we credit you?
+      description: Accepted suggestions are credited. With anonymous credit the book and web reader print only a role descriptor. Your GitHub account is still visible on this issue; see CONTRIBUTING.md.
+      options:
+        - "Credit me by name"
+        - "Credit me by a role descriptor"
+        - "No credit, please"
+    validations:
+      required: true
+  - type: input
+    id: credit
+    attributes:
+      label: Name or role descriptor
+      placeholder: "Jane Smith, or: A platform engineer at a UK bank"
+    validations:
+      required: false
+  - type: checkboxes
+    id: signoff
+    attributes:
+      label: Sign-off and publication grant
+      description: This is the same sign-off as `git commit -s`. See CONTRIBUTING.md, "Sign-off and publication grant".
+      options:
+        - label: "I certify the Developer Certificate of Origin 1.1 for this contribution. I also grant Esploro Group Press a perpetual, worldwide, non-exclusive, royalty-free licence to publish, adapt and distribute the contribution in any edition of the series, including paid print and ebook editions, with credit. I keep my copyright in the contribution."
+          required: true
