@@ -76,7 +76,7 @@ The **Verified** column records how each entry was checked:
     It has to explain what a bank does when the guidance deliberately leaves agents out.
 - **Agentic AI at federal level.** The OCC's November 2026 framework is examiner-side
   only. It ties control intensity to how much agency is transferred and how much human
-  oversight there is. That maps well onto Book A's tiered governance intensity.
+  oversight there is. That maps well onto the tiered governance intensity of *Governance & Risk*.
 - **Adverse action and explainability.**
   - Circular 2022-03 was withdrawn on 12 May 2025. This was confirmed on the CFPB page.
   - The statutory and regulatory duty to give specific reasons for adverse action
@@ -92,38 +92,38 @@ The **Verified** column records how each entry was checked:
     status, and the Colorado AG's implementing rules, are **unverified** and come from
     secondary sources.
 - **NYDFS is the most active US supervisor on AI.** Part 500 is fully in force. Its
-    industry letters on AI and cyber, and its agentic-AI RFI, should feature in A2 and A9.
+    industry letters on AI and cyber, and its agentic-AI RFI, should feature in GOV-2 and GOV-9.
 
-## 3. Proposed chapter outline (Book A equivalent)
+## 3. Proposed chapter outline (mirrors *Governance & Risk*)
 
 | UK chapter | US chapter | Change |
 |---|---|---|
-| A1 AI Agents Meet Banking Reality | A1 AI Agents Meet US Banking | Light adaptation |
-| A2 The UK Regulatory Landscape | A2 The US Regulatory Landscape: dual banking, the federal agencies, the CFPB, the states and federal preemption policy | Replace |
-| A3 The Governance-First Philosophy (SM&CR) | A3 Governance-First without SM&CR: board oversight, 12 USC 1818 individual liability and NYDFS certifications | Replace the accountability sections |
-| A4 Model Risk Management (SS1/23) | A4 Model Risk after SR 11-7: SR 26-2 and governing what it excludes | Replace |
-| A5 Operational Resilience (PS21/3) | A5 Operational Resilience: the Sound Practices paper and the 36-hour notification rule | Replace |
-| A6 Outsourcing and Third-Party Risk (SS2/21) | A6 Third-Party Risk: the 2023 guidance, the 2026 proposal and NYDFS 500.11 | Replace |
-| A7 Privacy and Data Protection | A7 Privacy without a Federal Privacy Law: GLBA, FCRA, state privacy and ADMT laws, and Section 1033 | Replace |
-| A8 Consumer Duty Implementation | A8 Fair Lending, UDAAP and Adverse Action for Agent Decisions | Replace |
-| A9 to A11 Controls, Observability, Monitoring | Same, with US record-keeping and exam expectations | Light adaptation |
-| A12 Case Study: Payment Agent | A12 Payment Agent under Regulation E and NACHA rules | Replace the regulatory sections |
-| A13 Case Study: KYC Agent | A13 KYC Agent under the BSA, CIP and CDD rules, with the BSA officer in place of the MLRO | Replace |
-| A14 Lessons for Governance Teams | A14 | Carry over |
-| A15 The Regulatory Road Ahead | A15: the interagency AI RFI, the final third-party guidance, Section 1033 and preemption of state AI laws | Replace |
+| GOV-1 AI Agents Meet Banking Reality | GOV-1 AI Agents Meet US Banking | Light adaptation |
+| GOV-2 The UK Regulatory Landscape | GOV-2 The US Regulatory Landscape: dual banking, the federal agencies, the CFPB, the states and federal preemption policy | Replace |
+| GOV-3 The Governance-First Philosophy (SM&CR) | GOV-3 Governance-First without SM&CR: board oversight, 12 USC 1818 individual liability and NYDFS certifications | Replace the accountability sections |
+| GOV-4 Model Risk Management (SS1/23) | GOV-4 Model Risk after SR 11-7: SR 26-2 and governing what it excludes | Replace |
+| GOV-5 Operational Resilience (PS21/3) | GOV-5 Operational Resilience: the Sound Practices paper and the 36-hour notification rule | Replace |
+| GOV-6 Outsourcing and Third-Party Risk (SS2/21) | GOV-6 Third-Party Risk: the 2023 guidance, the 2026 proposal and NYDFS 500.11 | Replace |
+| GOV-7 Privacy and Data Protection | GOV-7 Privacy without a Federal Privacy Law: GLBA, FCRA, state privacy and ADMT laws, and Section 1033 | Replace |
+| GOV-8 Consumer Duty Implementation | GOV-8 Fair Lending, UDAAP and Adverse Action for Agent Decisions | Replace |
+| GOV-9 to GOV-11 Controls, Observability, Monitoring | Same, with US record-keeping and exam expectations | Light adaptation |
+| GOV-12 Case Study: Payment Agent | GOV-12 Payment Agent under Regulation E and NACHA rules | Replace the regulatory sections |
+| GOV-13 Case Study: KYC Agent | GOV-13 KYC Agent under the BSA, CIP and CDD rules, with the BSA officer in place of the MLRO | Replace |
+| GOV-14 Lessons for Governance Teams | GOV-14 | Carry over |
+| GOV-15 The Regulatory Road Ahead | GOV-15: the interagency AI RFI, the final third-party guidance, Section 1033 and preemption of state AI laws | Replace |
 
-**Book B and Book C annexes needed.**
+**Annexes needed to *Architecture & Strategy* and *Implementation & Operations*.**
 
-- **B-US1 Governance constraints.** Map SR 26-2, the third-party guidance and NYDFS
-  Part 500 to B3.
-- **B-US2 Privacy architecture.** Cover GLBA safeguards, state privacy laws and Section
-  1033 data access (B7).
-- **C-US1 Incident runbooks.** Cover the 36-hour federal clock, the NYDFS 72-hour clock
-  (to be verified) and state breach-notification laws (C20).
-- **C-US2 Adverse-action reason generation.** Explain how to produce compliant specific
-  reasons from agent decisions (C8 and C12).
-- **C-US3 Payment agent build notes.** Cover Regulation E error resolution (C21).
-- **C-US4 KYC agent build notes.** Cover CIP and CDD (C22).
+- **ARC-US-1 Governance constraints.** Map SR 26-2, the third-party guidance and NYDFS
+  Part 500 to ARC-3.
+- **ARC-US-2 Privacy architecture.** Cover GLBA safeguards, state privacy laws and Section
+  1033 data access (ARC-7).
+- **IMP-US-1 Incident runbooks.** Cover the 36-hour federal clock, the NYDFS 72-hour clock
+  (to be verified) and state breach-notification laws (IMP-20).
+- **IMP-US-2 Adverse-action reason generation.** Explain how to produce compliant specific
+  reasons from agent decisions (IMP-8 and IMP-12).
+- **IMP-US-3 Payment agent build notes.** Cover Regulation E error resolution (IMP-21).
+- **IMP-US-4 KYC agent build notes.** Cover CIP and CDD (IMP-22).
 
 ## 4. What carries over and what does not
 
@@ -132,7 +132,7 @@ The **Verified** column records how each entry was checked:
 - the governance-first philosophy, the three lines of defence and tiered intensity;
 - the control framework, observability and monitoring chapters;
 - the lessons chapter;
-- Books B and C, apart from the annexes listed above.
+- *Architecture & Strategy* and *Implementation & Operations*, apart from the annexes listed above.
 
 **Does not carry over:**
 

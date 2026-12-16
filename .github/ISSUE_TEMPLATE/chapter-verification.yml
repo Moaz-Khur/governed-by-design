@@ -13,8 +13,8 @@ body:
     id: chapter
     attributes:
       label: Chapter
-      description: Chapter id, as in the ledger file name. Chapters are in the UK volume unless you name another, e.g. "eu/A3".
-      placeholder: "A4"
+      description: Chapter id, as in the ledger file name. Chapters are in the UK volume unless you name another, e.g. "eu/GOV-3".
+      placeholder: "GOV-4"
     validations:
       required: true
   - type: textarea

@@ -25,18 +25,18 @@ The UK Banking volume has three books. Each can be read on its own and points to
 
 | Book | Who it is for | What it covers |
 |------|---------------|----------------|
-| **A. Governance & Risk** (15 chapters) | Boards, chief executives, chief risk officers, compliance, internal audit | How existing UK regulation (PRA SS1/23, PS21/3, SS2/21, the Consumer Duty, UK GDPR, SM&CR) applies to AI agents; control frameworks; evidence; case studies |
-| **B. Architecture & Strategy** (19 chapters) | CTOs, CIOs, enterprise architects, technical programme managers | Platform architecture that makes governance enforceable: policy enforcement, privacy, kill switches, MCP and A2A integration, observability, deployment, cost |
-| **C. Implementation & Operations** (23 chapters, plus [`code/book-c`](code/book-c)) | Software, ML and platform engineers | Worked code and configuration for the Book B architecture: policy enforcement, LLM integration, safety classifiers, testing, CI/CD, Kubernetes, monitoring, runbooks |
+| ***Governance & Risk*** (15 chapters) | Boards, chief executives, chief risk officers, compliance, internal audit | How existing UK regulation (PRA SS1/23, PS21/3, SS2/21, the Consumer Duty, UK GDPR, SM&CR) applies to AI agents; control frameworks; evidence; case studies |
+| ***Architecture & Strategy*** (19 chapters) | CTOs, CIOs, enterprise architects, technical programme managers | Platform architecture that makes governance enforceable: policy enforcement, privacy, kill switches, MCP and A2A integration, observability, deployment, cost |
+| ***Implementation & Operations*** (23 chapters, plus [`code/implementation`](code/implementation)) | Software, ML and platform engineers | Worked code and configuration for the *Architecture & Strategy* architecture: policy enforcement, LLM integration, safety classifiers, testing, CI/CD, Kubernetes, monitoring, runbooks |
 
 <details>
 <summary>Chapter lists</summary>
 
-**Book A: Governance & Risk.** A1 AI Agents Meet Banking Reality; A2 The UK Regulatory Landscape; A3 The Governance-First Philosophy; A4 Model Risk Management (SS1/23); A5 Operational Resilience (PS21/3); A6 Outsourcing & Third-Party Risk (SS2/21); A7 Privacy & Data Protection (UK GDPR); A8 Consumer Duty Implementation; A9 Control Framework for AI Agents; A10 Observability as Audit Evidence; A11 Monitoring for Risk; A12 Case Study: Payment Agent Governance; A13 Case Study: KYC Agent Governance; A14 Lessons for Governance Teams; A15 The Regulatory Road Ahead.
+***Governance & Risk*.** GOV-1 AI Agents Meet Banking Reality; GOV-2 The UK Regulatory Landscape; GOV-3 The Governance-First Philosophy; GOV-4 Model Risk Management (SS1/23); GOV-5 Operational Resilience (PS21/3); GOV-6 Outsourcing & Third-Party Risk (SS2/21); GOV-7 Privacy & Data Protection (UK GDPR); GOV-8 Consumer Duty Implementation; GOV-9 Control Framework for AI Agents; GOV-10 Observability as Audit Evidence; GOV-11 Monitoring for Risk; GOV-12 Case Study: Payment Agent Governance; GOV-13 Case Study: KYC Agent Governance; GOV-14 Lessons for Governance Teams; GOV-15 The Regulatory Road Ahead.
 
-**Book B: Architecture & Strategy.** B1 The Business Case for AI Agents; B2 Legacy Estates & Integration Strategy; B3 Governance as Architectural Constraint; B4 System Architecture Overview; B5 Policy Enforcement Architecture; B6 The Hybrid Java/Python Architecture; B7 Privacy Architecture; B8 Resilience & Kill Switch Architecture; B9 MCP & A2A Integration Strategy; B10 Client-Side & Edge Architecture; B11 Observability Architecture; B12 Deployment Architecture; B13 Cost Management & Economics; B14 Scaling Architecture; B15 Monitoring & Alerting Architecture; B16 Case Study: Payment Agent Architecture; B17 Case Study: KYC Agent Architecture; B18 Lessons for Technical Leaders; B19 Technology Roadmap.
+***Architecture & Strategy*.** ARC-1 The Business Case for AI Agents; ARC-2 Legacy Estates & Integration Strategy; ARC-3 Governance as Architectural Constraint; ARC-4 System Architecture Overview; ARC-5 Policy Enforcement Architecture; ARC-6 The Hybrid Java/Python Architecture; ARC-7 Privacy Architecture; ARC-8 Resilience & Kill Switch Architecture; ARC-9 MCP & A2A Integration Strategy; ARC-10 Client-Side & Edge Architecture; ARC-11 Observability Architecture; ARC-12 Deployment Architecture; ARC-13 Cost Management & Economics; ARC-14 Scaling Architecture; ARC-15 Monitoring & Alerting Architecture; ARC-16 Case Study: Payment Agent Architecture; ARC-17 Case Study: KYC Agent Architecture; ARC-18 Lessons for Technical Leaders; ARC-19 Technology Roadmap.
 
-**Book C: Implementation & Operations.** C1 Developer Introduction; C2 Architecture for Developers; C3 Spring Boot Starters; C4 Declarative Pipeline DSL; C5 Policy Enforcement Implementation; C6 LLM Integration Patterns; C7 Adversarial Defence Implementation; C8 Safety Models & Classifiers; C9 Privacy Implementation; C10 Kill Switches & Circuit Breakers; C11 MCP & A2A Implementation; C12 Model Routing Implementation; C13 RAG Implementation; C14 Client-Side Implementation; C15 Testing Strategies; C16 Observability Implementation; C17 CI/CD Pipeline Implementation; C18 Kubernetes Deployment; C19 Monitoring Implementation; C20 Operational Runbooks; C21 Building a Payment Agent; C22 Building a KYC Agent; C23 Developer Lessons.
+***Implementation & Operations*.** IMP-1 Developer Introduction; IMP-2 Architecture for Developers; IMP-3 Spring Boot Starters; IMP-4 Declarative Pipeline DSL; IMP-5 Policy Enforcement Implementation; IMP-6 LLM Integration Patterns; IMP-7 Adversarial Defence Implementation; IMP-8 Safety Models & Classifiers; IMP-9 Privacy Implementation; IMP-10 Kill Switches & Circuit Breakers; IMP-11 MCP & A2A Implementation; IMP-12 Model Routing Implementation; IMP-13 RAG Implementation; IMP-14 Client-Side Implementation; IMP-15 Testing Strategies; IMP-16 Observability Implementation; IMP-17 CI/CD Pipeline Implementation; IMP-18 Kubernetes Deployment; IMP-19 Monitoring Implementation; IMP-20 Operational Runbooks; IMP-21 Building a Payment Agent; IMP-22 Building a KYC Agent; IMP-23 Developer Lessons.
 
 </details>
 
@@ -52,10 +52,10 @@ To build them yourself you need either a TeX Live installation (with `latexmk`) 
 
 ```bash
 make all       # all three books
-make book-a    # one book
+make governance    # one book (or architecture, implementation)
 ```
 
-The PDFs are written to `build/governed-by-design-part-{a,b,c}.pdf`. Without a local TeX installation the build script uses the `texlive/texlive` docker image. See [BUILD.md](BUILD.md).
+The PDFs are written to `build/governed-by-design-governance-and-risk.pdf`, `build/governed-by-design-architecture-and-strategy.pdf` and `build/governed-by-design-implementation-and-operations.pdf`. Without a local TeX installation the build script uses the `texlive/texlive` docker image. See [BUILD.md](BUILD.md).
 
 ### Web reader
 
@@ -108,11 +108,11 @@ Contributors keep the copyright in their contributions. By signing off a commit 
 governed-by-design/
 ├── latex/
 │   ├── common/            # preamble, glossary, front matter, generated acknowledgements
-│   ├── book-a/            # Book A: main.tex and chapters/
-│   ├── book-b/            # Book B
-│   ├── book-c/            # Book C
+│   ├── governance/        # Governance & Risk: main.tex and chapters/ (GOV-1.tex ...)
+│   ├── architecture/      # Architecture & Strategy (ARC-1.tex ...)
+│   ├── implementation/    # Implementation & Operations (IMP-1.tex ...)
 │   └── _template/         # skeleton for a new volume
-├── code/                  # example code (book-a templates, book-c platform)
+├── code/                  # example code (governance templates, implementation platform)
 ├── verification/          # per-chapter verification ledgers and their schema
 ├── proposals/             # proposals for new jurisdiction volumes
 ├── web/                   # Nuxt companion reader

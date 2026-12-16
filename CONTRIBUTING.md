@@ -36,8 +36,8 @@ Every accepted contribution is credited in the book. See [Credit](#credit).
 This is the main thing the series needs. A chapter counts as verified when two independent people have checked it, at least one of them a practitioner in that jurisdiction (see [GOVERNANCE.md](GOVERNANCE.md#how-a-chapter-becomes-verified)).
 
 1. Pick a chapter. Run `make status` or look at the verification status in the repository, or choose an open issue labelled `verification`. Chapters with no verifiers yet are the most useful.
-2. Open its ledger, `verification/<volume>/<chapter>.yml` (for example `verification/uk/A4.yml`). It lists the primary **sources** the chapter relies on and the specific **claims to check**. The file format is explained in [verification/README.md](verification/README.md).
-3. Read the chapter (PDF, web reader or `latex/book-*/chapters/`).
+2. Open its ledger, `verification/<volume>/<chapter>.yml` (for example `verification/uk/GOV-4.yml`). It lists the primary **sources** the chapter relies on and the specific **claims to check**. The file format is explained in [verification/README.md](verification/README.md).
+3. Read the chapter (PDF, web reader or `latex/<book>/chapters/`).
 4. For each source: open the URL, confirm it is the current version, and confirm the chapter describes it accurately.
 5. For each claim to check: say whether it is correct, wrong, out of date, or overstated, with the paragraph or section of the source that shows it.
 6. Note anything the ledger misses: a claim that should be on the list, or a source the chapter should cite.
@@ -59,11 +59,11 @@ Typos, broken links, wrong cross-references, out-of-date references, mistakes in
 
 ### Code fixes
 
-The code is in `code/` (examples for Books A and C), `scripts/` (build, conversion, credits and verification) and `web/` (the companion reader). It is licensed under Apache-2.0 (see [LICENSE-CODE](LICENSE-CODE)).
+The code is in `code/` (templates for *Governance & Risk* and runnable examples for *Implementation & Operations*), `scripts/` (build, conversion, credits and verification) and `web/` (the companion reader). It is licensed under Apache-2.0 (see [LICENSE-CODE](LICENSE-CODE)).
 
 - Keep changes focused, and say which chapter a change to `code/` relates to, because the book quotes the code.
 - If you change code that a chapter listing quotes, update the listing in the same pull request or say in the PR that it needs updating.
-- CI builds the PDFs and the web reader and runs basic checks on `code/book-c`. Run `make check` before you push.
+- CI builds the PDFs and the web reader and runs basic checks on `code/implementation`. Run `make check` before you push.
 
 Issues labelled `good first issue` are a good place to start.
 
@@ -99,7 +99,7 @@ If you want anonymous credit, the maintainer uses your GitHub no-reply address i
 ## If you do use git
 
 1. Fork the repository and create a branch.
-2. Make your change. For book text, edit `latex/book-*/chapters/`. To build a PDF, run `make book-a` (or `book-b`, `book-c`); it uses docker if you have no local TeX installation. See [BUILD.md](BUILD.md).
+2. Make your change. For book text, edit `latex/<book>/chapters/` (`governance`, `architecture` or `implementation`). To build a PDF, run `make governance` (or `make architecture`, `make implementation`); it uses docker if you have no local TeX installation. See [BUILD.md](BUILD.md).
 3. Add yourself to `contributors.yml`, or to `verified_by` in the ledger, and run `make credits` to regenerate the acknowledgements.
 4. Run `make check`.
 5. Sign off every commit: `git commit -s`. This adds `Signed-off-by: Your Name <you@example.com>`. The DCO check fails on any commit without it.
@@ -173,4 +173,4 @@ If your employer has rights in your work (many employment contracts give them ri
 - British English, plain and precise. Short sentences. No marketing language.
 - Cite a primary source, with a URL, for every regulatory claim. If you are not sure of the current status of something, say so in the text or add it to the ledger's `claims_to_check`. Never guess a reference number, date or paragraph.
 - Do not claim more than the text supports. The examples and case studies are illustrations, not reports of real deployments.
-- LaTeX: use the callout environments in `latex/common/preamble.tex` (`keypoint`, `warning`, `regulatoryref`, `actionitem`) and keep chapters building with `make book-x`.
+- LaTeX: use the callout environments in `latex/common/preamble.tex` (`keypoint`, `warning`, `regulatoryref`, `actionitem`) and keep chapters building with `make <book>`.

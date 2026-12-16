@@ -11,7 +11,7 @@ body:
     id: volume
     attributes:
       label: Volume and books
-      placeholder: "uk, Books A and B"
+      placeholder: "uk, Governance & Risk and Architecture & Strategy"
     validations:
       required: true
   - type: textarea

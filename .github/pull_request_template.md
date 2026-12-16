@@ -17,7 +17,7 @@
 - [ ] If I changed a chapter, I updated its ledger (`verification/<volume>/<chapter>.yml`): sources, claims, `law_as_at`, and `status` back to `needs-update` if the change undoes an earlier check.
 - [ ] If I changed code that a chapter quotes, the listing in the chapter is updated too (or I say below that it needs updating).
 - [ ] I added myself to `contributors.yml` (or a ledger's `verified_by`) and ran `make credits`, or I am happy for a maintainer to do it.
-- [ ] `make check` passes, and the affected book still builds (`make book-a`, `book-b` or `book-c`).
+- [ ] `make check` passes, and the affected book still builds (`make governance`, `architecture` or `implementation`).
 
 ## How you want to be credited
 

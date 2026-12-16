@@ -26,7 +26,7 @@ institution" in full.
   Insurance Authority and the Mandatory Provident Fund Schemes Authority (MPFA), gives
   firms a supervised route to test agentic use cases.
 
-Hong Kong is a good place to show Book A's governance-first approach working alongside
+Hong Kong is a good place to show the governance-first approach of *Governance & Risk* working alongside
 specific, recent supervisory expectations.
 
 ## 2. Regulatory map as at December 2026
@@ -80,7 +80,7 @@ The **Verified** column records how each entry was checked:
 
   The researcher read this text in full. It allows a move from human-in-the-loop to
   human-on-the-loop or human-in-command oversight (footnote 3). It should be the backbone
-  of A2, A4 and A9 in this volume.
+  of GOV-2, GOV-4 and GOV-9 in this volume.
 - **The agentic AI discussion paper (2 November 2026).** It floats several ideas:
   - delegation anchored to the customer's stated intent;
   - runtime permission, velocity and approval-gate controls;
@@ -102,35 +102,35 @@ The **Verified** column records how each entry was checked:
 - **Scam losses.** The HKMA consulted retail banks in 2025 on a shared-responsibility
   approach to authorised payment scams. No final framework has been found.
 
-## 3. Proposed chapter outline (Book A equivalent)
+## 3. Proposed chapter outline (mirrors *Governance & Risk*)
 
 | UK chapter | Hong Kong chapter | Change |
 |---|---|---|
-| A1 AI Agents Meet Banking Reality | A1 AI Agents Meet Hong Kong Banking | Light adaptation |
-| A2 The UK Regulatory Landscape | A2 The Hong Kong Landscape: HKMA, SFC, PCPD, the FSTB policy statement and the ART framework | Replace |
-| A3 The Governance-First Philosophy (SM&CR) | A3 Governance-First with Managers-in-Charge and HKMA management accountability | Replace the accountability sections |
-| A4 Model Risk Management (SS1/23) | A4 AI Model Risk under the ART Framework and SFC 24EC55 | Replace |
-| A5 Operational Resilience (PS21/3) | A5 Operational Resilience (OR-2), with Cap. 653 where it applies | Replace |
-| A6 Outsourcing and Third-Party Risk (SS2/21) | A6 Outsourcing (SA-2), Cloud Adoption and AI Providers | Replace |
-| A7 Privacy and Data Protection | A7 The PDPO and the PCPD AI Framework | Replace |
-| A8 Consumer Duty Implementation | A8 Treating Customers Fairly with AI: the TCF Charter, the Code of Banking Practice and the HKMA GenAI consumer-protection circulars | Replace |
-| A9 to A11 Controls, Observability, Monitoring | Same, with HKMA record-keeping expectations, including prompts | Light adaptation |
-| A12 Case Study: Payment Agent | A12 Payment Agent with "Know Your Agent" and intent-anchored delegation | Replace the regulatory sections |
-| A13 Case Study: KYC Agent | A13 KYC Agent under AMLO and AML-2 | Replace the MLRO sections |
-| A14 Lessons for Governance Teams | A14, with lessons from the GenAI Sandbox | Light adaptation |
-| A15 The Regulatory Road Ahead | A15: the agentic AI paper outcome, PDPO reform and the scam-claims framework | Replace |
+| GOV-1 AI Agents Meet Banking Reality | GOV-1 AI Agents Meet Hong Kong Banking | Light adaptation |
+| GOV-2 The UK Regulatory Landscape | GOV-2 The Hong Kong Landscape: HKMA, SFC, PCPD, the FSTB policy statement and the ART framework | Replace |
+| GOV-3 The Governance-First Philosophy (SM&CR) | GOV-3 Governance-First with Managers-in-Charge and HKMA management accountability | Replace the accountability sections |
+| GOV-4 Model Risk Management (SS1/23) | GOV-4 AI Model Risk under the ART Framework and SFC 24EC55 | Replace |
+| GOV-5 Operational Resilience (PS21/3) | GOV-5 Operational Resilience (OR-2), with Cap. 653 where it applies | Replace |
+| GOV-6 Outsourcing and Third-Party Risk (SS2/21) | GOV-6 Outsourcing (SA-2), Cloud Adoption and AI Providers | Replace |
+| GOV-7 Privacy and Data Protection | GOV-7 The PDPO and the PCPD AI Framework | Replace |
+| GOV-8 Consumer Duty Implementation | GOV-8 Treating Customers Fairly with AI: the TCF Charter, the Code of Banking Practice and the HKMA GenAI consumer-protection circulars | Replace |
+| GOV-9 to GOV-11 Controls, Observability, Monitoring | Same, with HKMA record-keeping expectations, including prompts | Light adaptation |
+| GOV-12 Case Study: Payment Agent | GOV-12 Payment Agent with "Know Your Agent" and intent-anchored delegation | Replace the regulatory sections |
+| GOV-13 Case Study: KYC Agent | GOV-13 KYC Agent under AMLO and AML-2 | Replace the MLRO sections |
+| GOV-14 Lessons for Governance Teams | GOV-14, with lessons from the GenAI Sandbox | Light adaptation |
+| GOV-15 The Regulatory Road Ahead | GOV-15: the agentic AI paper outcome, PDPO reform and the scam-claims framework | Replace |
 
-**Book B and Book C annexes needed.**
+**Annexes needed to *Architecture & Strategy* and *Implementation & Operations*.**
 
-- **B-HK1 Governance constraints.** Map the ART framework to B3 and B5 (policy
+- **ARC-HK-1 Governance constraints.** Map the ART framework to ARC-3 and ARC-5 (policy
   enforcement).
-- **B-HK2 Agent registry and Know Your Agent.** Cover these patterns for B9 (MCP and A2A)
-  and B16 (payment agent).
-- **B-HK3 Privacy architecture.** Cover the PDPO, and transfers out of Hong Kong (B7).
-- **C-HK1 Incident runbooks.** Cover HKMA immediate notification and the Cap. 653 periods
-  (C20).
-- **C-HK2 Prompt and record retention.** Show how to keep the prompt records the ART
-  framework expects (C16).
+- **ARC-HK-2 Agent registry and Know Your Agent.** Cover these patterns for ARC-9 (MCP and A2A)
+  and ARC-16 (payment agent).
+- **ARC-HK-3 Privacy architecture.** Cover the PDPO, and transfers out of Hong Kong (ARC-7).
+- **IMP-HK-1 Incident runbooks.** Cover HKMA immediate notification and the Cap. 653 periods
+  (IMP-20).
+- **IMP-HK-2 Prompt and record retention.** Show how to keep the prompt records the ART
+  framework expects (IMP-16).
 
 ## 4. What carries over and what does not
 
@@ -139,7 +139,7 @@ The **Verified** column records how each entry was checked:
 - the governance-first philosophy, tiered intensity and the control framework;
 - observability and monitoring;
 - kill switches, which the ART framework expects for higher-risk uses;
-- almost all of Books B and C.
+- almost all of *Architecture & Strategy* and *Implementation & Operations*.
 
 **Does not carry over:**
 

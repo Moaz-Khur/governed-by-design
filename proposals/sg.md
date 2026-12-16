@@ -79,7 +79,7 @@ The **Verified** column records how each entry was checked:
   - These details come from the MAS PDF and media release and should be re-read by the
     jurisdiction's verifiers.
 - **Agentic AI consultation.** MAS has said it intends to consult in 2027 on what further
-  guidance on agentic AI would be useful. This belongs in A15.
+  guidance on agentic AI would be useful. This belongs in GOV-15.
 - **Notice 644 is cancelled.** The bank technology risk notice has been FSM-N05 since
   10 May 2024. Proposed amendments (P012-2026) have not been finalised.
 - **Outsourcing and operational risk.** The Third-Party Risk Management Guidelines
@@ -89,35 +89,35 @@ The **Verified** column records how each entry was checked:
 - **Scam reimbursement.** The Shared Responsibility Framework covers phishing-related
   unauthorised transactions. It does not cover authorised push-payment scams in general.
 
-## 3. Proposed chapter outline (Book A equivalent)
+## 3. Proposed chapter outline (mirrors *Governance & Risk*)
 
 | UK chapter | Singapore chapter | Change |
 |---|---|---|
-| A1 AI Agents Meet Banking Reality | A1 AI Agents Meet Singapore Banking | Light adaptation |
-| A2 The UK Regulatory Landscape | A2 The Singapore Landscape: MAS, PDPC and IMDA, from FEAT to the 2026 AI Guidelines | Replace |
-| A3 The Governance-First Philosophy (SM&CR) | A3 Governance-First under the Individual Accountability and Conduct Guidelines | Replace the accountability sections |
-| A4 Model Risk Management (SS1/23) | A4 AI Risk Management: the MAS Guidelines (inventory, risk materiality and life-cycle controls) | Replace |
-| A5 Operational Resilience (PS21/3) | A5 Business Continuity, Technology Risk and FSM-N05 | Replace |
-| A6 Outsourcing and Third-Party Risk (SS2/21) | A6 Notice 658, the Outsourcing Guidelines and the Coming TPRM Guidelines | Replace |
-| A7 Privacy and Data Protection | A7 The PDPA and the PDPC AI Advisory Guidelines | Replace |
-| A8 Consumer Duty Implementation | A8 Fair Dealing Outcomes and FEAT Fairness for Agents | Replace |
-| A9 to A11 Controls, Observability, Monitoring | Same, cross-referenced to sections 5–6 of the MAS Guidelines | Light adaptation |
-| A12 Case Study: Payment Agent | A12 Payment Agent under the Shared Responsibility Framework and the E-Payments User Protection Guidelines | Replace the regulatory sections |
-| A13 Case Study: KYC Agent | A13 KYC Agent under Notice 626 | Replace the MLRO sections |
-| A14 Lessons for Governance Teams | A14, with lessons from Veritas and MindForge | Light adaptation |
-| A15 The Regulatory Road Ahead | A15: the 2027–2028 implementation timeline and the planned agentic AI consultation | Replace |
+| GOV-1 AI Agents Meet Banking Reality | GOV-1 AI Agents Meet Singapore Banking | Light adaptation |
+| GOV-2 The UK Regulatory Landscape | GOV-2 The Singapore Landscape: MAS, PDPC and IMDA, from FEAT to the 2026 AI Guidelines | Replace |
+| GOV-3 The Governance-First Philosophy (SM&CR) | GOV-3 Governance-First under the Individual Accountability and Conduct Guidelines | Replace the accountability sections |
+| GOV-4 Model Risk Management (SS1/23) | GOV-4 AI Risk Management: the MAS Guidelines (inventory, risk materiality and life-cycle controls) | Replace |
+| GOV-5 Operational Resilience (PS21/3) | GOV-5 Business Continuity, Technology Risk and FSM-N05 | Replace |
+| GOV-6 Outsourcing and Third-Party Risk (SS2/21) | GOV-6 Notice 658, the Outsourcing Guidelines and the Coming TPRM Guidelines | Replace |
+| GOV-7 Privacy and Data Protection | GOV-7 The PDPA and the PDPC AI Advisory Guidelines | Replace |
+| GOV-8 Consumer Duty Implementation | GOV-8 Fair Dealing Outcomes and FEAT Fairness for Agents | Replace |
+| GOV-9 to GOV-11 Controls, Observability, Monitoring | Same, cross-referenced to sections 5–6 of the MAS Guidelines | Light adaptation |
+| GOV-12 Case Study: Payment Agent | GOV-12 Payment Agent under the Shared Responsibility Framework and the E-Payments User Protection Guidelines | Replace the regulatory sections |
+| GOV-13 Case Study: KYC Agent | GOV-13 KYC Agent under Notice 626 | Replace the MLRO sections |
+| GOV-14 Lessons for Governance Teams | GOV-14, with lessons from Veritas and MindForge | Light adaptation |
+| GOV-15 The Regulatory Road Ahead | GOV-15: the 2027–2028 implementation timeline and the planned agentic AI consultation | Replace |
 
-**Book B and Book C annexes needed.**
+**Annexes needed to *Architecture & Strategy* and *Implementation & Operations*.**
 
-- **B-SG1 Governance constraints.** Map the MAS AI Guidelines and FSM-N05 to B3.
-- **B-SG2 IMDA agentic framework to architecture.** Map the IMDA agentic framework to
-  agent permissions, tool access and human checkpoints (B5 and B9).
-- **B-SG3 Resilience.** Map the FSM-N05 availability and recovery requirements for
-  critical systems to B8 and B12.
-- **C-SG1 Incident runbooks.** Cover the 1-hour MAS notification and PDPC breach
-  notification (C20).
-- **C-SG2 AI inventory and risk-materiality record.** Show how to implement them as
-  pipeline metadata (C4 and C17).
+- **ARC-SG-1 Governance constraints.** Map the MAS AI Guidelines and FSM-N05 to ARC-3.
+- **ARC-SG-2 IMDA agentic framework to architecture.** Map the IMDA agentic framework to
+  agent permissions, tool access and human checkpoints (ARC-5 and ARC-9).
+- **ARC-SG-3 Resilience.** Map the FSM-N05 availability and recovery requirements for
+  critical systems to ARC-8 and ARC-12.
+- **IMP-SG-1 Incident runbooks.** Cover the 1-hour MAS notification and PDPC breach
+  notification (IMP-20).
+- **IMP-SG-2 AI inventory and risk-materiality record.** Show how to implement them as
+  pipeline metadata (IMP-4 and IMP-17).
 
 ## 4. What carries over and what does not
 
@@ -126,11 +126,11 @@ The **Verified** column records how each entry was checked:
 - the governance-first philosophy, tiered intensity (which matches MAS "risk
   materiality" closely), the control framework, observability and monitoring;
 - the lessons chapter;
-- almost all of Books B and C.
+- almost all of *Architecture & Strategy* and *Implementation & Operations*.
 
 **Does not carry over:**
 
-- **Model risk.** SS1/23 is replaced by a dedicated AI guideline, so A4 is rewritten
+- **Model risk.** SS1/23 is replaced by a dedicated AI guideline, so GOV-4 is rewritten
   rather than adapted.
 - **Accountability.** Singapore's regime is guidelines-based rather than statutory, so
   it is not SM&CR.
@@ -168,6 +168,6 @@ effect.
    was finalised in late 2026, and record the date and transition period.
 5. **Confirm the FSM-N05 incident timings.** Check the 1-hour notification and 14-day
    report against the text of the notice.
-6. **Map the IMDA Agentic AI framework (v1.5)** to Book A's control framework (A9) in a
+6. **Map the IMDA Agentic AI framework (v1.5)** to the control framework in *Governance & Risk* (GOV-9) in a
    short table.
 7. **Open every "seen" entry in §2** and upgrade it to "opened", or correct it.

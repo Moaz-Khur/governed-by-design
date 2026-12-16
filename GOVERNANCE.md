@@ -51,7 +51,7 @@ The `law_as_at` date in each ledger records the date the law was last checked. V
 
 The series grows by jurisdiction. The structure is explained in [SERIES.md](SERIES.md).
 
-1. **Proposal.** Anyone opens a *New jurisdiction volume proposal* issue. If it has support, a pull request adds `proposals/<id>.md` and a `status: proposed` entry in `series.yml`. A proposal covers: the jurisdiction and its regulators; the primary sources a governance book would rest on; how the rules differ from the existing volumes; what the Book B and C annexes would need to cover; and who could edit and verify it.
+1. **Proposal.** Anyone opens a *New jurisdiction volume proposal* issue. If it has support, a pull request adds `proposals/<id>.md` and a `status: proposed` entry in `series.yml`. A proposal covers: the jurisdiction and its regulators; the primary sources a governance book would rest on; how the rules differ from the existing volumes; what the annexes to *Architecture & Strategy* and *Implementation & Operations* would need to cover; and who could edit and verify it.
 2. **Acceptance.** The series editor accepts a proposal when it has a credible scope and **a jurisdiction editor has been found**. Acceptance moves the volume to `status: outline` and records the jurisdiction editor.
 3. **Outline.** The jurisdiction editor and contributors agree a chapter outline, using [`latex/_template/`](latex/_template/) as the skeleton, and create the ledger files with their sources.
 4. **Draft, review, verify.** The volume moves to `draft` when every chapter has text, to `in-review` when chapters are being verified, and to `verified` when every chapter is verified under the rule above.

@@ -1,6 +1,7 @@
 # Volume proposals
 
-*Governed by Design* began as a UK banking volume (Books A, B and C). It will grow by
+*Governed by Design* began as a UK banking volume in three books:
+*Governance & Risk*, *Architecture & Strategy* and *Implementation & Operations*. It will grow by
 adding **volumes**: one per jurisdiction (EU, Singapore, India and so on), and later
 volumes for other sectors (insurance, payments and e-money, asset management, capital
 markets). This directory holds the proposal for each planned volume.
@@ -37,10 +38,11 @@ Every proposal follows the same six sections, so that volumes can be compared si
    reference, the date and a URL to the primary source (the regulator, legislature or
    official gazette, not a law-firm summary). Anything not yet confirmed against the
    primary source is marked **unverified**.
-3. **Proposed chapter outline.** This mirrors Book A (Governance & Risk). It keeps the
-   jurisdiction-neutral chapters and replaces the UK-specific chapters (A2, A4 to A8 and
-   parts of A3, A13 and A15) with local equivalents. It also lists the jurisdiction annexes
-   that Books B and C would need.
+3. **Proposed chapter outline.** This mirrors *Governance & Risk*. It keeps the
+   jurisdiction-neutral chapters and replaces the UK-specific chapters (GOV-2, GOV-4 to GOV-8 and
+   parts of GOV-3, GOV-13 and GOV-15) with local equivalents. It also lists the jurisdiction annexes
+   that *Architecture & Strategy* and *Implementation & Operations* would need (chapter
+   ids such as `ARC-EU-1` and `IMP-EU-1`).
 4. **What carries over unchanged** from the UK volume, and what does not.
 5. **Practitioners wanted.** The concrete roles the volume needs, and the profile of the
    jurisdiction editor.
@@ -78,7 +80,7 @@ Every proposal follows the same six sections, so that volumes can be compared si
 4. **Outline agreed (`status: outline`).** The editor turns section 3 of the proposal into
    a chapter-by-chapter outline. Each chapter gets a one-paragraph synopsis and a list of
    the primary sources it will rely on. The editor also creates one verification ledger
-   per chapter under `verification/<volume>/` (for example `verification/sg/A4.yml`),
+   per chapter under `verification/<volume>/` (for example `verification/sg/GOV-4.yml`),
    using the shape in [CONTRIBUTING.md](../CONTRIBUTING.md). The outline is reviewed in a pull
    request by at least two practitioners from the jurisdiction. Where possible, one of
    them works in risk or compliance and one is a lawyer.
@@ -125,8 +127,8 @@ risks and rules, for example:
 
 A sector proposal follows the same six sections. In section 2 it maps the sector's rules,
 for one jurisdiction or for several, and it says which home jurisdiction is the baseline.
-In section 3 it says which Book A chapters carry over and which sector chapters replace
-them (for example, "Underwriting model governance" in place of A4 for insurance).
+In section 3 it says which *Governance & Risk* chapters carry over and which sector chapters replace
+them (for example, "Underwriting model governance" in place of GOV-4 for insurance).
 
 ## Credit
 

@@ -76,8 +76,8 @@ The **Verified** column records how each entry was checked:
   - It also expects an AI inventory, humans kept in the loop for high-risk decisions,
     continuous monitoring for drift and bias, and mapping of fourth parties and
     concentration.
-  - This is the closest Australian text to the subject of Book A. It should anchor the
-    A2 and A4 equivalents.
+  - This is the closest Australian text to the subject of *Governance & Risk*. It should anchor the
+    GOV-2 and GOV-4 equivalents.
 - **CPS 230.**
   - The transition for pre-existing service contracts ended on 1 July 2026.
   - A targeted amendment in force from 1 July 2026 exempts certain arrangements (for
@@ -97,49 +97,49 @@ The **Verified** column records how each entry was checked:
   privacy reform tranche (a "fair and reasonable" test, and inferences treated as
   collection) is still an exposure draft.
 
-## 3. Proposed chapter outline (Book A equivalent)
+## 3. Proposed chapter outline (mirrors *Governance & Risk*)
 
 | UK chapter | Australian chapter | Change |
 |---|---|---|
-| A1 AI Agents Meet Banking Reality | A1 AI Agents Meet Australian Banking | Light adaptation |
-| A2 The UK Regulatory Landscape | A2 The Australian Regulatory Landscape: APRA, ASIC, OAIC and AUSTRAC, the twin-peaks model, and the APRA AI letter | Replace |
-| A3 The Governance-First Philosophy (SM&CR) | A3 Governance-First under FAR and CPS 510 | Replace the accountability sections |
-| A4 Model Risk Management (SS1/23) | A4 Model and AI Risk without a Model-Risk Standard: CPS 220, CPS 230 and the APRA AI letter | Replace |
-| A5 Operational Resilience (PS21/3) | A5 Critical Operations and Tolerance Levels (CPS 230) | Replace |
-| A6 Outsourcing and Third-Party Risk (SS2/21) | A6 Material Service Providers and Fourth Parties (CPS 230), with CPS 234 for model providers | Replace |
-| A7 Privacy and Data Protection | A7 The Privacy Act, the APPs and Automated-Decision Transparency | Replace |
-| A8 Consumer Duty Implementation | A8 Conduct Obligations for Agents: DDO, responsible lending, "efficiently, honestly and fairly", and internal dispute resolution (IDR) and the Australian Financial Complaints Authority (AFCA) | Replace |
-| A9 to A11 Controls, Observability, Monitoring | Same, with APRA notification periods | Light adaptation |
-| A12 Case Study: Payment Agent | A12 Payment Agent under the Scams Prevention Framework and ePayments Code | Replace the regulatory sections |
-| A13 Case Study: KYC Agent | A13 KYC Agent under the AML/CTF Act as amended (2024 and 2026) | Replace the MLRO sections with the AML/CTF compliance officer role |
-| A14 Lessons for Governance Teams | A14 | Carry over |
-| A15 The Regulatory Road Ahead | A15: privacy tranche 2, CPS 510 from 2028, payments licensing, frontier-AI standards | Replace |
+| GOV-1 AI Agents Meet Banking Reality | GOV-1 AI Agents Meet Australian Banking | Light adaptation |
+| GOV-2 The UK Regulatory Landscape | GOV-2 The Australian Regulatory Landscape: APRA, ASIC, OAIC and AUSTRAC, the twin-peaks model, and the APRA AI letter | Replace |
+| GOV-3 The Governance-First Philosophy (SM&CR) | GOV-3 Governance-First under FAR and CPS 510 | Replace the accountability sections |
+| GOV-4 Model Risk Management (SS1/23) | GOV-4 Model and AI Risk without a Model-Risk Standard: CPS 220, CPS 230 and the APRA AI letter | Replace |
+| GOV-5 Operational Resilience (PS21/3) | GOV-5 Critical Operations and Tolerance Levels (CPS 230) | Replace |
+| GOV-6 Outsourcing and Third-Party Risk (SS2/21) | GOV-6 Material Service Providers and Fourth Parties (CPS 230), with CPS 234 for model providers | Replace |
+| GOV-7 Privacy and Data Protection | GOV-7 The Privacy Act, the APPs and Automated-Decision Transparency | Replace |
+| GOV-8 Consumer Duty Implementation | GOV-8 Conduct Obligations for Agents: DDO, responsible lending, "efficiently, honestly and fairly", and internal dispute resolution (IDR) and the Australian Financial Complaints Authority (AFCA) | Replace |
+| GOV-9 to GOV-11 Controls, Observability, Monitoring | Same, with APRA notification periods | Light adaptation |
+| GOV-12 Case Study: Payment Agent | GOV-12 Payment Agent under the Scams Prevention Framework and ePayments Code | Replace the regulatory sections |
+| GOV-13 Case Study: KYC Agent | GOV-13 KYC Agent under the AML/CTF Act as amended (2024 and 2026) | Replace the MLRO sections with the AML/CTF compliance officer role |
+| GOV-14 Lessons for Governance Teams | GOV-14 | Carry over |
+| GOV-15 The Regulatory Road Ahead | GOV-15: privacy tranche 2, CPS 510 from 2028, payments licensing, frontier-AI standards | Replace |
 
-**Book B and Book C annexes needed.**
+**Annexes needed to *Architecture & Strategy* and *Implementation & Operations*.**
 
-- **B-AU1 Governance constraints.** Map CPS 230, CPS 234 and the APRA AI letter to the
-  architectural constraints in B3.
-- **B-AU2 Privacy architecture.** Show how to meet APP 1.7–1.9 disclosure and APP 8
-  cross-border disclosure (B7).
-- **B-AU3 Resilience.** Map tolerance levels and critical operations to the kill-switch
-  and fallback design (B8).
-- **C-AU1 Incident runbooks.** Cover the APRA notification clocks (CPS 230 and CPS 234)
+- **ARC-AU-1 Governance constraints.** Map CPS 230, CPS 234 and the APRA AI letter to the
+  architectural constraints in ARC-3.
+- **ARC-AU-2 Privacy architecture.** Show how to meet APP 1.7–1.9 disclosure and APP 8
+  cross-border disclosure (ARC-7).
+- **ARC-AU-3 Resilience.** Map tolerance levels and critical operations to the kill-switch
+  and fallback design (ARC-8).
+- **IMP-AU-1 Incident runbooks.** Cover the APRA notification clocks (CPS 230 and CPS 234)
   and Office of the Australian Information Commissioner (OAIC) notifiable data breach
-  steps (C20).
-- **C-AU2 Payment agent build notes.** Cover scams-related obligations and ePayments Code
-  mistaken and unauthorised payments (C21).
-- **C-AU3 KYC agent build notes.** Cover AML/CTF Rules 2025 customer due diligence (CDD)
-  and electronic verification (C22).
+  steps (IMP-20).
+- **IMP-AU-2 Payment agent build notes.** Cover scams-related obligations and ePayments Code
+  mistaken and unauthorised payments (IMP-21).
+- **IMP-AU-3 KYC agent build notes.** Cover AML/CTF Rules 2025 customer due diligence (CDD)
+  and electronic verification (IMP-22).
 
 ## 4. What carries over and what does not
 
 **Carries over unchanged:**
 
 - the governance-first philosophy, the three lines of defence and tiered governance
-  intensity (A3, apart from the accountability sections);
-- the control framework (A9), observability and audit evidence (A10) and monitoring (A11);
-- lessons for governance teams (A14);
-- almost all of Books B and C, which are technology-focused and jurisdiction-neutral.
+  intensity (GOV-3, apart from the accountability sections);
+- the control framework (GOV-9), observability and audit evidence (GOV-10) and monitoring (GOV-11);
+- lessons for governance teams (GOV-14);
+- almost all of *Architecture & Strategy* and *Implementation & Operations*, which are technology-focused and jurisdiction-neutral.
 
 **Does not carry over:**
 
@@ -181,7 +181,7 @@ the verification ledgers for the volume.
 2. **Confirm the CPS 230 and CPS 234 notification clocks.** Cite paragraph numbers from
    the standards themselves.
 3. **Summarise the APRA AI letter (30 April 2026).** Turn its expectations into a numbered
-   list with quotes, for the future A2 and A4.
+   list with quotes, for the future GOV-2 and GOV-4.
 4. **Check the RG 209 reissue of November 2026** and record what changed.
 5. **Confirm the Scams Prevention Framework sector code.** Find out whether a banking
    sector code has been made, and its commencement date.

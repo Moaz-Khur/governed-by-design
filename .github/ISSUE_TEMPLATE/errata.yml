@@ -8,7 +8,7 @@ body:
     attributes:
       label: Chapter
       description: Chapter id, if the mistake is in a chapter. Leave blank for front matter, the web reader or code.
-      placeholder: "A5"
+      placeholder: "GOV-5"
     validations:
       required: false
   - type: input

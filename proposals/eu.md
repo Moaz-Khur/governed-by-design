@@ -95,36 +95,36 @@ The **Verified** column records how each entry was checked:
   European Parliament rejected the MiFID II amending directive in November 2026. This is
   **unverified** against EP or Council sources.
 
-## 3. Proposed chapter outline (Book A equivalent)
+## 3. Proposed chapter outline (mirrors *Governance & Risk*)
 
 | UK chapter | EU chapter | Change |
 |---|---|---|
-| A1 AI Agents Meet Banking Reality | A1 AI Agents Meet EU Financial Services | Light adaptation |
-| A2 The UK Regulatory Landscape | A2 The EU Landscape: the AI Act, DORA, GDPR, CRD/CRR, MiFID II, the ESAs, the ECB/SSM and national competent authorities | Replace |
-| A3 The Governance-First Philosophy (SM&CR) | A3 Governance-First under CRD fit-and-proper rules and the joint EBA and ESMA suitability guidelines, with national regimes (for example Ireland's SEAR) noted | Replace the accountability sections |
-| A4 Model Risk Management (SS1/23) | A4 The AI Act High-Risk Regime for Credit (arts 9–15), with EBA loan-origination model expectations and the ECB internal-models guide | Replace |
-| A5 Operational Resilience (PS21/3) | A5 DORA: ICT Risk, Incident Reporting and Resilience Testing | Replace |
-| A6 Outsourcing and Third-Party Risk (SS2/21) | A6 DORA Third-Party Risk, the Register of Information and Critical ICT Providers, plus the EBA non-ICT guidelines | Replace |
-| A7 Privacy and Data Protection | A7 GDPR Article 22 after *SCHUFA* and *Dun & Bradstreet* | Replace |
-| A8 Consumer Duty Implementation | A8 Conduct for Agents: CCD2 creditworthiness, MiFID II suitability and AI Act art. 50 transparency | Replace |
-| A9 to A11 Controls, Observability, Monitoring | Same, mapped to AI Act logging (art. 12) and human oversight (art. 14) | Light adaptation |
-| A12 Case Study: Payment Agent | A12 Payment Agent under PSD2/PSR, strong customer authentication and verification of payee | Replace the regulatory sections |
-| A13 Case Study: KYC Agent | A13 KYC Agent under AMLD/AMLR and AMLA | Replace |
-| A14 Lessons for Governance Teams | A14 | Carry over |
-| A15 The Regulatory Road Ahead | A15: AI Act high-risk from Dec 2027, AMLR from 2027, PSR/PSD3 and the wider Digital Omnibus | Replace |
+| GOV-1 AI Agents Meet Banking Reality | GOV-1 AI Agents Meet EU Financial Services | Light adaptation |
+| GOV-2 The UK Regulatory Landscape | GOV-2 The EU Landscape: the AI Act, DORA, GDPR, CRD/CRR, MiFID II, the ESAs, the ECB/SSM and national competent authorities | Replace |
+| GOV-3 The Governance-First Philosophy (SM&CR) | GOV-3 Governance-First under CRD fit-and-proper rules and the joint EBA and ESMA suitability guidelines, with national regimes (for example Ireland's SEAR) noted | Replace the accountability sections |
+| GOV-4 Model Risk Management (SS1/23) | GOV-4 The AI Act High-Risk Regime for Credit (arts 9–15), with EBA loan-origination model expectations and the ECB internal-models guide | Replace |
+| GOV-5 Operational Resilience (PS21/3) | GOV-5 DORA: ICT Risk, Incident Reporting and Resilience Testing | Replace |
+| GOV-6 Outsourcing and Third-Party Risk (SS2/21) | GOV-6 DORA Third-Party Risk, the Register of Information and Critical ICT Providers, plus the EBA non-ICT guidelines | Replace |
+| GOV-7 Privacy and Data Protection | GOV-7 GDPR Article 22 after *SCHUFA* and *Dun & Bradstreet* | Replace |
+| GOV-8 Consumer Duty Implementation | GOV-8 Conduct for Agents: CCD2 creditworthiness, MiFID II suitability and AI Act art. 50 transparency | Replace |
+| GOV-9 to GOV-11 Controls, Observability, Monitoring | Same, mapped to AI Act logging (art. 12) and human oversight (art. 14) | Light adaptation |
+| GOV-12 Case Study: Payment Agent | GOV-12 Payment Agent under PSD2/PSR, strong customer authentication and verification of payee | Replace the regulatory sections |
+| GOV-13 Case Study: KYC Agent | GOV-13 KYC Agent under AMLD/AMLR and AMLA | Replace |
+| GOV-14 Lessons for Governance Teams | GOV-14 | Carry over |
+| GOV-15 The Regulatory Road Ahead | GOV-15: AI Act high-risk from Dec 2027, AMLR from 2027, PSR/PSD3 and the wider Digital Omnibus | Replace |
 
-**Book B and Book C annexes needed.**
+**Annexes needed to *Architecture & Strategy* and *Implementation & Operations*.**
 
-- **B-EU1 AI Act conformity architecture.** Cover risk management, data governance,
-  logging, human oversight and post-market monitoring (B3, B5 and B11).
-- **B-EU2 DORA register of information and exit planning** for model and cloud providers
-  (B12 and B19).
-- **B-EU3 Data transfers and residency.** Cover GDPR chapter V for model providers (B7).
-- **C-EU1 Incident runbooks.** Cover DORA major-incident reporting and GDPR 72-hour
-  breach notification (C20).
-- **C-EU2 AI Act technical documentation and logging templates** (C16 and C17).
-- **C-EU3 Article 22 explanations.** Show how to generate meaningful information about
-  the logic involved (C8 and C12).
+- **ARC-EU-1 AI Act conformity architecture.** Cover risk management, data governance,
+  logging, human oversight and post-market monitoring (ARC-3, ARC-5 and ARC-11).
+- **ARC-EU-2 DORA register of information and exit planning** for model and cloud providers
+  (ARC-12 and ARC-19).
+- **ARC-EU-3 Data transfers and residency.** Cover GDPR chapter V for model providers (ARC-7).
+- **IMP-EU-1 Incident runbooks.** Cover DORA major-incident reporting and GDPR 72-hour
+  breach notification (IMP-20).
+- **IMP-EU-2 AI Act technical documentation and logging templates** (IMP-16 and IMP-17).
+- **IMP-EU-3 Article 22 explanations.** Show how to generate meaningful information about
+  the logic involved (IMP-8 and IMP-12).
 
 ## 4. What carries over and what does not
 
@@ -133,7 +133,7 @@ The **Verified** column records how each entry was checked:
 - the governance-first philosophy, tiered intensity and the control framework;
 - observability and monitoring;
 - the lessons chapter;
-- Books B and C. EU GDPR and UK GDPR are close enough that much of B7 and C9 carries over
+- *Architecture & Strategy* and *Implementation & Operations*. EU GDPR and UK GDPR are close enough that much of ARC-7 and IMP-9 carries over
   with re-citation.
 
 **Does not carry over:**

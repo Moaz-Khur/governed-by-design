@@ -99,35 +99,35 @@ The **Verified** column records how each entry was checked:
 - **SEBI.** The 2025 amendments make regulated entities responsible for the outputs of
   the AI tools they use. No final SEBI AI/ML guidelines were found.
 
-## 3. Proposed chapter outline (Book A equivalent)
+## 3. Proposed chapter outline (mirrors *Governance & Risk*)
 
 | UK chapter | India chapter | Change |
 |---|---|---|
-| A1 AI Agents Meet Banking Reality | A1 AI Agents Meet Indian Banking: UPI, e-KYC and Account Aggregators | Light adaptation |
-| A2 The UK Regulatory Landscape | A2 The Indian Landscape: RBI (after the 2025 consolidation), SEBI, MeitY, CERT-In and the Data Protection Board | Replace |
-| A3 The Governance-First Philosophy (SM&CR) | A3 Governance-First with named-role accountability: the CRO, CCO, CISO, the Model Risk Management Committee and the PMLA Principal Officer | Replace the accountability sections |
-| A4 Model Risk Management (SS1/23) | A4 The RBI Model Risk Management Guidance, 2026, including its AI chapter | Replace (the closest analogue of all the planned volumes) |
-| A5 Operational Resilience (PS21/3) | A5 Operational Resilience: the RBI 2024 Guidance Note and the 2026 technology Directions | Replace |
-| A6 Outsourcing and Third-Party Risk (SS2/21) | A6 Managing Risks in Outsourcing (2025 Directions), with third-party models | Replace |
-| A7 Privacy and Data Protection | A7 The DPDP Act and Rules, Consent Managers and Data Localisation | Replace |
-| A8 Consumer Duty Implementation | A8 Fair Practices, Digital Lending and the Ombudsman | Replace |
-| A9 to A11 Controls, Observability, Monitoring | Same, with CERT-In log retention and the 6-hour reporting clocks | Light adaptation |
-| A12 Case Study: Payment Agent | A12 Payment Agent on UPI, with the limited-liability framework | Replace the regulatory sections |
-| A13 Case Study: KYC Agent | A13 KYC Agent: the KYC Directions, V-CIP and PMLA | Replace |
-| A14 Lessons for Governance Teams | A14 | Carry over |
-| A15 The Regulatory Road Ahead | A15: DPDP full commencement, SEBI AI guidelines and FREE-AI follow-ups | Replace |
+| GOV-1 AI Agents Meet Banking Reality | GOV-1 AI Agents Meet Indian Banking: UPI, e-KYC and Account Aggregators | Light adaptation |
+| GOV-2 The UK Regulatory Landscape | GOV-2 The Indian Landscape: RBI (after the 2025 consolidation), SEBI, MeitY, CERT-In and the Data Protection Board | Replace |
+| GOV-3 The Governance-First Philosophy (SM&CR) | GOV-3 Governance-First with named-role accountability: the CRO, CCO, CISO, the Model Risk Management Committee and the PMLA Principal Officer | Replace the accountability sections |
+| GOV-4 Model Risk Management (SS1/23) | GOV-4 The RBI Model Risk Management Guidance, 2026, including its AI chapter | Replace (the closest analogue of all the planned volumes) |
+| GOV-5 Operational Resilience (PS21/3) | GOV-5 Operational Resilience: the RBI 2024 Guidance Note and the 2026 technology Directions | Replace |
+| GOV-6 Outsourcing and Third-Party Risk (SS2/21) | GOV-6 Managing Risks in Outsourcing (2025 Directions), with third-party models | Replace |
+| GOV-7 Privacy and Data Protection | GOV-7 The DPDP Act and Rules, Consent Managers and Data Localisation | Replace |
+| GOV-8 Consumer Duty Implementation | GOV-8 Fair Practices, Digital Lending and the Ombudsman | Replace |
+| GOV-9 to GOV-11 Controls, Observability, Monitoring | Same, with CERT-In log retention and the 6-hour reporting clocks | Light adaptation |
+| GOV-12 Case Study: Payment Agent | GOV-12 Payment Agent on UPI, with the limited-liability framework | Replace the regulatory sections |
+| GOV-13 Case Study: KYC Agent | GOV-13 KYC Agent: the KYC Directions, V-CIP and PMLA | Replace |
+| GOV-14 Lessons for Governance Teams | GOV-14 | Carry over |
+| GOV-15 The Regulatory Road Ahead | GOV-15: DPDP full commencement, SEBI AI guidelines and FREE-AI follow-ups | Replace |
 
-**Book B and Book C annexes needed.**
+**Annexes needed to *Architecture & Strategy* and *Implementation & Operations*.**
 
-- **B-IN1 Governance constraints.** Map the RBI model-risk guidance (AI chapter) to B3
-  and B5.
-- **B-IN2 Data localisation.** Cover payment data, digital lending storage and DPDP
-  cross-border rules for model hosting (B7 and B12).
-- **B-IN3 India Stack integration.** Cover UPI, Account Aggregator and e-KYC (B2).
-- **C-IN1 Incident runbooks.** Cover the three 6-hour clocks (RBI DAKSH, the outsourcing
-  Directions and CERT-In) and DPDP breach intimation (C20).
-- **C-IN2 Log retention.** Show how to keep logs for 180 days to meet CERT-In (C16).
-- **C-IN3 V-CIP and KYC agent build notes** (C22).
+- **ARC-IN-1 Governance constraints.** Map the RBI model-risk guidance (AI chapter) to ARC-3
+  and ARC-5.
+- **ARC-IN-2 Data localisation.** Cover payment data, digital lending storage and DPDP
+  cross-border rules for model hosting (ARC-7 and ARC-12).
+- **ARC-IN-3 India Stack integration.** Cover UPI, Account Aggregator and e-KYC (ARC-2).
+- **IMP-IN-1 Incident runbooks.** Cover the three 6-hour clocks (RBI DAKSH, the outsourcing
+  Directions and CERT-In) and DPDP breach intimation (IMP-20).
+- **IMP-IN-2 Log retention.** Show how to keep logs for 180 days to meet CERT-In (IMP-16).
+- **IMP-IN-3 V-CIP and KYC agent build notes** (IMP-22).
 
 ## 4. What carries over and what does not
 
@@ -135,9 +135,9 @@ The **Verified** column records how each entry was checked:
 
 - the governance-first philosophy, tiered intensity, the control framework, observability
   and monitoring;
-- most of A4's structure. The RBI guidance covers the same life-cycle ground as SS1/23
+- most of GOV-4's structure. The RBI guidance covers the same life-cycle ground as SS1/23
   and adds AI;
-- most of Books B and C.
+- most of *Architecture & Strategy* and *Implementation & Operations*.
 
 **Does not carry over:**
 

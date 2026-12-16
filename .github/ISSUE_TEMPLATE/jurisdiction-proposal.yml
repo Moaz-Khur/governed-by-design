@@ -32,7 +32,7 @@ body:
     id: differences
     attributes:
       label: Where it differs
-      description: How the rules differ from existing volumes, and where they would change the architecture or implementation (the B and C annexes).
+      description: How the rules differ from existing volumes, and where they would change the architecture or implementation (the annexes to Architecture & Strategy and Implementation & Operations).
     validations:
       required: true
   - type: textarea

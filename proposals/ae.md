@@ -115,34 +115,34 @@ The **Verified** column records how each entry was checked:
   compensation duties for losses from financial crime and misuse. The exact wording needs
   checking.
 
-## 3. Proposed chapter outline (Book A equivalent)
+## 3. Proposed chapter outline (mirrors *Governance & Risk*)
 
 | UK chapter | UAE chapter | Change |
 |---|---|---|
-| A1 AI Agents Meet Banking Reality | A1 AI Agents in UAE Banking | Light adaptation |
-| A2 The UK Regulatory Landscape | A2 Three Regimes: Onshore, DIFC and ADGM, with a decision table for which rules apply | Replace |
-| A3 The Governance-First Philosophy (SM&CR) | A3 Governance-First under the CBUAE Corporate Governance Regulation, DFSA Authorised Individuals and FSRA Approved Persons | Replace the accountability sections |
-| A4 Model Risk Management (SS1/23) | A4 Model Risk under the CBUAE Model Management Standards, with AI under the 2026 guidance note | Replace |
-| A5 Operational Resilience (PS21/3) | A5 Operational Risk and Resilience across the three regimes | Replace |
-| A6 Outsourcing and Third-Party Risk (SS2/21) | A6 Outsourcing: the CBUAE regulation, DFSA GEN 5.3 and FSRA GEN 3.3 | Replace |
-| A7 Privacy and Data Protection | A7 Three Data-Protection Regimes: PDPL, DIFC DPL with Regulation 10, and ADGM DPR | Replace |
-| A8 Consumer Duty Implementation | A8 CBUAE Consumer Protection Standards and DFSA and FSRA conduct rules | Replace |
-| A9 to A11 Controls, Observability, Monitoring | Same, with bilingual disclosure and record-keeping expectations | Light adaptation |
-| A12 Case Study: Payment Agent | A12 Payment Agent under the Retail Payment Services and Open Finance regulations | Replace the regulatory sections |
-| A13 Case Study: KYC Agent | A13 KYC Agent under FDL 10/2025 and the federal KYC digital platform | Replace |
-| A14 Lessons for Governance Teams | A14 | Carry over |
-| A15 The Regulatory Road Ahead | A15: PDPL Executive Regulations, the new AI and data authority, and Regulation 10 certification | Replace |
+| GOV-1 AI Agents Meet Banking Reality | GOV-1 AI Agents in UAE Banking | Light adaptation |
+| GOV-2 The UK Regulatory Landscape | GOV-2 Three Regimes: Onshore, DIFC and ADGM, with a decision table for which rules apply | Replace |
+| GOV-3 The Governance-First Philosophy (SM&CR) | GOV-3 Governance-First under the CBUAE Corporate Governance Regulation, DFSA Authorised Individuals and FSRA Approved Persons | Replace the accountability sections |
+| GOV-4 Model Risk Management (SS1/23) | GOV-4 Model Risk under the CBUAE Model Management Standards, with AI under the 2026 guidance note | Replace |
+| GOV-5 Operational Resilience (PS21/3) | GOV-5 Operational Risk and Resilience across the three regimes | Replace |
+| GOV-6 Outsourcing and Third-Party Risk (SS2/21) | GOV-6 Outsourcing: the CBUAE regulation, DFSA GEN 5.3 and FSRA GEN 3.3 | Replace |
+| GOV-7 Privacy and Data Protection | GOV-7 Three Data-Protection Regimes: PDPL, DIFC DPL with Regulation 10, and ADGM DPR | Replace |
+| GOV-8 Consumer Duty Implementation | GOV-8 CBUAE Consumer Protection Standards and DFSA and FSRA conduct rules | Replace |
+| GOV-9 to GOV-11 Controls, Observability, Monitoring | Same, with bilingual disclosure and record-keeping expectations | Light adaptation |
+| GOV-12 Case Study: Payment Agent | GOV-12 Payment Agent under the Retail Payment Services and Open Finance regulations | Replace the regulatory sections |
+| GOV-13 Case Study: KYC Agent | GOV-13 KYC Agent under FDL 10/2025 and the federal KYC digital platform | Replace |
+| GOV-14 Lessons for Governance Teams | GOV-14 | Carry over |
+| GOV-15 The Regulatory Road Ahead | GOV-15: PDPL Executive Regulations, the new AI and data authority, and Regulation 10 certification | Replace |
 
-**Book B and Book C annexes needed.**
+**Annexes needed to *Architecture & Strategy* and *Implementation & Operations*.**
 
-- **B-AE1 Regime routing.** Show how to decide which regime's controls apply to a given
-  agent and dataset (B3).
-- **B-AE2 Data residency.** Cover CBUAE data-location expectations (to be verified) and
-  DIFC and ADGM transfer rules (B7).
-- **B-AE3 DIFC Regulation 10 design notes.** Cover notice, purpose limitation and
-  certification for autonomous systems (B5 and B7).
-- **C-AE1 Incident runbooks.** Cover the CBUAE, DFSA and FSRA notification periods (C20).
-- **C-AE2 Arabic and English disclosure templates** for agent interactions (C14).
+- **ARC-AE-1 Regime routing.** Show how to decide which regime's controls apply to a given
+  agent and dataset (ARC-3).
+- **ARC-AE-2 Data residency.** Cover CBUAE data-location expectations (to be verified) and
+  DIFC and ADGM transfer rules (ARC-7).
+- **ARC-AE-3 DIFC Regulation 10 design notes.** Cover notice, purpose limitation and
+  certification for autonomous systems (ARC-5 and ARC-7).
+- **IMP-AE-1 Incident runbooks.** Cover the CBUAE, DFSA and FSRA notification periods (IMP-20).
+- **IMP-AE-2 Arabic and English disclosure templates** for agent interactions (IMP-14).
 
 ## 4. What carries over and what does not
 
@@ -150,7 +150,7 @@ The **Verified** column records how each entry was checked:
 
 - the governance-first philosophy, tiered intensity and the control framework;
 - observability, monitoring and kill switches;
-- almost all of Books B and C, apart from residency and disclosure annexes.
+- almost all of *Architecture & Strategy* and *Implementation & Operations*, apart from residency and disclosure annexes.
 
 **Does not carry over:**
 
