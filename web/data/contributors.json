@@ -69,7 +69,41 @@
         "uk"
       ],
       "chapters": []
+    },
+    {
+      "display": "Bernardo Carvajal Rivera",
+      "anonymous": false,
+      "github": "BernardoCarvajal",
+      "name": "Bernardo Carvajal Rivera",
+      "affiliation": null,
+      "roles": [
+        "technical-reviewer"
+      ],
+      "volumes": [
+        "uk"
+      ],
+      "chapters": [
+        "GOV-9"
+      ]
     }
   ],
-  "verified": {}
+  "verified": {
+    "uk": [
+      {
+        "chapter": "GOV-9",
+        "book": "governance",
+        "title": "Control Framework for AI Agents",
+        "status": "in-review",
+        "law_as_at": "2026-12-16",
+        "verified_by": [
+          {
+            "display": "Bernardo Carvajal Rivera",
+            "github": "BernardoCarvajal",
+            "role": "technical-reviewer",
+            "date": "2026-12-16"
+          }
+        ]
+      }
+    ]
+  }
 }

@@ -28,3 +28,11 @@
   roles: [author, series-editor]
   volumes: [uk]
   chapters: []
+
+- github: BernardoCarvajal
+  name: Bernardo Carvajal Rivera
+  credit_as: null
+  affiliation: null
+  roles: [technical-reviewer]
+  volumes: [uk]
+  chapters: [GOV-9]
