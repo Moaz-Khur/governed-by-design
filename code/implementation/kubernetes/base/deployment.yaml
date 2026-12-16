@@ -1,5 +1,5 @@
 # AI Agent Platform Deployment
-# Reference: Book C, Chapter C18 (Kubernetes Deployment)
+# Reference: Implementation & Operations, IMP-18 (Kubernetes Deployment)
 
 apiVersion: apps/v1
 kind: Deployment

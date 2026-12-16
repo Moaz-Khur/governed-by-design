@@ -1,6 +1,6 @@
 # Kubernetes manifests
 
-Chapter: **C18** (Kubernetes Deployment).
+Chapter: **IMP-18** (Kubernetes Deployment).
 
 ```
 kubernetes/

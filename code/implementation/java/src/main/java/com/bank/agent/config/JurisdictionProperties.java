@@ -7,10 +7,10 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Jurisdiction profile bound from code/book-c/config/jurisdictions/&lt;id&gt;.yaml
+ * Jurisdiction profile bound from code/implementation/config/jurisdictions/&lt;id&gt;.yaml
  * (top-level key {@code jurisdiction}). The same file feeds the Python
  * services and OPA, so a threshold is changed in one place.
- * Reference: Book C, Chapters C5, C9, C21
+ * Reference: Implementation & Operations, IMP-5, IMP-9, IMP-21
  */
 @ConfigurationProperties(prefix = "jurisdiction")
 public record JurisdictionProperties(

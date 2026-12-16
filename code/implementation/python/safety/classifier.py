@@ -1,6 +1,7 @@
 """
 Safety classifier: layered input checks.
-Reference: Book C, Chapter C7 (Adversarial Defence), C8 (Safety Models & Classifiers), C9 (Privacy)
+Reference: Implementation & Operations, IMP-7 (Adversarial Defence), IMP-8 (Safety Models & Classifiers),
+IMP-9 (Privacy)
 
 Layers, cheapest first:
 1. Pattern checks for known prompt-injection and jailbreak phrasings.
@@ -12,7 +13,7 @@ Layers, cheapest first:
 Pattern lists catch only known phrasings. Treat them as a tripwire and a
 source of metrics, not as the defence. The weights and the 0.5 threshold in
 _calculate_risk_score are illustrative and must be calibrated on your own
-evaluation data (C15).
+evaluation data (IMP-15).
 """
 
 from __future__ import annotations

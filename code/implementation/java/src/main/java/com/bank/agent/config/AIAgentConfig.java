@@ -18,7 +18,7 @@ import org.springframework.context.annotation.Configuration;
  * LangChain4j 1.x wiring: a ChatModel and an AI Service with tools.
  * Only active when llm.api-key and llm.model are set, so the rest of the
  * platform (policy, kill switch, sanitiser) runs without an API key.
- * Reference: Book C, Chapters C3, C6, C14
+ * Reference: Implementation & Operations, IMP-3, IMP-6, IMP-14
  */
 @Configuration
 @ConditionalOnExpression("'${llm.api-key:}' != '' and '${llm.model:}' != ''")

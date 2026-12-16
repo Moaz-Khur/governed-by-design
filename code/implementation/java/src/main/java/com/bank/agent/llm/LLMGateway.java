@@ -23,7 +23,7 @@ import java.util.List;
 /**
  * Single entry point for direct model calls, with Resilience4j protection
  * and Micrometer metrics.
- * Reference: Book C, Chapter C6 (LLM Integration Patterns)
+ * Reference: Implementation & Operations, IMP-6 (LLM Integration Patterns)
  */
 @Service
 public class LLMGateway {

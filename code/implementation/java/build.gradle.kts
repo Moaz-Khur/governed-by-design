@@ -1,5 +1,5 @@
-// Book C: Java platform build
-// Reference: Chapters C3, C4, C5, C6, C7, C10, C13, C14, C21
+// Implementation & Operations: Java platform build
+// Reference: Chapters IMP-3, IMP-4, IMP-5, IMP-6, IMP-7, IMP-10, IMP-13, IMP-14, IMP-21
 //
 // Spring Boot 3.5.x is used because LangChain4j's Spring integration targets
 // it. Spring Boot 3.5 open-source support ended on 30 June 2026; moving to

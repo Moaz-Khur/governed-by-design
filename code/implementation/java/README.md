@@ -1,6 +1,6 @@
 # Java platform
 
-Spring Boot platform code for Book C: pipeline, policy client, input
+Spring Boot platform code for *Implementation & Operations*: pipeline, policy client, input
 sanitiser, kill switch and a LangChain4j agent.
 
 | | |
@@ -15,20 +15,20 @@ sanitiser, kill switch and a LangChain4j agent.
 
 | Package | Chapter |
 |---------|---------|
-| `config/` (`JurisdictionProperties`, `LlmProperties`, `AIAgentConfig`) | C3, C6, C14 |
-| `pipeline/` (`AgentPipeline`, stages) | C4 |
-| `policy/` (`PolicyEngine` OPA client, fails closed) | C5 |
-| `llm/` (`LLMGateway`, `BankingAIAgent`) | C6, C14, C21, C22 |
-| `security/` (`InputSanitiser`, `KillSwitch`) | C7, C10 |
-| `controller/` (`AgentController`, `KillSwitchController`) | C10, C14, C20 |
-| `rag/RAGService` (pgvector; sketch, off by default) | C13 |
-| `tools/BankingTools` (demo data, limits from config) | C14, C21 |
+| `config/` (`JurisdictionProperties`, `LlmProperties`, `AIAgentConfig`) | IMP-3, IMP-6, IMP-14 |
+| `pipeline/` (`AgentPipeline`, stages) | IMP-4 |
+| `policy/` (`PolicyEngine` OPA client, fails closed) | IMP-5 |
+| `llm/` (`LLMGateway`, `BankingAIAgent`) | IMP-6, IMP-14, IMP-21, IMP-22 |
+| `security/` (`InputSanitiser`, `KillSwitch`) | IMP-7, IMP-10 |
+| `controller/` (`AgentController`, `KillSwitchController`) | IMP-10, IMP-14, IMP-20 |
+| `rag/RAGService` (pgvector; sketch, off by default) | IMP-13 |
+| `tools/BankingTools` (demo data, limits from config) | IMP-14, IMP-21 |
 
 ## Build and test
 
 ```bash
 ./gradlew build          # compile + 22 JUnit tests; no API key, database or OPA needed
-# or, without a local JDK (from code/book-c):
+# or, without a local JDK (from code/implementation):
 docker run --rm -v "$PWD":/w -w /w/java gradle:jdk21 gradle build --no-daemon
 ```
 

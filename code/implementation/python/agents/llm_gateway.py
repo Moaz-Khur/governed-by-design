@@ -1,6 +1,6 @@
 """
 LLM gateway: one place where every model call goes through.
-Reference: Book C, Chapter C6 (LLM Integration Patterns), C16 (Observability)
+Reference: Implementation & Operations, IMP-6 (LLM Integration Patterns), IMP-16 (Observability)
 
 Uses LiteLLM's acompletion as a provider-neutral client. Model ids use
 LiteLLM's "provider/model" form, e.g. "openai/<model>" or
@@ -181,7 +181,7 @@ class LLMGateway:
         temperature: float = 0.0,
         system_prompt: str | None = None,
     ) -> AsyncIterator[str]:
-        """Yield text chunks. Output checks (C8) must run on the assembled text before release."""
+        """Yield text chunks. Output checks (IMP-8) must run on the assembled text before release."""
         model = self._resolve(model)
         response = await self.completion_fn(
             model=model,

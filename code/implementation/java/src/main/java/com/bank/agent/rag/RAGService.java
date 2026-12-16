@@ -21,11 +21,11 @@ import java.util.Map;
 
 /**
  * Retrieval over pgvector with LangChain4j 1.x.
- * Reference: Book C, Chapter C13 (RAG Implementation)
+ * Reference: Implementation & Operations, IMP-13 (RAG Implementation)
  *
  * Off by default (rag.enabled=false). Needs PostgreSQL with the pgvector
  * extension and an embedding model; the OpenAI embedding model used here
- * sends text to the provider, which matters for data residency (C9).
+ * sends text to the provider, which matters for data residency (IMP-9).
  */
 @Service
 @ConditionalOnProperty(prefix = "rag", name = "enabled", havingValue = "true")

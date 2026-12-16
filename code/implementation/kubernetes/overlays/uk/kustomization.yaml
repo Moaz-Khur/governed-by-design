@@ -1,7 +1,7 @@
 # UK example overlay
-# Reference: Book C, Chapter C18 (Jurisdiction Overlays)
+# Reference: Implementation & Operations, IMP-18 (Jurisdiction Overlays)
 #
-# uk.yaml is a copy of code/book-c/config/jurisdictions/uk.yaml (kustomize
+# uk.yaml is a copy of code/implementation/config/jurisdictions/uk.yaml (kustomize
 # will not read files outside this directory). python/tests/test_deploy_config.py
 # fails if the copy drifts from the source.
 #

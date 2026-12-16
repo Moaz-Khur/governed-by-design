@@ -1,6 +1,6 @@
 # AI Agent Risk Assessment Template
 
-**Reference**: Book A, Chapter A4 (Model Risk Management - SS1/23)
+**Reference**: *Governance & Risk*, Chapter 4 (Model Risk Management - SS1/23)
 
 ---
 

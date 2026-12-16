@@ -67,7 +67,7 @@ test_other_actions_not_allowed if {
 	not limits.allow with input as object.union(base, {"action": "account.close", "amount": 1})
 }
 
-# The two tests shown in Book C, Chapter C15.
+# The two tests shown in Implementation & Operations, IMP-15.
 test_retail_at_limit_allowed if {
 	limits.allow with input as {
 		"action": "payment.initiate",

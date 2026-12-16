@@ -24,7 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * Customer-facing agent API.
- * Reference: Book C, Chapters C6, C7, C10, C13, C14
+ * Reference: Implementation & Operations, IMP-6, IMP-7, IMP-10, IMP-13, IMP-14
  *
  * Order of checks on every chat request: kill switch, input sanitiser,
  * then the agent. Tool calls inside the agent go through BankingTools,

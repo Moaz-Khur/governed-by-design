@@ -1,8 +1,8 @@
 # Agent input validation policy (Rego v1, OPA 1.x)
-# Reference: Book C, Chapter C5 (Policy Enforcement), C7 (Adversarial Defence)
+# Reference: Implementation & Operations, IMP-5 (Policy Enforcement), IMP-7 (Adversarial Defence)
 #
-# Pattern matching is a cheap first filter, not a defence on its own; C7 and
-# C8 layer classifiers and output checks behind it. Length and rate limits
+# Pattern matching is a cheap first filter, not a defence on its own; IMP-7 and
+# IMP-8 layer classifiers and output checks behind it. Length and rate limits
 # come from data.jurisdiction.input_limits.
 
 package agent.input

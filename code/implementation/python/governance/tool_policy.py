@@ -1,6 +1,6 @@
 """
 Deterministic policy checks for agent tool calls.
-Reference: Book C, Chapter C5 (Policy Enforcement), C14 (Orchestration), C21 (Payment Agent)
+Reference: Implementation & Operations, IMP-5 (Policy Enforcement), IMP-14 (Orchestration), IMP-21 (Payment Agent)
 
 The LLM proposes a tool call; this module decides whether it may run. The
 decision is made by code from the jurisdiction profile, never by the model.

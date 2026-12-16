@@ -1,6 +1,6 @@
 # OPA/Rego policies
 
-Chapters: **C5** (Policy Enforcement), **C21** (Payment Agent).
+Chapters: **IMP-5** (Policy Enforcement), **IMP-21** (Payment Agent).
 
 Rego v1 syntax for OPA 1.x. Thresholds come from the jurisdiction profile,
 loaded as `data.jurisdiction`:
@@ -14,7 +14,7 @@ policies/
 ```
 
 ```bash
-# from code/book-c
+# from code/implementation
 docker run --rm -v "$PWD":/w -w /w openpolicyagent/opa:latest \
   test policies config/jurisdictions/uk.yaml -v
 

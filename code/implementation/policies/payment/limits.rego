@@ -1,8 +1,8 @@
 # Payment limits policy (Rego v1, OPA 1.x)
-# Reference: Book C, Chapter C5 (Policy Enforcement), C21 (Payment Agent)
+# Reference: Implementation & Operations, IMP-5 (Policy Enforcement), IMP-21 (Payment Agent)
 #
 # Thresholds come from the jurisdiction profile loaded as data.jurisdiction
-# (code/book-c/config/jurisdictions/<id>.yaml). Nothing jurisdiction-specific
+# (code/implementation/config/jurisdictions/<id>.yaml). Nothing jurisdiction-specific
 # is hard-coded here.
 #
 #   opa eval -d policies -d config/jurisdictions/uk.yaml \

@@ -6,7 +6,7 @@ import dev.langchain4j.service.UserMessage;
 
 /**
  * Banking assistant as a LangChain4j AI Service (built in AIAgentConfig).
- * Reference: Book C, Chapters C14, C21, C22
+ * Reference: Implementation & Operations, IMP-14, IMP-21, IMP-22
  *
  * The prompts describe behaviour only. Limits, approval thresholds and
  * eligibility are enforced in code (BankingTools, PolicyEngine), never by

@@ -1,9 +1,9 @@
-# Book C Java platform configuration
-# Reference: Book C, Chapters C3, C5, C6, C10
+# Implementation & Operations Java platform configuration
+# Reference: Implementation & Operations, IMP-3, IMP-5, IMP-6, IMP-10
 #
 # Jurisdiction rules (thresholds, retention, residency) are imported from the
-# shared profile in code/book-c/config/jurisdictions/<id>.yaml and bound to
-# JurisdictionProperties. Run from code/book-c/java, or set
+# shared profile in code/implementation/config/jurisdictions/<id>.yaml and bound to
+# JurisdictionProperties. Run from code/implementation/java, or set
 # JURISDICTION_CONFIG_DIR.
 
 spring:

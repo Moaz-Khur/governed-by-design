@@ -13,7 +13,7 @@ import java.util.List;
 
 /**
  * Declarative agent pipeline with stage-based processing.
- * Reference: Book C, Chapter C4 (Declarative Pipeline DSL)
+ * Reference: Implementation & Operations, IMP-4 (Declarative Pipeline DSL)
  */
 public class AgentPipeline {
 

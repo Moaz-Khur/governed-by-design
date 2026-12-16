@@ -1,6 +1,6 @@
 """
 Python AI services (FastAPI).
-Reference: Book C, Chapters C6, C8, C9, C12, C13, C14
+Reference: Implementation & Operations, IMP-6, IMP-8, IMP-9, IMP-12, IMP-13, IMP-14
 
     uvicorn main:app --port 8000
 
@@ -101,7 +101,7 @@ def create_app(settings: Settings | None = None, services: Services | None = Non
         log.info("started", jurisdiction=app.state.services.profile.id)
         yield
 
-    app = FastAPI(title="Book C AI services", version="0.2.0", lifespan=lifespan)
+    app = FastAPI(title="Implementation & Operations AI services", version="0.2.0", lifespan=lifespan)
     app.mount("/metrics", make_asgi_app())
     if settings.otel_enabled:
         from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
@@ -115,22 +115,22 @@ def create_app(settings: Settings | None = None, services: Services | None = Non
 
     @app.post("/api/v1/safety/classify")
     async def classify(body: TextIn, s: Services = Depends(svc)):
-        """C8: layered input classification."""
+        """IMP-8: layered input classification."""
         return await s.safety.classify(body.text)
 
     @app.post("/api/v1/safety/anonymize")
     async def anonymize(body: TextIn, s: Services = Depends(svc)):
-        """C9: replace detected personal data with entity placeholders."""
+        """IMP-9: replace detected personal data with entity placeholders."""
         return {"anonymized_text": s.safety.anonymize_pii(body.text)}
 
     @app.post("/api/v1/routing/select")
     async def route(body: RoutingIn, s: Services = Depends(svc)):
-        """C12: rule-based model tier selection."""
+        """IMP-12: rule-based model tier selection."""
         return s.router.route(body.query, body.context or {})
 
     @app.post("/api/v1/policy/tool-call")
     async def tool_call_policy(body: ToolCallIn, s: Services = Depends(svc)):
-        """C5: deterministic decision for a proposed tool call."""
+        """IMP-5: deterministic decision for a proposed tool call."""
         ctx = ToolCallContext(
             customer_id=body.customer_id,
             customer_segment=body.customer_segment,
@@ -148,7 +148,7 @@ def create_app(settings: Settings | None = None, services: Services | None = Non
 
     @app.post("/api/v1/llm/complete")
     async def complete(body: CompletionIn, s: Services = Depends(svc)):
-        """C6: completion through the gateway. Input is safety-checked first."""
+        """IMP-6: completion through the gateway. Input is safety-checked first."""
         check = await s.safety.classify(body.prompt)
         if not check["is_safe"]:
             raise HTTPException(status_code=422, detail="input failed safety checks")

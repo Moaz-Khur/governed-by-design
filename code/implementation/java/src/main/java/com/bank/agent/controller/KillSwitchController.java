@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * Operator endpoints for the kill switch.
- * Reference: Book C, Chapters C10 (Kill Switches), C20 (Runbooks)
+ * Reference: Implementation & Operations, IMP-10 (Kill Switches), IMP-20 (Runbooks)
  *
  * SKETCH: these endpoints have no authentication in the companion code. In a
  * real deployment put them behind strong operator authentication and

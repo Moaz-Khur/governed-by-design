@@ -18,7 +18,7 @@ import java.util.UUID;
 
 /**
  * Banking tools for AI Agent using LangChain4j @Tool annotation.
- * Reference: Book C, Chapter C14 (Agent Orchestration)
+ * Reference: Implementation & Operations, IMP-14 (Agent Orchestration)
  *
  * These tools are bound to the AI Service and can be called by the model.
  * They return fixed demo data. Limits come from the jurisdiction profile

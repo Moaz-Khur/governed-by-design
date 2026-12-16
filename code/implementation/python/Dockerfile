@@ -1,4 +1,4 @@
-# Book C Python services image. Build context: code/book-c
+# Implementation & Operations Python services image. Build context: code/implementation
 #   docker build -f python/Dockerfile -t ai-services:dev .
 FROM python:3.12-slim
 RUN useradd --uid 1000 --create-home app

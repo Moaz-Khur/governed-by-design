@@ -1,6 +1,6 @@
 """
 MCP server exposing banking tools behind the same policy gate as the agent.
-Reference: Book C, Chapter C11 (MCP Integration)
+Reference: Implementation & Operations, IMP-11 (MCP Integration)
 
 Uses the official MCP Python SDK v2 (`mcp` 2.x), where the high-level server
 class is MCPServer (it was FastMCP in SDK 1.x).

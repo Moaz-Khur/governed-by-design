@@ -1,8 +1,8 @@
 # Monitoring configuration
 
-Prometheus configuration and alert rules for the Book C companion code.
+Prometheus configuration and alert rules for the *Implementation & Operations* companion code.
 
-Chapters: **C16** (Observability), **C19** (Monitoring), **C20** (Runbooks).
+Chapters: **IMP-16** (Observability), **IMP-19** (Monitoring), **IMP-20** (Runbooks).
 
 ```
 monitoring/
@@ -32,7 +32,7 @@ docker run --rm -v "$PWD/monitoring/prometheus:/p" --entrypoint promtool \
 | `injection_detections_total`, `safety_checks_total` | Python | Safety classifier results |
 | `resilience4j_circuitbreaker_state` | Java (Resilience4j) | Circuit breaker state |
 
-The code does **not** export cost metrics. C19's cost and budget rules
+The code does **not** export cost metrics. IMP-19's cost and budget rules
 (`agent_cost_total`, `agent_budget_monthly`) are illustrative: you need to
 compute cost from token counts and your contract prices first.
 

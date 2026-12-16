@@ -1,10 +1,10 @@
-# Book C companion code
+# Implementation & Operations: companion code
 
 Runnable code for *Implementation & Operations*. See
 [`../README.md`](../README.md) for the one-page check commands.
 
 ```
-book-c/
+implementation/
 ├── config/jurisdictions/uk.yaml   # jurisdiction profile: the only place UK values live
 ├── python/                        # FastAPI services, safety, routing, agents, MCP server
 ├── java/                          # Spring Boot platform: pipeline, policy client, kill switch
@@ -69,10 +69,10 @@ sketches until someone verifies them (see the issues):
   only. `KillSwitchController` has **no authentication**.
 - **MCP server** uses a fixed demo customer; real deployments must take
   identity from the transport's authentication.
-- **Cost and budget alerts** in C19 need cost metrics the code does not
+- **Cost and budget alerts** in IMP-19 need cost metrics the code does not
   export.
-- **Deployment workflows** (image push, canary, approvals) in C17 and the
-  runbooks in C20 are templates, not code here.
+- **Deployment workflows** (image push, canary, approvals) in IMP-17 and the
+  runbooks in IMP-20 are templates, not code here.
 - **Spring Boot 3.5** open-source support ended on 30 June 2026. The code
   stays on 3.5 because LangChain4j's Spring integration targets it; moving
   to Spring Boot 4 is an open task.

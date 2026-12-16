@@ -1,5 +1,5 @@
 # Jurisdiction profile: United Kingdom (example configuration)
-# Reference: Book C, Chapters C5, C9, C10, C21, C22
+# Reference: Implementation & Operations, IMP-5, IMP-9, IMP-10, IMP-21, IMP-22
 #
 # Rules that differ between jurisdictions live here, not in code. The Python
 # services (governance/jurisdiction.py), the Java platform

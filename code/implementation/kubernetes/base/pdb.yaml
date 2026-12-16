@@ -1,5 +1,5 @@
 # Pod Disruption Budget
-# Reference: Book C, Chapter C18 (Kubernetes Deployment)
+# Reference: Implementation & Operations, IMP-18 (Kubernetes Deployment)
 
 apiVersion: policy/v1
 kind: PodDisruptionBudget

@@ -1,8 +1,8 @@
 """
 Jurisdiction profiles: rules that differ by jurisdiction, loaded as configuration.
-Reference: Book C, Chapters C5, C9, C10, C21
+Reference: Implementation & Operations, IMP-5, IMP-9, IMP-10, IMP-21
 
-The values live in code/book-c/config/jurisdictions/<id>.yaml. The UK file is
+The values live in code/implementation/config/jurisdictions/<id>.yaml. The UK file is
 the worked example. Code reads the profile; it never hard-codes a threshold,
 retention period or residency region.
 """

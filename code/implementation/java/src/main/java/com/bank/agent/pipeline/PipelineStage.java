@@ -2,7 +2,7 @@ package com.bank.agent.pipeline;
 
 /**
  * Pipeline stage interface.
- * Reference: Book C, Chapter C4 (Declarative Pipeline DSL)
+ * Reference: Implementation & Operations, IMP-4 (Declarative Pipeline DSL)
  */
 public interface PipelineStage {
 

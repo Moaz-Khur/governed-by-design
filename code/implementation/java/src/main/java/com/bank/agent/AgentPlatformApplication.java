@@ -5,8 +5,8 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
 
 /**
- * Entry point for the Book C Java platform.
- * Reference: Book C, Chapter C3 (Spring Boot Platform)
+ * Entry point for the Implementation & Operations Java platform.
+ * Reference: Implementation & Operations, IMP-3 (Spring Boot Platform)
  */
 @SpringBootApplication
 @ConfigurationPropertiesScan

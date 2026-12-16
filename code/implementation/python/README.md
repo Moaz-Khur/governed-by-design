@@ -1,21 +1,21 @@
 # Python AI services
 
-FastAPI services and libraries for Book C. Python 3.11+ (tested on 3.12).
+FastAPI services and libraries for *Implementation & Operations*. Python 3.11+ (tested on 3.12).
 
 ## Chapters
 
 | Module | Chapter | What it does |
 |--------|---------|--------------|
-| `governance/jurisdiction.py` | C5, C9 | Loads `config/jurisdictions/<id>.yaml` |
-| `governance/tool_policy.py` | C5, C21 | Deterministic allow/deny/escalate for tool calls; local or OPA (fails closed) |
-| `safety/classifier.py` | C7, C8, C9 | Injection/jailbreak patterns, PII (Presidio or regex fallback), optional toxicity model |
-| `routing/router.py` | C12 | Rule-based model tier selection and quality gate |
-| `agents/llm_gateway.py` | C6 | LiteLLM `acompletion` with retries, fallback, optional cache, GenAI spans |
-| `agents/orchestrator.py` | C14 | LangGraph loop with a policy gate before every tool call |
-| `rag/retriever.py` | C13 | Reciprocal rank fusion; Chroma-based RAG service (sketch) |
-| `mcp_server/banking_server.py` | C11 | MCP server (Python SDK v2 `MCPServer`) behind the same policy |
-| `observability/genai_tracing.py` | C16 | OpenTelemetry GenAI semantic-convention spans |
-| `main.py` | C6, C8, C12 | FastAPI app wiring the above |
+| `governance/jurisdiction.py` | IMP-5, IMP-9 | Loads `config/jurisdictions/<id>.yaml` |
+| `governance/tool_policy.py` | IMP-5, IMP-21 | Deterministic allow/deny/escalate for tool calls; local or OPA (fails closed) |
+| `safety/classifier.py` | IMP-7, IMP-8, IMP-9 | Injection/jailbreak patterns, PII (Presidio or regex fallback), optional toxicity model |
+| `routing/router.py` | IMP-12 | Rule-based model tier selection and quality gate |
+| `agents/llm_gateway.py` | IMP-6 | LiteLLM `acompletion` with retries, fallback, optional cache, GenAI spans |
+| `agents/orchestrator.py` | IMP-14 | LangGraph loop with a policy gate before every tool call |
+| `rag/retriever.py` | IMP-13 | Reciprocal rank fusion; Chroma-based RAG service (sketch) |
+| `mcp_server/banking_server.py` | IMP-11 | MCP server (Python SDK v2 `MCPServer`) behind the same policy |
+| `observability/genai_tracing.py` | IMP-16 | OpenTelemetry GenAI semantic-convention spans |
+| `main.py` | IMP-6, IMP-8, IMP-12 | FastAPI app wiring the above |
 
 ## Install and test
 
@@ -73,5 +73,5 @@ your provider's current list.
 - The regex PII fallback is coarse (for example, any 8-digit number is
   flagged as a possible account number). Use Presidio or a tuned detector
   in production.
-- Pattern lists catch known phrasings only; see C7 and C8.
+- Pattern lists catch known phrasings only; see IMP-7 and IMP-8.
 - Demo tools return fixed data.

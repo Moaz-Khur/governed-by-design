@@ -1,13 +1,13 @@
 """
 Model router: pick a model tier from simple, explainable signals.
-Reference: Book C, Chapter C12 (Model Routing Implementation)
+Reference: Implementation & Operations, IMP-12 (Model Routing Implementation)
 
 The router is deliberately rule-based so every decision can be explained to
 a reviewer and replayed in a test. Tier names map to model ids through
 configuration (MODEL_TIER_SIMPLE etc. or the `tiers` argument); prices are
 optional configuration too, because they change often and differ by contract.
 The keyword weights and thresholds below are illustrative starting points:
-tune them on your own traffic and evaluation set (C15).
+tune them on your own traffic and evaluation set (IMP-15).
 """
 
 from __future__ import annotations

@@ -1,5 +1,5 @@
 # Prometheus configuration for local development (docker-compose)
-# Reference: Book C, Chapters C16, C19
+# Reference: Implementation & Operations, IMP-16, IMP-19
 global:
   scrape_interval: 15s
   evaluation_interval: 30s

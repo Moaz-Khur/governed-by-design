@@ -1,6 +1,6 @@
 # AI Agent Governance Checklist
 
-**Reference**: Book A, Chapter A9 (Control Framework for AI Agents)
+**Reference**: *Governance & Risk*, Chapter 9 (Control Framework for AI Agents)
 
 Use this checklist before deploying any AI agent to production.
 

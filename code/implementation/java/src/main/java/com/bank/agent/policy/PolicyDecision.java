@@ -4,7 +4,7 @@ import java.util.List;
 
 /**
  * Result of policy evaluation.
- * Reference: Book C, Chapter C5 (Policy Enforcement Implementation)
+ * Reference: Implementation & Operations, IMP-5 (Policy Enforcement Implementation)
  */
 public record PolicyDecision(
     PolicyEffect effect,

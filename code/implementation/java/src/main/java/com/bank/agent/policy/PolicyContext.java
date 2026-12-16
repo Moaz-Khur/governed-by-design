@@ -5,7 +5,7 @@ import java.util.Map;
 
 /**
  * Input for one policy evaluation.
- * Reference: Book C, Chapter C5 (Policy Enforcement Implementation)
+ * Reference: Implementation & Operations, IMP-5 (Policy Enforcement Implementation)
  *
  * Put only the facts the policy needs in here: OPA decision logs record the
  * input, so anything added ends up in the audit trail.

@@ -1,4 +1,4 @@
-# Book C Java platform image (multi-stage). Build context: code/book-c
+# Implementation & Operations Java platform image (multi-stage). Build context: code/implementation
 #   docker build -f java/Dockerfile -t ai-agent-platform:dev .
 FROM gradle:jdk21 AS build
 WORKDIR /src/java

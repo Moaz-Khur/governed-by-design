@@ -17,7 +17,7 @@ import java.util.regex.Pattern;
 
 /**
  * Input sanitisation for prompt injection defence.
- * Reference: Book C, Chapter C7 (Adversarial Defence Implementation)
+ * Reference: Implementation & Operations, IMP-7 (Adversarial Defence Implementation)
  *
  * Features:
  * - Pattern-based injection detection
@@ -27,7 +27,7 @@ import java.util.regex.Pattern;
  * - Maximum length from the jurisdiction profile (input_limits.max_message_chars)
  *
  * Pattern lists only catch known phrasings. Treat a match as a signal to log
- * and block, not as proof that unmatched input is safe (C7, C8).
+ * and block, not as proof that unmatched input is safe (IMP-7, IMP-8).
  */
 @Component
 public class InputSanitiser {

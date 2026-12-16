@@ -4,7 +4,7 @@ import java.util.Map;
 
 /**
  * Agent response object.
- * Reference: Book C, Chapter C2 (Architecture for Developers)
+ * Reference: Implementation & Operations, IMP-2 (Architecture for Developers)
  */
 public record AgentResponse(
     String message,

@@ -15,7 +15,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Kill switch implementation for emergency agent shutdown.
- * Reference: Book C, Chapter C10 (Kill Switches & Circuit Breakers)
+ * Reference: Implementation & Operations, IMP-10 (Kill Switches & Circuit Breakers)
  *
  * Features:
  * - Global and per-agent kill switches

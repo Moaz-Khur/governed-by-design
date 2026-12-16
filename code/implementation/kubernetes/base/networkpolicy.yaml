@@ -1,5 +1,5 @@
 # Default-deny network policy with explicit allows
-# Reference: Book C, Chapter C18 (Kubernetes Deployment)
+# Reference: Implementation & Operations, IMP-18 (Kubernetes Deployment)
 #
 # Only enforced if the cluster's network plugin supports NetworkPolicy.
 # The final egress rule allows HTTPS to any public address (for LLM provider

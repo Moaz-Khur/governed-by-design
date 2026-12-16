@@ -13,7 +13,7 @@ import java.util.Map;
  * Client for Open Policy Agent. Calls POST /v1/data/{path} and maps the
  * structured decision ({effect, reasons, obligations}) produced by
  * policies/payment/limits.rego. Any error is a deny: the engine fails closed.
- * Reference: Book C, Chapter C5 (Policy Enforcement Implementation)
+ * Reference: Implementation & Operations, IMP-5 (Policy Enforcement Implementation)
  */
 @Component
 public class PolicyEngine {

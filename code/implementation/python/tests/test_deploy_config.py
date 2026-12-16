@@ -2,10 +2,10 @@
 
 from pathlib import Path
 
-BOOK_C = Path(__file__).resolve().parents[2]
+CODE_ROOT = Path(__file__).resolve().parents[2]
 
 
 def test_kubernetes_uk_overlay_profile_matches_source():
-    source = (BOOK_C / "config" / "jurisdictions" / "uk.yaml").read_text()
-    overlay = (BOOK_C / "kubernetes" / "overlays" / "uk" / "uk.yaml").read_text()
+    source = (CODE_ROOT / "config" / "jurisdictions" / "uk.yaml").read_text()
+    overlay = (CODE_ROOT / "kubernetes" / "overlays" / "uk" / "uk.yaml").read_text()
     assert overlay == source, "copy config/jurisdictions/uk.yaml to kubernetes/overlays/uk/uk.yaml"

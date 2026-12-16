@@ -1,6 +1,6 @@
 """
 Agent orchestrator: a LangGraph loop with a policy gate in front of every tool.
-Reference: Book C, Chapter C14 (Agent Orchestration Patterns), C5 (Policy), C21 (Payment Agent)
+Reference: Implementation & Operations, IMP-14 (Agent Orchestration Patterns), IMP-5 (Policy), IMP-21 (Payment Agent)
 
 Graph:  START -> agent -> (tool calls?) -> governed_tools -> agent -> ... -> END
 

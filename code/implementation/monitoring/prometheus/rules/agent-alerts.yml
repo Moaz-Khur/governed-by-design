@@ -1,5 +1,5 @@
 # Agent platform alert rules
-# Reference: Book C, Chapter C19 (Monitoring Implementation)
+# Reference: Implementation & Operations, IMP-19 (Monitoring Implementation)
 #
 # Metric names are the ones the companion code exports:
 #   Java (Micrometer):  llm_requests_total, agent_killswitch_global_active,
@@ -64,7 +64,7 @@ groups:
           severity: critical
         annotations:
           summary: A kill switch is engaged
-          description: "Global or per-agent kill switch is active; follow the C20 runbook"
+          description: "Global or per-agent kill switch is active; follow the IMP-20 runbook"
 
       - alert: InjectionAttemptsSpike
         expr: |

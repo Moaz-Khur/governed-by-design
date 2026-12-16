@@ -1,5 +1,5 @@
-# Local development stack for the Book C companion code
-# Reference: Book C, Chapter C1 (Getting Started)
+# Local development stack for the Implementation & Operations companion code
+# Reference: Implementation & Operations, IMP-1 (Getting Started)
 #
 #   docker compose up --build
 #

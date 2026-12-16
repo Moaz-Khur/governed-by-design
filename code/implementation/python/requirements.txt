@@ -1,4 +1,4 @@
-# Book C Python services: core runtime (Python 3.11+, tested on 3.12)
+# Implementation & Operations Python services: core runtime (Python 3.11+, tested on 3.12)
 # Pinned to versions current at December 2026. These are enough to run the
 # FastAPI service, the policy/safety/routing code and the MCP server offline.
 # Optional ML/agent extras: requirements-ml.txt. Test tools: requirements-dev.txt.

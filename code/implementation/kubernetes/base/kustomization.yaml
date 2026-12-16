@@ -1,5 +1,5 @@
 # Base kustomization for the AI agent platform
-# Reference: Book C, Chapter C18 (Kubernetes Deployment)
+# Reference: Implementation & Operations, IMP-18 (Kubernetes Deployment)
 #
 #   kubectl kustomize overlays/uk     # render the UK example
 apiVersion: kustomize.config.k8s.io/v1beta1

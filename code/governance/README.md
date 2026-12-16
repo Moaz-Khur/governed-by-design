@@ -1,6 +1,6 @@
-# Book A: Governance & Risk - Templates
+# Governance & Risk: templates
 
-This directory contains governance templates and checklists referenced in Book A.
+This directory contains governance templates and checklists referenced in *Governance & Risk*.
 
 ## Contents
 
@@ -8,10 +8,10 @@ This directory contains governance templates and checklists referenced in Book A
 
 | File | Chapter | Description |
 |------|---------|-------------|
-| `templates/ai-agent-risk-assessment.md` | A3, A4 | Risk assessment template for AI agents |
-| `templates/governance-checklist.md` | A2-A9 | Governance and control checklist |
+| `templates/ai-agent-risk-assessment.md` | GOV-3, GOV-4 | Risk assessment template for AI agents |
+| `templates/governance-checklist.md` | GOV-2 to GOV-9 | Governance and control checklist |
 
-Planned but not yet written (contributions welcome): a board AI reporting template (A14), a regulatory requirements mapping (A2), tier classification examples (A3) and a sample control matrix (A9).
+Planned but not yet written (contributions welcome): a board AI reporting template (GOV-14), a regulatory requirements mapping (GOV-2), tier classification examples (GOV-3) and a sample control matrix (GOV-9).
 
 ## Status
 
@@ -24,7 +24,7 @@ These templates are designed for:
 - Board members requiring AI governance reporting
 - Audit teams evaluating AI controls
 
-## Related Books
+## Related books
 
-- **Book B** (Architecture) provides technical context for these governance requirements
-- **Book C** (Implementation) shows how controls are implemented in code
+- *Architecture & Strategy* provides the technical context for these governance requirements
+- *Implementation & Operations* shows how the controls are implemented in code

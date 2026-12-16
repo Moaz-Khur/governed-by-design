@@ -1,6 +1,6 @@
 """
 OpenTelemetry spans for LLM calls and tool executions.
-Reference: Book C, Chapter C16 (Observability Implementation)
+Reference: Implementation & Operations, IMP-16 (Observability Implementation)
 
 Attribute names follow the OpenTelemetry GenAI semantic conventions, which
 moved to https://github.com/open-telemetry/semantic-conventions-genai
@@ -9,7 +9,7 @@ pin the version you follow and keep names in this one module.
 
 Prompt and completion text are NOT recorded. In a bank they usually contain
 personal data; record them only into a store with the right retention and
-access controls (C9).
+access controls (IMP-9).
 """
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ from opentelemetry.trace import Span, SpanKind, Status, StatusCode
 
 SEMCONV_VERSION = "semantic-conventions-genai v0.1.0"
 
-tracer = trace.get_tracer("governed_by_design.book_c")
+tracer = trace.get_tracer("governed_by_design.implementation")
 
 
 @contextmanager

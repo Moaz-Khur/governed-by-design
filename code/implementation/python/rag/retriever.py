@@ -1,6 +1,6 @@
 """
 Retrieval-augmented generation over an approved knowledge base.
-Reference: Book C, Chapter C13 (RAG Implementation)
+Reference: Implementation & Operations, IMP-13 (RAG Implementation)
 
 - reciprocal_rank_fusion(): merges ranked lists from vector and keyword
   search. Pure function, no dependencies.

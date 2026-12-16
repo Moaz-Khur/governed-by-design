@@ -2,7 +2,7 @@ package com.bank.agent.pipeline;
 
 /**
  * Result from a pipeline stage execution.
- * Reference: Book C, Chapter C4 (Declarative Pipeline DSL)
+ * Reference: Implementation & Operations, IMP-4 (Declarative Pipeline DSL)
  */
 public record StageResult(
     ResultType type,
