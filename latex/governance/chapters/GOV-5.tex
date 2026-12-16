@@ -136,6 +136,10 @@ Regulatory suspension order tests response when a regulator directs immediate AI
 
 For each scenario, testing should proceed through six steps. First, define the scenario precisely: what exactly happens, when, and affecting what. Second, identify impacts: which Important Business Services are affected, and how many customers. Third, test the response by walking through or actually executing response procedures. Fourth, measure recovery time to restore service. Fifth, compare to tolerance: were you within the stated impact tolerance? Sixth, identify gaps: what did not work, and what needs improvement?
 
+\begin{toolbox}
+For controlled failover tests, \href{https://chaos-mesh.org/}{Chaos Mesh} injects faults such as pod failure, network delay to an LLM provider endpoint and I/O errors into a Kubernetes environment, so the fallback path is exercised rather than assumed. \href{https://openfeature.dev/}{OpenFeature}, a vendor-neutral feature-flag standard with open-source backends such as flagd, lets a test switch an agent to its fallback mode without a deployment, the same way an operator would in a real incident. The appendix \emph{Tools and Open-Source Projects} lists these and the alternatives.
+\end{toolbox}
+
 \subsection{Testing Frequency}
 
 The rules require scenario testing but do not prescribe the frequencies below; they are an illustrative programme to calibrate to the firm's risk. Different test types warrant different frequencies. Desktop exercises walking through scenarios should occur quarterly, covering all AI-specific scenarios. Controlled failover tests actually triggering provider failure and automatic fallback should occur semi-annually. Full simulations involving multi-system AI failure with manual intervention should occur annually. Unannounced tests of random scenarios to test detection and response may occur as appropriate without advance warning.

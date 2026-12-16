@@ -36,6 +36,10 @@ Retrieval & Many vector stores, including pgvector & Many vector stores, includi
 
 The implication is significant: Java-first organisations can now implement complete AI agents without Python. Two developments in 2025--26 made this practical. Major frameworks reached stable releases in Java (Google's Agent Development Kit for Java reached version 1.0 in March 2026), and Microsoft consolidated Semantic Kernel and AutoGen into the Microsoft Agent Framework for .NET and Python. The hybrid approach remains valuable for ML-heavy workloads and custom model development, but it is no longer the only option.
 
+\begin{toolbox}
+The frameworks in the table differ in how much of the governance plumbing they expose. \href{https://www.langchain.com/langgraph}{LangGraph} models an agent as an explicit state graph with durable checkpoints and interrupts for human review. The \href{https://google.github.io/adk-docs/}{Google Agent Development Kit} offers callbacks and plugins around model and tool calls in Python and Java. On the JVM, \href{https://spring.io/projects/spring-ai}{Spring AI} and \href{https://docs.langchain4j.dev/}{LangChain4j} integrate with Spring Boot's configuration, security and observability. Whichever you choose, place policy, audit and kill switches outside the framework, so that changing framework does not remove a control. The appendix \emph{Tools and Open-Source Projects} lists these and the alternatives.
+\end{toolbox}
+
 \section{Architecture Pattern}
 
 \subsection{Boundary Definition}

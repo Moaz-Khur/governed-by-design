@@ -156,6 +156,10 @@ Customer satisfaction should be tracked in real-time or daily to identify emergi
 
 Active testing complements passive monitoring. Mystery shopping tests the AI agent as a customer would actually experience it. Case sampling selects and reviews actual AI agent interactions for quality. Outcome tracking follows up on what happened after AI interactions. Comparative analysis compares AI and human outcomes systematically. And equity analysis checks for systematic outcome differences across customer groups.
 
+\begin{toolbox}
+For equity analysis, \href{https://fairlearn.org/}{Fairlearn} and \href{https://github.com/Trusted-AI/AIF360}{AI Fairness 360} compute outcome and error-rate differences across groups and offer mitigation methods; AI Fairness 360 releases infrequently, so check its activity before adopting it. Where an agent's decision rests on a scoring model, \href{https://shap.readthedocs.io/}{SHAP} shows which inputs drove a given outcome, which helps explain a difference once it is found. These tools measure disparities; deciding which differences are unfair remains a judgement for the firm. The appendix \emph{Tools and Open-Source Projects} lists these and the alternatives.
+\end{toolbox}
+
 \section{Board Reporting}
 
 \subsection{Consumer Duty Board Requirements}

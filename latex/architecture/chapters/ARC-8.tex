@@ -62,8 +62,6 @@ An admin console provides a web interface for authorized personnel to activate k
 
 All activation methods connect to a feature flag service, whether a commercial service or an internal implementation; the CNCF OpenFeature project provides a vendor-neutral client interface. The feature flag service is the single source of truth for kill switch state. If the flag service is itself a third-party service, its own failure must not disable the switch: clients should cache the last known state and the safe default for an AI capability should be ``off''.
 
-The open-source regulus project (\url{https://github.com/esploro-group/regulus}) shows one way to build this for agents on Google's Agent Development Kit (ADK) in Java: its kill-switch module is a plugin that every agent invocation passes through, with identity-gated dual control over who may change the switch.
-
 All requests check the feature flag service before AI processing. If the kill switch is engaged, requests route to fallback handling. Fallback options include a service temporarily unavailable message, routing to human agents, or static responses for common queries.
 
 \section{Circuit Breaker Pattern}
@@ -83,6 +81,10 @@ After a timeout period, the circuit enters the half-open state. In this state, t
 Circuit breakers trigger based on defined thresholds. The values below are illustrative starting points, not recommendations. An error rate exceeding five percent within a one-minute window indicates a problem. Latency at the ninety-ninth percentile exceeding fifteen seconds within a one-minute window suggests degradation. More than ten consecutive failures on a rolling basis indicates consistent problems. Cost rate exceeding two hundred percent of baseline within fifteen minutes may indicate runaway costs from unusual behaviour.
 
 These thresholds should be tuned based on observed behaviour and business requirements.
+
+\begin{toolbox}
+\href{https://openfeature.dev/}{OpenFeature} gives kill-switch checks a vendor-neutral client interface, with flagd as one open-source backend, so the flag service can be changed without touching agent code. \href{https://resilience4j.readme.io/}{Resilience4j} implements the circuit-breaker states above, with time limiters and bulkheads, for Java services. For agents on Google's Agent Development Kit in Java, \href{https://github.com/esploro-group/regulus}{regulus} designs the kill switch as a plugin that every invocation passes through, with identity-gated dual control over who may change it; as at December 2026 the plugin is not yet registered with an ADK runner, so treat it as a design reference. regulus is published by Esploro Group, which also publishes this book. The appendix \emph{Tools and Open-Source Projects} lists these and the alternatives.
+\end{toolbox}
 
 \section{Graceful Degradation}
 

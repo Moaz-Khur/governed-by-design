@@ -84,6 +84,10 @@ This matters for several reasons:
 Tokenised data is pseudonymised, not anonymised. While you hold the token map, the tokens are still personal data in your hands, and UK GDPR obligations continue to apply to them. Token expiry is intentional. If a token cannot be resolved, the response may contain unresolved tokens like \texttt{[TOKEN:NAME:abc123]}. This is preferable to storing personal data indefinitely. Design your TTL to exceed maximum processing time with margin.
 \end{warning}
 
+\begin{toolbox}
+\href{https://presidio.dataprivacystack.org/}{Presidio}, the detector used in Chapter 8, also has an anonymiser with replace, mask and reversible encrypt operators, which can serve as the basis of a tokenisation service. It is now a community-governed project, transferred from Microsoft. Its detection is probabilistic: measure the miss rate on your own traffic before relying on it to keep identifiers away from a provider. The appendix \emph{Tools and Open-Source Projects} lists these and the alternatives.
+\end{toolbox}
+
 \section{Data Minimisation}\label{data-minimisation}
 
 Data minimisation ensures that only necessary information is included in LLM context. Different intents require different data. A balance query needs account information. A general inquiry about opening hours needs nothing personal at all.

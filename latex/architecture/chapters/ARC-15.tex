@@ -44,6 +44,10 @@ Quality is the dimension that conventional monitoring misses. An agent can be fa
 
 Record evaluation results as events linked to the interaction they assess (the OpenTelemetry generative AI conventions define evaluation result events; Chapter~\ref{ch:11}), so that a quality alert can be traced back to examples. Under outcome-focused regimes such as the UK Consumer Duty, the compliance dashboard should also show outcome measures by customer group, including customers in vulnerable circumstances, not only aggregate quality.
 
+\begin{toolbox}
+\href{https://prometheus.io/}{Prometheus} collects the technical metrics below and evaluates alert rules against them. For the quality layer, \href{https://www.evidentlyai.com/}{Evidently} runs drift and evaluation tests over samples of inputs and outputs, including text, and can publish the results as metrics for the same dashboards. The appendix \emph{Tools and Open-Source Projects} lists these and the alternatives.
+\end{toolbox}
+
 Technical metrics include request latency in seconds, a histogram with buckets at half a second, one second, two seconds, five seconds, ten seconds, and thirty seconds. Token totals are counters labeled by model and direction (input or output).
 
 \section{Dashboard Design}

@@ -98,7 +98,11 @@ Resources are identified by URI templates. The client requests a resource by URI
 MCP tools execute with the server's permissions, not the agent's. A tool that accesses banking APIs can perform any operation those APIs allow. Authenticate the client at the transport layer (the MCP specification defines an OAuth-based authorisation framework for HTTP transports; see \url{https://modelcontextprotocol.io/specification}), and still implement authorisation checks within every tool.
 \end{warning}
 
-A policy gate in front of the MCP server is a useful second line: it evaluates every tool call against deterministic policy and records the decision before the call reaches the bank's systems. Esploro's open-source closegate (\url{https://github.com/esploro-group/closegate}) is one implementation of this pattern for finance agents using MCP; the policy approach itself is described in Chapter~5.
+A policy gate in front of the MCP server is a useful second line: it evaluates every tool call against deterministic policy and records the decision before the call reaches the bank's systems. The policy approach itself is described in Chapter~5.
+
+\begin{toolbox}
+The official \href{https://modelcontextprotocol.io/}{Model Context Protocol} SDKs (Python, Java, TypeScript and others) implement servers and clients, and the \href{https://a2a-protocol.org/}{Agent2Agent protocol} has official SDKs for the agent-to-agent flows later in this chapter. A policy gate can be built with the engine of Chapter 5, such as \href{https://www.openpolicyagent.org/}{Open Policy Agent}, called from the tool-call path. \href{https://github.com/esploro-group/closegate}{closegate} is one ready-made gate for finance agents using MCP, with segregation of duties, materiality rules, human sign-off and an append-only audit log; it is alpha software published by Esploro Group, which also publishes this book. The directory \path{code/implementation/integrations/closegate/} contains an example of using it with the companion code; its README says what the example needs and what it shows. The appendix \emph{Tools and Open-Source Projects} lists these and the alternatives.
+\end{toolbox}
 
 \section{Tool Registry}\label{tool-registry}
 

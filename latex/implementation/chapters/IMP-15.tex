@@ -283,6 +283,10 @@ class AgentEvaluator:
 
 Track evaluation results over time. Quality should improve or remain stable as the system evolves. Regressions indicate problems that need investigation.
 
+\begin{toolbox}
+Evaluation frameworks save building the harness above. \href{https://inspect.aisi.org.uk/}{Inspect}, from the UK AI Security Institute, runs evaluations of models and agents, including tool use, and logs every sample for review. \href{https://www.promptfoo.dev/}{promptfoo} runs declarative test suites from the command line and in CI. \href{https://garak.ai/}{garak} adds a library of adversarial probes. The \href{https://genai.owasp.org/llm-top-10/}{OWASP Top 10 for LLM Applications} helps check that the adversarial cases cover the main risk categories. Keep your own banking-specific cases as the core of the suite. The appendix \emph{Tools and Open-Source Projects} lists these and the alternatives.
+\end{toolbox}
+
 \section{Load Testing}\label{load-testing}
 
 AI systems have different performance characteristics than traditional web applications. LLM latency is highly variable. Token limits create throughput constraints. And costs scale with usage.

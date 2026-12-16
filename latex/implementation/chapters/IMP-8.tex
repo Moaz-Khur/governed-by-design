@@ -298,6 +298,10 @@ class SafetyPipeline:
 
 The order of checks matters. Toxicity blocking comes first, because you do not want to process toxic content further. Vulnerability escalation comes next, because these customers need human support. PII masking applies to remaining requests before they continue to the LLM. Think about the first rule carefully: a customer in distress may use abusive language, and blocking them outright can itself be a poor outcome. For a bank, handing such a conversation to a human is often better than a refusal.
 
+\begin{toolbox}
+Frameworks can host a pipeline like this. \href{https://github.com/NVIDIA-NeMo/Guardrails}{NeMo Guardrails} defines input, output and dialogue rails around an LLM application, and \href{https://github.com/guardrails-ai/guardrails}{Guardrails AI} runs validators over inputs and outputs and can retry or reject a response that fails. Both are pre-1.0. Whichever you use, keep the decisions that must be deterministic, such as blocking a payment, in the policy engine of Chapter 5 rather than in a model-based rail. The appendix \emph{Tools and Open-Source Projects} lists these and the alternatives.
+\end{toolbox}
+
 \begin{actionitem}
 Build your safety pipeline incrementally. Start with the most critical classifiers (toxicity, PII) and add others as you understand your traffic patterns. Over-engineering safety before you have real data leads to poor calibration.
 \end{actionitem}

@@ -78,7 +78,11 @@ Policy enforcement ensures the AI agent operates within defined boundaries. Acti
 
 Example policies include prohibitions on certain actions such as closing accounts, required confirmations for high-value payments, restrictions on disclosing third-party information, and mandatory AML checks before transactions complete.
 
-The strongest form of policy enforcement sits outside the model: every action the agent proposes passes through a single deterministic gate that applies the policy, enforces segregation of duties, routes what it will not allow to a human, and records the decision. Esploro's open-source closegate project (\url{https://github.com/esploro-group/closegate}) is one worked example of this pattern for finance agents, exposed as an MCP server; \emph{Architecture \& Strategy} discusses the architecture.
+The strongest form of policy enforcement sits outside the model: every action the agent proposes passes through a single deterministic gate that applies the policy, enforces segregation of duties, routes what it will not allow to a human, and records the decision. \emph{Architecture \& Strategy}, Chapter 5, discusses the architecture.
+
+\begin{toolbox}
+General-purpose policy engines can serve as the deterministic gate: \href{https://www.openpolicyagent.org/}{Open Policy Agent} evaluates policies written in Rego, and \href{https://www.cedarpolicy.com/}{Cedar} is an authorisation language designed so that policies can be analysed automatically. \href{https://github.com/esploro-group/closegate}{closegate} is a gate built for finance agents that call tools over MCP, with segregation of duties, materiality rules, human sign-off and an append-only log; it is alpha software published by Esploro Group, which also publishes this book. The appendix \emph{Tools and Open-Source Projects} lists these and the alternatives.
+\end{toolbox}
 
 Evidence required for audit includes policy specifications, enforcement logs showing policy application, and testing demonstrating policies cannot be bypassed.
 
@@ -142,7 +146,7 @@ Kill switches enable immediate shutdown of AI agent operation. A global kill swi
 
 Kill switches must meet specific requirements. Activation time should be short and defined (an illustrative target is under one minute from decision to effect). Authorised activators must be defined with clear roles. The kill switch must not depend on the AI being functional; it must work even if the AI is misbehaving. Testing must verify kill switch function regularly. All activations must be logged with reasons.
 
-Evidence required for audit includes kill switch implementation documentation, test records, and activation logs. For one open-source implementation of a kill switch, audit trail and dual control over who may change the switch, for agents built on Google's Agent Development Kit, see Esploro's regulus project (\url{https://github.com/esploro-group/regulus}).
+Evidence required for audit includes kill switch implementation documentation, test records, and activation logs.
 
 \subsection{Circuit Breakers}
 
@@ -151,6 +155,10 @@ Circuit breakers provide automatic degradation when problems are detected. Error
 Circuit breakers operate in three states. The closed state represents normal operation. The open state means the AI agent is bypassed and fallback is active. The half-open state tests whether the problem has resolved.
 
 Evidence required for audit includes circuit breaker configuration, trip history, and recovery procedures.
+
+\begin{toolbox}
+Kill switches are often built on feature flags: \href{https://openfeature.dev/}{OpenFeature} is a vendor-neutral flag standard with open-source backends such as flagd, so a switch can take effect without a deployment and each change can be logged. \href{https://resilience4j.readme.io/}{Resilience4j} provides circuit breakers, time limiters and bulkheads for Java services. For agents built on Google's Agent Development Kit, \href{https://github.com/esploro-group/regulus}{regulus} includes a kill-switch module with dual control over who may change it; it is pre-1.0, its controls do not yet run inside an ADK agent, and it is published by Esploro Group, which also publishes this book. The appendix \emph{Tools and Open-Source Projects} lists these and the alternatives.
+\end{toolbox}
 
 \subsection{Monitoring and Alerting}
 
@@ -191,6 +199,10 @@ For each AI agent, document the control specification explaining what each contr
 \subsection{Documentation for Regulators}
 
 Be prepared to provide a complete control inventory, evidence of control testing, control effectiveness metrics, gap analysis and remediation plans, and control failure and response records.
+
+\begin{toolbox}
+Published catalogues help check a control inventory for gaps. The \href{https://air-governance-framework.finos.org/}{FINOS AI Governance Framework} lists AI risks and mitigations written for financial services, and the \href{https://genai.owasp.org/llm-top-10/}{OWASP Top 10 for LLM Applications} lists the main security risks with mitigations. \href{https://github.com/esploro-group/bondfoundry}{BondFoundry}, an alpha fixed-income agent published by Esploro Group, which also publishes this book, is one example of a codebase that maps each control to FINOS risk identifiers and records, row by row, whether the control is actually wired in. A mapping is evidence of coverage, not of effectiveness. The appendix \emph{Tools and Open-Source Projects} lists these and the alternatives.
+\end{toolbox}
 
 \section{Key Takeaways}
 

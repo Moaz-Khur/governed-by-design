@@ -107,6 +107,10 @@ Key security settings include running as non-root, read-only root filesystem, dr
 The read-only root filesystem requires explicit writable mounts for directories like \texttt{/tmp}. Applications that write to unexpected locations will fail. Test thoroughly before enabling this setting.
 \end{warning}
 
+\begin{toolbox}
+An admission policy makes the cluster refuse what the pipeline should never have produced. \href{https://kyverno.io/}{Kyverno} can require signed images, resource limits and a non-root user, written as Kubernetes resources; \href{https://www.openpolicyagent.org/}{Open Policy Agent}, through Gatekeeper, does the same in Rego. Kubernetes' built-in ValidatingAdmissionPolicy covers simpler rules without an extra component. The appendix \emph{Tools and Open-Source Projects} lists these and the alternatives.
+\end{toolbox}
+
 \section{Service Configuration}\label{service-configuration}
 
 Services provide stable networking for pods:

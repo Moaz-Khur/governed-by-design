@@ -94,6 +94,10 @@ Drift is gradual change in AI agent behaviour over time. Model drift occurs when
 
 Several methods detect drift. Statistical tests such as Kolmogorov-Smirnov or Chi-squared compare distributions. Distance metrics such as Jensen-Shannon divergence measure divergence between distributions. Moving averages compare recent windows to baselines. Control charts provide statistical process control visualisation. Anomaly detection uses machine learning for unusual pattern detection.
 
+\begin{toolbox}
+\href{https://www.evidentlyai.com/}{Evidently} is an open-source Python library that runs drift tests of these kinds on inputs and outputs, including text, and produces reports a monitoring team can review. \href{https://greatexpectations.io/}{Great Expectations} declares what the data feeding an agent should look like, for example the documents in a retrieval index, and fails a pipeline when it does not. Both need a baseline you have chosen and versioned, as the next section describes. The appendix \emph{Tools and Open-Source Projects} lists these and the alternatives.
+\end{toolbox}
+
 \subsection{Baseline Management}
 
 Effective drift detection requires good baselines. Establish baselines by recording distributions during stable periods. Update baselines after validated intentional changes. Version baselines by tracking versions with changes. Compare appropriately with like-for-like comparison using same time periods and similar conditions.

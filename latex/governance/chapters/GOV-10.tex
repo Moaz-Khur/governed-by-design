@@ -68,6 +68,10 @@ For any AI agent interaction, you should be able to answer key questions from yo
 
 If you cannot answer these questions for a randomly selected interaction, your audit trail is incomplete.
 
+\begin{toolbox}
+The \href{https://opentelemetry.io/docs/specs/semconv/gen-ai/}{OpenTelemetry GenAI semantic conventions} give standard names for model calls, agent invocations and tool calls, so traces from different frameworks can be kept and queried together; as at December 2026 they are still marked as in development. For tamper evidence, \href{https://github.com/transparency-dev/tessera}{Tessera} builds append-only transparency logs whose entries can be proved present and unaltered. For agents on Google's Agent Development Kit, \href{https://github.com/esploro-group/regulus}{regulus} keeps a SHA-256 hash-chained audit trail with an offline verifier; it is pre-1.0 and published by Esploro Group, which also publishes this book. The appendix \emph{Tools and Open-Source Projects} lists these and the alternatives.
+\end{toolbox}
+
 \section{Regulatory Reporting}
 
 \subsection{Management Information}

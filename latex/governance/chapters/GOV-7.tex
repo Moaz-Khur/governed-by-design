@@ -189,6 +189,10 @@ The principles of privacy by design include proactive consideration of privacy b
 
 Technical privacy controls should include data minimisation in prompts to include only necessary personal data, PII filtering to detect and handle personal data appropriately, logging controls to log appropriately but not excessively, retention automation to implement automated deletion per retention schedules, access controls to limit who can access AI interaction data, and encryption to protect data in transit and at rest.
 
+\begin{toolbox}
+For PII filtering, \href{https://presidio.dataprivacystack.org/}{Presidio}, a community-governed project that began at Microsoft, detects and redacts personal data in text, images and structured data, and accepts custom recognisers for identifiers such as sort codes and account numbers. Its detection is probabilistic, so test it on your own data and keep a human check where a miss would matter. For access controls, \href{https://openfga.dev/}{OpenFGA} answers relationship questions such as whether this agent, acting for this customer, may read this record. The appendix \emph{Tools and Open-Source Projects} lists these and the alternatives.
+\end{toolbox}
+
 \section{Key Takeaways}
 
 Seven conclusions emerge from this chapter.

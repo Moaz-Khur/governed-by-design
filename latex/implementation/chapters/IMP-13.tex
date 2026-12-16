@@ -290,6 +290,10 @@ class HybridRetriever:
 When AI agents cite policy documents, product terms or regulatory guidance, those citations must be accurate. Under the FCA's Consumer Duty consumer understanding outcome (PRIN 2A.5), communications must equip retail customers to make decisions, which an out-of-date product term would undermine. RAG with source attribution enables verification. Store an effective date and a superseded flag in metadata, and filter superseded documents out at query time.
 \end{regulatoryref}
 
+\begin{toolbox}
+Two kinds of test help here. \href{https://www.promptfoo.dev/}{promptfoo} can run retrieval and answer-quality checks against a fixed question set on every change to chunking, embeddings or prompts. \href{https://greatexpectations.io/}{Great Expectations} can check the documents being ingested, for example that each chunk carries a source, a version and an effective date, and fail the ingestion run when they do not. The appendix \emph{Tools and Open-Source Projects} lists these and the alternatives.
+\end{toolbox}
+
 \section{RAG with AI Agents}\label{rag-with-ai-agents}
 
 LangChain4j AI Services can incorporate retrieved context directly through parameter injection:

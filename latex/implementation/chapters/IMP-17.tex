@@ -185,6 +185,10 @@ Images are tagged with the commit SHA for traceability. Layer caching reduces bu
 Build images only after all tests pass. A passing unit test with failing adversarial tests should not produce a deployable image. The CI pipeline enforces this ordering through job dependencies.
 \end{keypoint}
 
+\begin{toolbox}
+\href{https://www.sigstore.dev/}{Sigstore}'s cosign signs the images built here and attaches attestations, and \href{https://slsa.dev/}{SLSA} defines the build provenance to attach; many CI systems can generate SLSA provenance directly. \href{https://www.openpolicyagent.org/}{Open Policy Agent} policies are tested in CI with \texttt{opa test}, as in the policy validation stage above, and \href{https://www.promptfoo.dev/}{promptfoo} can run the adversarial and evaluation suites as a CI step that fails the build on regression. The appendix \emph{Tools and Open-Source Projects} lists these and the alternatives.
+\end{toolbox}
+
 \section{The Deployment Pipeline}\label{the-deployment-pipeline}
 
 Deployment is separated from CI, typically triggered manually or by merge to main:

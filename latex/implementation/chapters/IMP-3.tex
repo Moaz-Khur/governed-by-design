@@ -20,6 +20,10 @@ Several factors make LangChain4j the right choice for banking AI agents:
 LangChain4j is not a port of Python's LangChain. It is a native Java framework designed for Java idioms and patterns. If you know Spring Boot, you will find LangChain4j familiar.
 \end{keypoint}
 
+\begin{toolbox}
+This book's companion code uses \href{https://docs.langchain4j.dev/}{LangChain4j}. \href{https://spring.io/projects/spring-ai}{Spring AI}, from the Spring team, covers similar ground (model clients, tool calling, retrieval, MCP clients and servers) with Spring's own conventions and Micrometer observability. The patterns in this chapter, a starter that wires the agent and its controls from configuration, apply to either; choose on your team's familiarity and on each project's release and support policy. The appendix \emph{Tools and Open-Source Projects} lists these and the alternatives.
+\end{toolbox}
+
 \section{Dependencies and Setup}\label{dependencies-and-setup}
 
 The companion code uses LangChain4j 1.x on Spring Boot 3.5.x and Java 21; the exact versions are pinned in \path{code/implementation/java/build.gradle.kts}. LangChain4j 1.0 renamed several core types, so tutorials written for 0.x need translating: \texttt{ChatLanguageModel} became \texttt{ChatModel}, \texttt{generate(...)} became \texttt{chat(...)}, and the \texttt{AiServices} builder method is \texttt{chatModel(...)}.

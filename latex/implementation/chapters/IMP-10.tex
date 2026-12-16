@@ -95,9 +95,13 @@ Require a reason for every activation. Under pressure, operators may activate sw
 
 The KillSwitchGuard is an aspect or filter that intercepts requests before they reach AI processing. It checks switch state and returns fallback responses when switches are active.
 
-This guard must be positioned at the very beginning of request processing, before any AI code executes. In Spring Boot, this might be a filter or an aspect with the highest precedence. In Python, this might be middleware that runs before route handlers. For agents built on Google's Agent Development Kit (ADK) in Java, Esploro's open-source regulus project (\url{https://github.com/esploro-group/regulus}) is one example of placing such controls in a separate compliance layer around the agent.
+This guard must be positioned at the very beginning of request processing, before any AI code executes. In Spring Boot, this might be a filter or an aspect with the highest precedence. In Python, this might be middleware that runs before route handlers. For agents built on Google's Agent Development Kit (ADK), the equivalent place is a callback or plugin that runs before every model and tool call.
 
 The guard should log every fallback response for monitoring. A sudden spike in fallback responses indicates either a kill switch activation or a problem with state checking.
+
+\begin{toolbox}
+Switch state can live in a feature-flag service behind \href{https://openfeature.dev/}{OpenFeature}, a vendor-neutral flag API with open-source backends such as flagd. \href{https://resilience4j.readme.io/}{Resilience4j}, used for the circuit breakers in the next section, has Spring Boot integration and exports its state as metrics. For agents on the \href{https://google.github.io/adk-docs/}{Google Agent Development Kit} in Java, \href{https://github.com/esploro-group/regulus}{regulus} designs the kill switch as an ADK plugin with identity-gated dual control; it is pre-1.0, and as at December 2026 its plugins are not yet registered with an ADK runner, so they do not yet stop agent calls. regulus is published by Esploro Group, which also publishes this book. The directory \path{code/implementation/integrations/regulus/} contains an example of using it alongside the companion code; its README says what the example needs and what it shows. The kill switch in this chapter does not depend on it. The appendix \emph{Tools and Open-Source Projects} lists these and the alternatives.
+\end{toolbox}
 
 \section{Circuit Breakers}\label{circuit-breakers-c10}
 

@@ -81,6 +81,10 @@ curl -X DELETE https://agents.internal.example/admin/killswitch/agents/payment-a
 Do not hesitate to activate kill switches. The cost of a brief service interruption is far less than the cost of continued harmful behaviour. When in doubt, switch it off.
 \end{warning}
 
+\begin{toolbox}
+Runbooks are only trustworthy once exercised. \href{https://chaos-mesh.org/}{Chaos Mesh} can inject the failures these runbooks respond to, such as provider latency or pod loss, in a test cluster. If kill-switch state lives behind \href{https://openfeature.dev/}{OpenFeature}, the drill can flip the same flag an operator would use in a real incident, so the drill tests the real path. The appendix \emph{Tools and Open-Source Projects} lists these and the alternatives.
+\end{toolbox}
+
 \section{Runbook: Adversarial Attack Detected}\label{runbook-adversarial-attack-detected}
 
 \textbf{Alert}: AdversarialActivityDetected. Condition: prompt injection or jailbreak attempts detected.

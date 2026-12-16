@@ -56,6 +56,10 @@ For vulnerability management, ask how vulnerabilities are identified and remedia
 
 For incident response, ask what the incident response process is. Evidence required includes the incident response plan and any historical incident reports.
 
+\begin{toolbox}
+Where the firm runs a supplier's software, container images or open-weight models itself, it can check that what it deploys is what the supplier built. \href{https://www.sigstore.dev/}{Sigstore} (with its cosign tool) signs and verifies artefacts and records signatures in a public transparency log, and \href{https://slsa.dev/}{SLSA} defines levels of build provenance that a supplier can publish and a firm can require in its contract and verify at deployment. Neither tells you anything about a hosted model you reach only through an API, where the contract and the provider's attestations remain the evidence. The appendix \emph{Tools and Open-Source Projects} lists these and the alternatives.
+\end{toolbox}
+
 \subsection{Data Handling Concerns}
 
 Data handling assessment merits particular attention because some providers retain customer prompts and responses for service improvement purposes. Understanding exactly what is retained and for how long is essential for data protection compliance and risk management.

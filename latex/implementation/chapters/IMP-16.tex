@@ -230,6 +230,10 @@ public class AgentTracer {
 
 OpenTelemetry provides automatic instrumentation for HTTP clients, databases, and messaging systems. Add manual spans for AI-specific operations. Do not record prompt or completion content on spans by default: the conventions treat content capture as opt-in, and in a bank it is customer data subject to the same minimisation and retention rules as any other record.
 
+\begin{toolbox}
+The \href{https://opentelemetry.io/docs/specs/semconv/gen-ai/}{OpenTelemetry GenAI semantic conventions} define the span and attribute names. To store and review the traces, \href{https://langfuse.com/}{Langfuse} (open core; self-hostable) and \href{https://mlflow.org/}{MLflow} (whose tracing links traces to model versions and evaluations) both accept OpenTelemetry data, as do general-purpose tracing back ends. Keep content capture off in the general pipeline, as described above. The appendix \emph{Tools and Open-Source Projects} lists these and the alternatives.
+\end{toolbox}
+
 \section{Python Observability}\label{python-observability}
 
 Python services use structlog for structured logging and prometheus\_client for metrics:
@@ -339,11 +343,13 @@ public class AuditLogger {
 
 The customer ID and the input are stored as keyed hashes (HMAC) rather than in clear. A plain SHA-256 of a customer number can be reversed by hashing every possible number, so use a key held in your secrets manager. This reduces exposure but does not anonymise: whoever holds the key can link entries to a customer, so the audit store is still personal data. If you must be able to reproduce exactly what the customer said (for complaints or disputes), store the input encrypted in a separate, access-controlled store with its own retention period, and reference it from the audit entry.
 
-For agents built on Google's Agent Development Kit, Esploro's open-source regulus (\url{https://github.com/esploro-group/regulus}, Java) is one worked example of this audit, retention and kill-switch layer.
-
 \begin{regulatoryref}
 FCA SYSC 9.1.1R requires a firm to arrange for orderly records to be kept of its business and internal organisation, sufficient to enable the FCA to monitor its compliance (\url{https://www.handbook.fca.org.uk/handbook/SYSC/9/1.html}). The rule does not mention AI. Applied to an agent platform, a reasonable reading is that records should show what the agent decided, on what inputs, and under which policy version. Check which SYSC 9 provisions apply to your firm type.
 \end{regulatoryref}
+
+\begin{toolbox}
+For tamper evidence, \href{https://github.com/transparency-dev/tessera}{Tessera} builds append-only transparency logs with inclusion and consistency proofs, which an auditor can check without trusting the operator. Recording audit events with the \href{https://opentelemetry.io/docs/specs/semconv/gen-ai/}{OpenTelemetry GenAI} names keeps them consistent with the traces. For agents on the \href{https://google.github.io/adk-docs/}{Google Agent Development Kit} in Java, \href{https://github.com/esploro-group/regulus}{regulus} keeps a SHA-256 hash-chained audit trail with an offline verifier and retention handling; it is pre-1.0, its ADK plugins are not yet wired into an agent, and it is published by Esploro Group, which also publishes this book. The directory \path{code/implementation/integrations/regulus/} contains an example of using it alongside the companion code; its README says what the example needs and what it shows. The audit trail in this chapter does not depend on it. The appendix \emph{Tools and Open-Source Projects} lists these and the alternatives.
+\end{toolbox}
 
 \section{Dashboard Queries}\label{dashboard-queries}
 

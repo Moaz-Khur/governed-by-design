@@ -110,7 +110,9 @@ Retention and erasure pull in opposite directions. Design the audit record so th
 
 Audit logs should capture the complete decision trail: what data was received, what policies were evaluated, what actions were taken, and what outcome resulted. This enables reconstruction of any interaction after the fact.
 
-For agents built on Google's Agent Development Kit, the open-source regulus project (\url{https://github.com/esploro-group/regulus}) is one worked example of this architecture: ADK plugins emit SHA-256 hash-chained audit events, an offline command verifies the chain, and adapters export the evidence to governance, risk and compliance tools.
+\begin{toolbox}
+For the telemetry, the \href{https://opentelemetry.io/docs/specs/semconv/gen-ai/}{OpenTelemetry GenAI semantic conventions} described above give the event names, and \href{https://langfuse.com/}{Langfuse}, an open-core platform that accepts OpenTelemetry traces, can be self-hosted to store and review them. For tamper evidence, \href{https://github.com/transparency-dev/tessera}{Tessera} builds append-only logs with inclusion and consistency proofs, a stronger form of the hash chain above. \href{https://github.com/esploro-group/regulus}{regulus} designs this architecture for agents on Google's Agent Development Kit, with SHA-256 hash-chained audit events, an offline verifier and adapters that export evidence to GRC tools; it is pre-1.0, its ADK plugins do not yet run inside an agent, and it is published by Esploro Group, which also publishes this book. The appendix \emph{Tools and Open-Source Projects} lists these and the alternatives.
+\end{toolbox}
 
 \begin{regulatoryref}
 \textbf{Control objective:} the firm can reconstruct any AI-assisted interaction and its controls for as long as it may need to answer for it, and can show the record has not been altered.

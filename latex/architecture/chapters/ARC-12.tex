@@ -50,6 +50,10 @@ This approach provides complete auditability. Every deployment change is a Git c
 
 Two further controls make the pipeline trustworthy. Container images should be signed and carry build provenance (for example with Sigstore and SLSA provenance attestations), and an admission policy in the cluster should refuse anything unsigned or from an unapproved registry; Kubernetes' built-in ValidatingAdmissionPolicy, or a policy engine such as OPA Gatekeeper or Kyverno, can enforce this. And the approval recorded in Git should be by someone other than the author (Chapter~\ref{ch:5}).
 
+\begin{toolbox}
+\href{https://www.sigstore.dev/}{Sigstore}'s cosign signs images and attaches attestations, and \href{https://slsa.dev/}{SLSA} defines the build provenance those attestations carry. At admission, \href{https://kyverno.io/}{Kyverno} can verify image signatures and attestations natively, and \href{https://www.openpolicyagent.org/}{Open Policy Agent}, through its Gatekeeper project, enforces policies written in Rego; using the same policy language in the cluster and in the agent platform reduces what reviewers must learn. The appendix \emph{Tools and Open-Source Projects} lists these and the alternatives.
+\end{toolbox}
+
 \subsection{Configuration Management}
 
 Configuration should be separate from code, stored in ConfigMaps or external configuration services.

@@ -95,6 +95,10 @@ groups:
 Alert fatigue is real. Start with high-severity alerts for genuinely critical conditions. Add more alerts gradually as you understand your system's behaviour. Too many alerts and operators will ignore them all.
 \end{warning}
 
+\begin{toolbox}
+\href{https://prometheus.io/}{Prometheus} evaluates the recording and alerting rules in this chapter. Instrumenting model calls with the \href{https://opentelemetry.io/docs/specs/semconv/gen-ai/}{OpenTelemetry GenAI} metric names, such as token usage and operation duration, lets the same rules work across providers and frameworks. For quality and drift, which these rules do not see, \href{https://www.evidentlyai.com/}{Evidently} can run tests over sampled inputs and outputs and export the results as metrics. The appendix \emph{Tools and Open-Source Projects} lists these and the alternatives.
+\end{toolbox}
+
 \section{Cost Monitoring}\label{cost-monitoring}
 
 LLM costs can grow unexpectedly. Track and alert on cost metrics:

@@ -36,6 +36,10 @@ Three handling options exist. Masking removes the PII entirely, replacing it wit
 
 After LLM processing, if tokenisation was used, the response undergoes PII re-insertion to restore original values before delivery to the customer.
 
+\begin{toolbox}
+For the PII detection component, \href{https://presidio.dataprivacystack.org/}{Presidio} detects personal data with a mix of patterns and named-entity models, supports custom recognisers for UK identifiers, and can mask, replace or encrypt what it finds; its detection is probabilistic, so measure its miss rate on your own data. For the access decisions around the data, \href{https://openfga.dev/}{OpenFGA} models who may see which customer's records as relationships rather than roles. The appendix \emph{Tools and Open-Source Projects} lists these and the alternatives.
+\end{toolbox}
+
 \subsection{PII Categories and Handling}
 
 Different PII categories require different handling approaches:

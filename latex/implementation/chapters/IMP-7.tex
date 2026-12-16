@@ -192,6 +192,10 @@ Beyond automated tests, conduct periodic red team exercises where security profe
 Treat adversarial testing as a required control, not an optional extra. Firms are expected to be able to show how they manage operational and security risk in their systems (for example under SYSC), and a customer-facing agent with no adversarial test evidence will be hard to defend in an audit or a supervisory review.
 \end{warning}
 
+\begin{toolbox}
+Open-source scanners can seed and extend the attack suite. \href{https://garak.ai/}{garak} probes a model or endpoint for prompt injection, jailbreaks and data leakage; \href{https://microsoft.github.io/PyRIT/}{PyRIT} automates multi-turn red-team conversations; and \href{https://www.promptfoo.dev/}{promptfoo} runs declarative red-team and evaluation suites in CI. The \href{https://genai.owasp.org/llm-top-10/}{OWASP Top 10 for LLM Applications} is a common checklist for scoping what the suite covers. Generic attacks do not replace cases written for your own tools and data, such as attempts to read another customer's account. The appendix \emph{Tools and Open-Source Projects} lists these and the alternatives.
+\end{toolbox}
+
 \section{Incident Response}\label{incident-response}
 
 Despite robust defences, some attacks will succeed. Prepare for this inevitability with clear incident response procedures.

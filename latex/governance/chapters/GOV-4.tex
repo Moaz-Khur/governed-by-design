@@ -86,6 +86,10 @@ Validation activities for AI agents should include several components. Conceptua
 
 Validation should occur at specific triggers: full validation before initial deployment, annual re-validation with scope depending on tier, re-validation of affected components after material changes, triggered re-validation after performance threshold breaches, and assessment with potential re-validation after LLM provider model updates.
 
+\begin{toolbox}
+For the evaluation evidence a validator reviews, \href{https://inspect.aisi.org.uk/}{Inspect}, an evaluation framework published by the UK AI Security Institute, runs repeatable test suites against an LLM or agent, including its tool use, and keeps logs of every run. \href{https://mlflow.org/}{MLflow} keeps a model registry with versions and stages and records the evaluation results attached to each version, which supports the inventory, change control and re-validation triggers above. For conventional tabular models that an agent calls, such as a credit score, \href{https://github.com/esploro-group/autoxgb}{AutoXGBoost} trains with walk-forward validation and an out-of-time holdout and writes a model card; it is alpha software published by Esploro Group, which also publishes this book. None of these replaces independent judgement on conceptual soundness. The appendix \emph{Tools and Open-Source Projects} lists these and the alternatives.
+\end{toolbox}
+
 \subsection{Principle 5: Model Risk Mitigants}
 
 The fifth principle requires controls to manage model risk, monitoring for model performance, actions when issues are identified, and defined limits and thresholds.
@@ -117,6 +121,10 @@ LLMs are less explainable than traditional models. SS1/23 requires understanding
 Some things can be explained: what inputs went into the AI agent, what output was produced, what controls were applied, and what monitoring showed. Other things may be difficult or impossible to explain: exactly why the LLM produced a specific output, the internal reasoning of the neural network, or precise attribution of output to training data.
 
 The approach should focus on outcomes-based validation, asking whether the agent produces correct outputs rather than demanding explanation of internal reasoning. Chain-of-thought prompting can capture reasoning to the extent the LLM can articulate it. Output auditing should be implemented. Transparency about explainability limitations is appropriate. And stronger monitoring and controls can compensate for limited explainability.
+
+\begin{toolbox}
+Attribution tools help with the conventional models an agent relies on, not with the LLM's internal reasoning. \href{https://shap.readthedocs.io/}{SHAP} attributes a model's prediction to its input features using Shapley values, which supports reason codes for a score. \href{https://fairlearn.org/}{Fairlearn} measures how a model's errors and outcomes differ across groups. For the LLM itself, the outcome testing described above remains the main source of evidence. The appendix \emph{Tools and Open-Source Projects} lists these and the alternatives.
+\end{toolbox}
 
 \subsection{Third-Party Model Dependencies}
 
@@ -208,9 +216,6 @@ Technical validation approaches & \emph{Architecture \& Strategy}, Chapter~4 \\\
 Monitoring implementation & \emph{Implementation \& Operations} \\\\
 \bottomrule
 \end{tabular}
-
-\vspace{1em}
-For an open-source example of recording model-risk tiers and producing evidence mapped to PRA and FCA expectations for agents, see Esploro's regulus project (\url{https://github.com/esploro-group/regulus}). It is one implementation choice among many, not a requirement.
 
 \section{Regulatory Source Documents}
 
