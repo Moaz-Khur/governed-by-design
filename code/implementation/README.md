@@ -12,6 +12,7 @@ implementation/
 ├── kubernetes/                    # Kustomize base + overlays/uk
 ├── monitoring/                    # Prometheus scrape config + alert rules
 ├── ci-cd/                         # example GitHub Actions workflow
+├── integrations/                  # optional: Esploro's open-source tools (closegate, regulus)
 └── docker-compose.yml             # local stack (no API key needed)
 ```
 
@@ -56,6 +57,24 @@ curl -s -X POST localhost:8000/api/v1/policy/tool-call -H 'content-type: applica
 | Java LangChain4j agent and gateway | App starts without it | `LLM_MODEL`, `LLM_API_KEY` |
 | OPA policies | Yes, tested | OPA 1.x |
 | Kubernetes manifests, Prometheus rules | Validated, not deployed | a cluster |
+
+## Optional integrations
+
+[`integrations/`](integrations/README.md) shows where Esploro's open-source
+tools fit the platform. Esploro publishes both these tools and the books.
+The platform does not need any of them, and each pattern has a third-party
+alternative (OPA or Cedar for the policy gate; OpenTelemetry plus a log store
+for audit).
+
+- [`integrations/closegate/`](integrations/closegate/README.md): the payment
+  (IMP-21) and KYC (IMP-22) tools behind closegate's policy gate, covering
+  segregation of duties, materiality, human sign-off, tiers, and audit rows
+  that quote the rule. Runs and is tested offline in CI. To run it:
+  `docker compose --profile closegate up --build closegate-mcp`.
+- [`integrations/regulus/`](integrations/regulus/README.md): a **sketch** of
+  regulus controls (kill switch, model-risk tiering, hash-chained audit) on a
+  Google ADK (Java) payment agent. regulus is not published yet, so it is not
+  built in CI.
 
 ## What is a sketch
 

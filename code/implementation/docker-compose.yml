@@ -7,6 +7,11 @@
 # endpoints work; LLM endpoints return 503 until LLM_MODEL and LLM_API_KEY
 # (Java) or DEFAULT_MODEL and a provider key (Python) are set.
 # Development only: default passwords, no TLS, no authentication.
+#
+# Opt-in profile (not started by default):
+#   docker compose --profile closegate up --build closegate-mcp
+# runs the payment agent's MCP tools behind closegate's policy gate
+# (integrations/closegate/README.md).
 
 services:
   platform:
@@ -72,6 +77,21 @@ services:
       - "9090:9090"
     volumes:
       - ./monitoring/prometheus:/etc/prometheus:ro
+
+  closegate-mcp:
+    # Payment-agent MCP tools behind closegate's gate; Streamable HTTP on :8090/mcp.
+    # The actor is fixed per process (GBD_ACTOR_ID), so HTTP callers act as the
+    # agent and cannot approve. Use "kyc" as the command for the KYC tools.
+    profiles: [closegate]
+    build:
+      context: .
+      dockerfile: integrations/closegate/Dockerfile
+    command: ["payments"]
+    ports:
+      - "8090:8090"
+    environment:
+      JURISDICTION: ${JURISDICTION:-uk}
+      GBD_ACTOR_ID: llm:payment-agent
 
 volumes:
   postgres-data:

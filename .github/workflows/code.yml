@@ -37,6 +37,25 @@ jobs:
           ruff check .
           pytest -q
 
+  closegate:
+    name: closegate integration (ruff + pytest, offline)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Lint and test against closegate-policy (pinned commit)
+        working-directory: code/implementation/integrations/closegate
+        run: |
+          pip install -r ../../python/requirements-dev.txt -r requirements.txt
+          ruff check .
+          pytest -q
+      - name: Check the opt-in compose profile
+        working-directory: code/implementation
+        run: docker compose --profile closegate config -q
+
   rego:
     name: OPA policy tests
     runs-on: ubuntu-latest
