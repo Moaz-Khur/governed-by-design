@@ -30,7 +30,7 @@ const forms = [
 const roles = [
   { id: 'verifier', name: 'Verifier', text: 'Checks the specific claims in a chapter\'s ledger against the primary sources, and records the result.' },
   { id: 'practitioner-reviewer', name: 'Practitioner reviewer', text: 'Compliance, model risk, legal, risk or audit professional who reviews a chapter for accuracy and realism.' },
-  { id: 'technical-reviewer', name: 'Technical reviewer', text: 'Engineer or architect who reviews the design patterns and code in Books B and C.' },
+  { id: 'technical-reviewer', name: 'Technical reviewer', text: 'Engineer or architect who reviews the design patterns and code in <em>Architecture &amp; Strategy</em> and <em>Implementation &amp; Operations</em>.' },
   { id: 'jurisdiction-editor', name: 'Jurisdiction editor', text: 'Owns one jurisdiction volume, from proposal to publication.' },
   { id: 'errata', name: 'Errata', text: 'Reports or fixes individual errors.' },
   { id: 'code', name: 'Code', text: 'Contributes to the example code, the build scripts or this web reader.' },
@@ -166,7 +166,7 @@ useHead({ title: 'Contribute | Governed by Design' })
             <p class="text-sm text-gray-600 mb-4">Pick a chapter in your field, open its verification panel and check the listed claims.</p>
             <div class="flex flex-col gap-2">
               <NuxtLink v-for="b in BOOK_LIST" :key="b.id" :to="b.path" class="btn-outline justify-between">
-                Book {{ b.letter }}: {{ b.title }} <span aria-hidden="true">&rarr;</span>
+                {{ b.title }} <span aria-hidden="true">&rarr;</span>
               </NuxtLink>
             </div>
           </div>

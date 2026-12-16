@@ -4,7 +4,7 @@
  * write data/verification.json for the chapter pages. Runs before every build.
  *
  * Output shape:
- *   { generated, volumes: { uk: { A4: { chapter, book, title, status, law_as_at,
+ *   { generated, volumes: { uk: { 'GOV-4': { chapter, book, title, status, law_as_at,
  *     sources: [...], claims_to_check: [...], verified_by: [...], open_issues: [...] } } } }
  *
  * Also warns if data/series.json has drifted from ../series.yml.

@@ -2,9 +2,9 @@
 const route = useRoute()
 
 const navigation = [
-  { name: 'Book A', title: 'Governance & Risk', path: '/book-a' },
-  { name: 'Book B', title: 'Architecture & Strategy', path: '/book-b' },
-  { name: 'Book C', title: 'Implementation & Operations', path: '/book-c' },
+  { name: 'Governance', title: 'Governance & Risk', path: '/governance' },
+  { name: 'Architecture', title: 'Architecture & Strategy', path: '/architecture' },
+  { name: 'Implementation', title: 'Implementation & Operations', path: '/implementation' },
   { name: 'Series', path: '/series' },
   { name: 'Contribute', path: '/contribute' },
   { name: 'Credits', path: '/credits' },
@@ -72,7 +72,7 @@ watch(() => route.path, () => { mobileMenuOpen.value = false })
             class="block py-2 nav-link"
             :class="{ 'nav-link-active': isActive(item.path) }"
           >
-            {{ item.name }}<span v-if="item.title" class="text-ink-300">: {{ item.title }}</span>
+            {{ item.title || item.name }}
           </NuxtLink>
         </nav>
       </div>
@@ -101,7 +101,7 @@ watch(() => route.path, () => { mobileMenuOpen.value = false })
             <h2 class="font-sans text-xs font-semibold uppercase tracking-wider text-gold-300 mb-3">UK Banking</h2>
             <ul class="space-y-2 text-sm">
               <li v-for="b in BOOK_LIST" :key="b.id">
-                <NuxtLink :to="b.path" class="hover:text-white">Book {{ b.letter }}: {{ b.title }}</NuxtLink>
+                <NuxtLink :to="b.path" class="hover:text-white">{{ b.title }}</NuxtLink>
               </li>
             </ul>
           </div>

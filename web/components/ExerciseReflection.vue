@@ -51,7 +51,7 @@ const answeredCount = computed(() =>
           Reflection Exercise
         </span>
         <span class="text-sm text-gray-500 dark:text-gray-400">
-          Chapter {{ exercise.id.charAt(0).toUpperCase() }}{{ exercise.chapter }}
+          Chapter {{ exercise.id.split('-')[0].toUpperCase() }}-{{ exercise.chapter }}
         </span>
       </div>
       <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-2">

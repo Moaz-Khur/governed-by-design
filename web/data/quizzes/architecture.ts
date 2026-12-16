@@ -1,11 +1,11 @@
-// Book B: Architecture & Strategy - Quizzes and Exercises
+// Architecture & Strategy: quizzes and exercises
 
-import type { QuizQuestion, Exercise } from './book-a'
+import type { QuizQuestion, Exercise } from './governance'
 
-export const bookBQuizzes: QuizQuestion[] = [
+export const architectureQuizzes: QuizQuestion[] = [
   // Chapter 1: Business Case
   {
-    id: 'b1-q2',
+    id: 'arc-1-q1',
     type: 'scenario',
     question: 'Your bank is prioritising AI agent use cases. Which should you start with?',
     options: [
@@ -23,7 +23,7 @@ export const bookBQuizzes: QuizQuestion[] = [
 
   // Chapter 4: System Architecture
   {
-    id: 'b4-q1',
+    id: 'arc-4-q1',
     type: 'multiple-choice',
     question: 'In the reference architecture, where should policy enforcement occur?',
     options: [
@@ -39,7 +39,7 @@ export const bookBQuizzes: QuizQuestion[] = [
     tags: ['architecture', 'policy', 'design']
   },
   {
-    id: 'b4-q2',
+    id: 'arc-4-q2',
     type: 'true-false',
     question: 'The LLM should make final decisions about whether transactions are permitted.',
     correctAnswer: false,
@@ -51,7 +51,7 @@ export const bookBQuizzes: QuizQuestion[] = [
 
   // Chapter 5: Policy Enforcement Architecture
   {
-    id: 'b5-q1',
+    id: 'arc-5-q1',
     type: 'multiple-choice',
     question: 'Which approach to policy-as-code does the book recommend for AI agent platforms?',
     options: [
@@ -69,7 +69,7 @@ export const bookBQuizzes: QuizQuestion[] = [
 
   // Chapter 6: Hybrid Java/Python Architecture
   {
-    id: 'b6-q1',
+    id: 'arc-6-q1',
     type: 'multiple-choice',
     question: 'Why does the reference architecture use both Java and Python?',
     options: [
@@ -87,7 +87,7 @@ export const bookBQuizzes: QuizQuestion[] = [
 
   // Chapter 8: Resilience and Kill Switch
   {
-    id: 'b8-q1',
+    id: 'arc-8-q1',
     type: 'multiple-choice',
     question: 'What should a kill switch do when activated?',
     options: [
@@ -103,7 +103,7 @@ export const bookBQuizzes: QuizQuestion[] = [
     tags: ['resilience', 'kill-switch', 'safety']
   },
   {
-    id: 'b8-q2',
+    id: 'arc-8-q2',
     type: 'scenario',
     question: 'Your AI agent platform experiences a spike in hallucinated responses. What architectural pattern should activate?',
     options: [
@@ -121,7 +121,7 @@ export const bookBQuizzes: QuizQuestion[] = [
 
   // Chapter 11: Observability Architecture
   {
-    id: 'b11-q1',
+    id: 'arc-11-q1',
     type: 'multiple-choice',
     question: 'What is the primary purpose of structured logging in AI agent platforms?',
     options: [
@@ -139,9 +139,9 @@ export const bookBQuizzes: QuizQuestion[] = [
 
 ]
 
-export const bookBExercises: Exercise[] = [
+export const architectureExercises: Exercise[] = [
   {
-    id: 'b-ex1',
+    id: 'arc-ex1',
     type: 'matching',
     title: 'Architecture Pattern Matching',
     description: 'Match each scenario to the most appropriate architectural pattern.',
@@ -166,7 +166,7 @@ export const bookBExercises: Exercise[] = [
     tags: ['architecture', 'patterns', 'design']
   },
   {
-    id: 'b-ex2',
+    id: 'arc-ex2',
     type: 'case-study',
     title: 'Architecture Decision: Multi-Provider Strategy',
     description: 'Evaluate the trade-offs of different LLM provider strategies.',
@@ -205,7 +205,7 @@ export const bookBExercises: Exercise[] = [
     tags: ['architecture', 'providers', 'resilience']
   },
   {
-    id: 'b-ex3',
+    id: 'arc-ex3',
     type: 'checklist',
     title: 'Architecture Review Checklist',
     description: 'Use this checklist when reviewing AI agent platform architecture designs.',
@@ -264,6 +264,6 @@ export const bookBExercises: Exercise[] = [
 ]
 
 export default {
-  quizzes: bookBQuizzes,
-  exercises: bookBExercises
+  quizzes: architectureQuizzes,
+  exercises: architectureExercises
 }

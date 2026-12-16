@@ -4,7 +4,7 @@ import Fuse from 'fuse.js'
 interface SearchResult {
   path: string
   title: string
-  book: string
+  book: BookId
   chapter: number
   description?: string
   content?: string
@@ -61,12 +61,12 @@ watch(searchQuery, () => {
 })
 
 const bookColors = {
-  a: { bg: 'bg-ink-100', text: 'text-ink', name: 'Book A' },
-  b: { bg: 'bg-gold-100', text: 'text-gold-700', name: 'Book B' },
-  c: { bg: 'bg-ink-900', text: 'text-gold-200', name: 'Book C' },
+  governance: { bg: 'bg-ink-100', text: 'text-ink', name: 'Governance & Risk' },
+  architecture: { bg: 'bg-gold-100', text: 'text-gold-700', name: 'Architecture & Strategy' },
+  implementation: { bg: 'bg-ink-900', text: 'text-gold-200', name: 'Implementation & Operations' },
 }
 
-const getBookColor = (book: string) => bookColors[book as keyof typeof bookColors] || bookColors.a
+const getBookColor = (book: string) => bookColors[book as keyof typeof bookColors] || bookColors.governance
 
 useHead({
   title: 'Search | Governed by Design',
@@ -136,7 +136,7 @@ useHead({
                     {{ getBookColor(result.book).name }}
                   </span>
                   <span class="text-xs text-gray-500">
-                    {{ result.chapter ? `Chapter ${result.book.toUpperCase()}${result.chapter}` : 'Introduction' }}
+                    {{ result.chapter ? `Chapter ${chapterId(result.book, result.chapter)}` : 'Introduction' }}
                   </span>
                 </div>
                 <h3 class="font-semibold text-gray-900 mb-1">

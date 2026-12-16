@@ -1,9 +1,9 @@
 import series from '~/data/series.json'
-import type { BookId } from './links'
+import { BOOK_PREFIX, type BookId } from './links'
 
 export interface BookInfo {
   id: BookId
-  letter: string
+  prefix: string
   title: string
   path: string
   chapters: number
@@ -18,12 +18,12 @@ const uk = series.volumes.find(v => v.id === 'uk')!
 const chapterCount = (id: BookId) => uk.books?.find(b => b.id === id)?.chapters ?? 0
 
 export const BOOKS: Record<BookId, BookInfo> = {
-  a: {
-    id: 'a',
-    letter: 'A',
+  governance: {
+    id: 'governance',
+    prefix: BOOK_PREFIX.governance,
     title: 'Governance & Risk',
-    path: '/book-a',
-    chapters: chapterCount('a'),
+    path: '/governance',
+    chapters: chapterCount('governance'),
     audience: 'Boards, chief risk officers, compliance and risk functions',
     summary: 'Oversight, regulatory obligations and risk management for AI agents in UK banking.',
     description: 'For those accountable for AI systems in a bank. It covers how AI agents work at a conceptual level, the risks they introduce, how existing UK regulation applies to them, and the governance arrangements that support safe deployment.',
@@ -36,12 +36,12 @@ export const BOOKS: Record<BookId, BookInfo> = {
       { title: 'Looking ahead', chapters: '14-15', description: 'Practical guidance and outlook' },
     ],
   },
-  b: {
-    id: 'b',
-    letter: 'B',
+  architecture: {
+    id: 'architecture',
+    prefix: BOOK_PREFIX.architecture,
     title: 'Architecture & Strategy',
-    path: '/book-b',
-    chapters: chapterCount('b'),
+    path: '/architecture',
+    chapters: chapterCount('architecture'),
     audience: 'CTOs, CIOs, enterprise architects, technical programme managers',
     summary: 'System design, platform decisions and the trade-offs behind them.',
     description: 'Architectural patterns for AI agent platforms in regulated banking, with the reasoning behind each decision: the trade-offs, constraints and strategic considerations that shape a platform.',
@@ -54,12 +54,12 @@ export const BOOKS: Record<BookId, BookInfo> = {
       { title: 'Decision making', chapters: '16-19', description: 'Case studies and lessons' },
     ],
   },
-  c: {
-    id: 'c',
-    letter: 'C',
+  implementation: {
+    id: 'implementation',
+    prefix: BOOK_PREFIX.implementation,
     title: 'Implementation & Operations',
-    path: '/book-c',
-    chapters: chapterCount('c'),
+    path: '/implementation',
+    chapters: chapterCount('implementation'),
     audience: 'Software, ML and platform engineers, SREs',
     summary: 'Code patterns, deployment configuration and operational runbooks.',
     description: 'Code patterns, deployment configuration and operational runbooks for AI agent platforms. The examples are illustrative starting points: review and test them against your own bank\'s standards before use.',

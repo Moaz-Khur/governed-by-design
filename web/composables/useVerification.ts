@@ -17,7 +17,7 @@ export interface LedgerEntry {
 
 const volumes = (ledger as { volumes: Record<string, Record<string, LedgerEntry>> }).volumes
 
-// Ledger entry for a chapter id such as "A4", or null if the ledger has none.
+// Ledger entry for a chapter id such as "GOV-4", or null if the ledger has none.
 export function useVerification(id: string | null, volume = 'uk'): LedgerEntry | null {
   if (!id) return null
   return volumes[volume]?.[id] ?? null

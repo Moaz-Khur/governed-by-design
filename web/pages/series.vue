@@ -8,7 +8,7 @@ interface Volume {
   status: string
   jurisdiction_editor?: string | null
   proposal?: string
-  books?: { id: string, slug: string, title: string, latex: string, chapters: number }[]
+  books?: { id: string, slug: string, prefix: string, title: string, latex: string, chapters: number }[]
 }
 
 const volumes = series.volumes as Volume[]
@@ -55,10 +55,10 @@ useHead({ title: 'The series | Governed by Design' })
             <NuxtLink
               v-for="b in v.books"
               :key="b.id"
-              :to="`/book-${b.id}`"
+              :to="`/${b.id}`"
               class="block rounded-md border border-ink-100 bg-paper p-4 hover:border-gold transition-colors"
             >
-              <span class="font-serif text-2xl text-gold-600">{{ b.id.toUpperCase() }}</span>
+              <span class="font-sans font-semibold tracking-wider text-lg text-gold-600">{{ b.prefix }}</span>
               <h3 class="font-sans font-semibold text-ink-900">{{ b.title }}</h3>
               <p class="text-sm text-gray-500">{{ b.chapters }} chapters</p>
             </NuxtLink>

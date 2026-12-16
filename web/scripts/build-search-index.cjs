@@ -52,7 +52,7 @@ function processBook(bookDir, book) {
       const { data: frontmatter, content: body } = matter(content);
 
       const entry = {
-        path: `/book-${book}/${file.replace('.md', '')}`,
+        path: `/${book}/${file.replace('.md', '')}`,
         title: frontmatter.title || file.replace('.md', ''),
         book: book,
         chapter: frontmatter.chapter || 0,
@@ -76,9 +76,9 @@ function main() {
 
   const index = [];
 
-  for (const book of ['a', 'b', 'c']) {
-    console.log(`Processing Book ${book.toUpperCase()}...`);
-    const bookDir = path.join(contentDir, `book-${book}`);
+  for (const book of ['governance', 'architecture', 'implementation']) {
+    console.log(`Processing ${book}...`);
+    const bookDir = path.join(contentDir, book);
     const entries = processBook(bookDir, book);
     index.push(...entries);
   }

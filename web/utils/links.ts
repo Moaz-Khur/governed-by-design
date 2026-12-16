@@ -18,9 +18,16 @@ export function repoFileUrl(path: string): string {
   return `${REPO_URL}/blob/main/${path}`
 }
 
-export type BookId = 'a' | 'b' | 'c'
+export type BookId = 'governance' | 'architecture' | 'implementation'
 
-// "A4" style chapter id used by the verification ledger and issue forms.
+// Chapter-id prefix for each book, as in series.yml.
+export const BOOK_PREFIX: Record<BookId, string> = {
+  governance: 'GOV',
+  architecture: 'ARC',
+  implementation: 'IMP',
+}
+
+// "GOV-4" style chapter id used by the verification ledger and issue forms.
 export function chapterId(book: BookId, chapter: number): string | null {
-  return chapter > 0 ? `${book.toUpperCase()}${chapter}` : null
+  return chapter > 0 ? `${BOOK_PREFIX[book]}-${chapter}` : null
 }

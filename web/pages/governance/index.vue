@@ -1,3 +1,3 @@
 <template>
-  <BookIndex book="a" />
+  <BookIndex book="governance" />
 </template>

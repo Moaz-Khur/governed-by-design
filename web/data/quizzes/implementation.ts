@@ -1,13 +1,13 @@
-// Book C: Implementation & Operations - Quizzes and Exercises
+// Implementation & Operations: quizzes and exercises
 
-import type { QuizQuestion, Exercise } from './book-a'
+import type { QuizQuestion, Exercise } from './governance'
 
-export const bookCQuizzes: QuizQuestion[] = [
-  // Quiz ids are kept stable (progress is stored by id); the chapter field maps
-  // each question to the chapter it tests.
-  // C1: Developer's Introduction
+export const implementationQuizzes: QuizQuestion[] = [
+  // Quiz ids are <prefix>-<chapter>-q<n> (progress is stored by id); the chapter
+  // field maps each question to the chapter it tests.
+  // Chapter 1: Developer's Introduction
   {
-    id: 'c1-q1',
+    id: 'imp-1-q1',
     type: 'multiple-choice',
     question: 'What is the recommended approach for managing LLM API keys in development?',
     options: [
@@ -23,9 +23,9 @@ export const bookCQuizzes: QuizQuestion[] = [
     tags: ['security', 'development', 'secrets']
   },
 
-  // C5 and C6: Policy Enforcement Implementation, LLM Integration Patterns
+  // Chapters 5 and 6: Policy Enforcement Implementation, LLM Integration Patterns
   {
-    id: 'c3-q1',
+    id: 'imp-6-q1',
     type: 'multiple-choice',
     question: 'What is the most important principle for banking AI agent system prompts?',
     options: [
@@ -41,7 +41,7 @@ export const bookCQuizzes: QuizQuestion[] = [
     tags: ['prompts', 'safety', 'constraints']
   },
   {
-    id: 'c3-q2',
+    id: 'imp-5-q1',
     type: 'scenario',
     question: 'You are building an AI agent that handles balance enquiries. Where should the customer\'s identity be verified?',
     options: [
@@ -57,9 +57,9 @@ export const bookCQuizzes: QuizQuestion[] = [
     tags: ['prompts', 'security', 'identity']
   },
 
-  // C5: Policy Enforcement Implementation
+  // Chapter 5: Policy Enforcement Implementation
   {
-    id: 'c5-q1',
+    id: 'imp-5-q2',
     type: 'multiple-choice',
     question: 'When integrating AI agents with banking APIs, what pattern should be used for transaction operations?',
     options: [
@@ -75,7 +75,7 @@ export const bookCQuizzes: QuizQuestion[] = [
     tags: ['tools', 'apis', 'security']
   },
   {
-    id: 'c5-q2',
+    id: 'imp-5-q3',
     type: 'true-false',
     question: 'AI agents should be given access to all banking APIs to maximise their helpfulness.',
     correctAnswer: false,
@@ -85,9 +85,9 @@ export const bookCQuizzes: QuizQuestion[] = [
     tags: ['tools', 'security', 'least-privilege']
   },
 
-  // C15: Testing Strategies
+  // Chapter 15: Testing Strategies
   {
-    id: 'c7-q1',
+    id: 'imp-15-q1',
     type: 'multiple-choice',
     question: 'What type of testing is essential but often overlooked for AI agents?',
     options: [
@@ -103,7 +103,7 @@ export const bookCQuizzes: QuizQuestion[] = [
     tags: ['testing', 'adversarial', 'security']
   },
   {
-    id: 'c7-q2',
+    id: 'imp-15-q2',
     type: 'scenario',
     question: 'Your test suite for an AI agent passes consistently. Production users report occasional incorrect responses. What\'s the most likely issue?',
     options: [
@@ -119,9 +119,9 @@ export const bookCQuizzes: QuizQuestion[] = [
     tags: ['testing', 'coverage', 'production']
   },
 
-  // C17: CI/CD Pipeline Implementation
+  // Chapter 17: CI/CD Pipeline Implementation
   {
-    id: 'c9-q1',
+    id: 'imp-17-q1',
     type: 'multiple-choice',
     question: 'What deployment pattern is recommended for initial AI agent production rollout?',
     options: [
@@ -137,7 +137,7 @@ export const bookCQuizzes: QuizQuestion[] = [
     tags: ['deployment', 'canary', 'rollout']
   },
   {
-    id: 'c9-q2',
+    id: 'imp-17-q2',
     type: 'true-false',
     question: 'Feature flags should be used to control AI agent capabilities in production.',
     correctAnswer: true,
@@ -147,9 +147,9 @@ export const bookCQuizzes: QuizQuestion[] = [
     tags: ['deployment', 'feature-flags', 'operations']
   },
 
-  // C19: Monitoring Implementation
+  // Chapter 19: Monitoring Implementation
   {
-    id: 'c11-q1',
+    id: 'imp-19-q1',
     type: 'multiple-choice',
     question: 'Which of these metrics is the most useful signal of AI agent quality degradation?',
     options: [
@@ -165,7 +165,7 @@ export const bookCQuizzes: QuizQuestion[] = [
     tags: ['monitoring', 'metrics', 'quality']
   },
   {
-    id: 'c11-q2',
+    id: 'imp-19-q2',
     type: 'scenario',
     question: 'Your monitoring shows AI agent response latency has increased from 2s to 8s over the past week. What should you investigate first?',
     options: [
@@ -181,9 +181,9 @@ export const bookCQuizzes: QuizQuestion[] = [
     tags: ['monitoring', 'troubleshooting', 'latency']
   },
 
-  // C20: Operational Runbooks
+  // Chapter 20: Operational Runbooks
   {
-    id: 'c13-q1',
+    id: 'imp-20-q1',
     type: 'multiple-choice',
     question: 'During an AI agent incident, what is the first priority?',
     options: [
@@ -199,7 +199,7 @@ export const bookCQuizzes: QuizQuestion[] = [
     tags: ['incidents', 'response', 'harm-prevention']
   },
   {
-    id: 'c13-q2',
+    id: 'imp-20-q2',
     type: 'true-false',
     question: 'An AI agent incident may need to go through model risk governance as well as the technology incident process.',
     correctAnswer: true,
@@ -210,9 +210,9 @@ export const bookCQuizzes: QuizQuestion[] = [
   }
 ]
 
-export const bookCExercises: Exercise[] = [
+export const implementationExercises: Exercise[] = [
   {
-    id: 'c-ex1',
+    id: 'imp-ex1',
     type: 'case-study',
     title: 'Prompt Engineering Challenge',
     description: 'Design a system prompt for a banking AI agent with appropriate constraints.',
@@ -257,7 +257,7 @@ COMMUNICATION STYLE:
     tags: ['prompts', 'design', 'constraints']
   },
   {
-    id: 'c-ex2',
+    id: 'imp-ex2',
     type: 'checklist',
     title: 'Pre-Deployment Testing Checklist',
     description: 'Use this checklist to ensure comprehensive testing before AI agent deployment.',
@@ -319,7 +319,7 @@ COMMUNICATION STYLE:
     tags: ['testing', 'checklist', 'deployment']
   },
   {
-    id: 'c-ex3',
+    id: 'imp-ex3',
     type: 'matching',
     title: 'Incident Severity Classification',
     description: 'Match each incident scenario to the appropriate severity level and response.',
@@ -351,7 +351,7 @@ COMMUNICATION STYLE:
     tags: ['incidents', 'severity', 'response']
   },
   {
-    id: 'c-ex4',
+    id: 'imp-ex4',
     type: 'reflection',
     title: 'Operational Runbook Design',
     description: 'Design key sections of an operational runbook for AI agent support.',
@@ -394,6 +394,6 @@ COMMUNICATION STYLE:
 ]
 
 export default {
-  quizzes: bookCQuizzes,
-  exercises: bookCExercises
+  quizzes: implementationQuizzes,
+  exercises: implementationExercises
 }

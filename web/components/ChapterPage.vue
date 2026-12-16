@@ -34,7 +34,7 @@ const nextChapter = computed(() =>
 const number = computed(() => chapter.value?.chapter ?? 0)
 const id = computed(() => chapterId(props.book, number.value))
 
-const issueTitle = computed(() => id.value ? `${id.value}: ${chapter.value?.title}` : `Book ${info.letter}, ${chapter.value?.title}`)
+const issueTitle = computed(() => id.value ? `${id.value}: ${chapter.value?.title}` : `${info.title}, ${chapter.value?.title}`)
 const chapterParam = computed(() => id.value ? { chapter: id.value } : {})
 const verifyUrl = computed(() => issueFormUrl('chapter-verification', { title: `[Verify] ${issueTitle.value}`, ...chapterParam.value }))
 const errataUrl = computed(() => issueFormUrl('errata', { title: `[Errata] ${issueTitle.value}`, ...chapterParam.value }))
@@ -67,14 +67,14 @@ useHead({
       <nav class="flex flex-wrap items-center gap-2 text-sm text-gray-500 mb-8" aria-label="Breadcrumb">
         <NuxtLink to="/" class="hover:text-ink">Home</NuxtLink>
         <span>/</span>
-        <NuxtLink :to="info.path" class="hover:text-ink">Book {{ info.letter }}: {{ info.title }}</NuxtLink>
+        <NuxtLink :to="info.path" class="hover:text-ink">{{ info.title }}</NuxtLink>
         <span>/</span>
         <span class="text-ink-900">{{ chapter.title }}</span>
       </nav>
 
       <header class="mb-8">
         <div class="flex flex-wrap items-center gap-3 mb-4">
-          <span class="book-badge" :class="`book-badge-${book}`">Book {{ info.letter }}</span>
+          <span class="book-badge" :class="`book-badge-${book}`">{{ info.title }}</span>
           <span v-if="id" class="text-sm text-gray-500">Chapter {{ id }}</span>
           <span v-if="chapter.readingTime" class="text-sm text-gray-500">&middot; {{ chapter.readingTime }} min read</span>
           <span v-if="isComplete" class="ml-auto text-sm text-emerald-700 flex items-center gap-1">
@@ -178,7 +178,7 @@ useHead({
 
     <div v-else class="max-w-4xl mx-auto px-4 py-16 text-center">
       <p class="text-gray-600">Chapter not found.</p>
-      <NuxtLink :to="info.path" class="text-ink underline mt-4 inline-block">Back to Book {{ info.letter }}</NuxtLink>
+      <NuxtLink :to="info.path" class="text-ink underline mt-4 inline-block">Back to {{ info.title }}</NuxtLink>
     </div>
   </div>
 </template>

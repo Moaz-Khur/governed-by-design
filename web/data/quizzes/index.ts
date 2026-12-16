@@ -1,36 +1,37 @@
 // Central export for all quiz and exercise data
+import type { BookId } from '~/utils/links'
 
-export type { QuizQuestion, Exercise } from './book-a'
+export type { QuizQuestion, Exercise } from './governance'
 
-import { bookAQuizzes, bookAExercises } from './book-a'
-import { bookBQuizzes, bookBExercises } from './book-b'
-import { bookCQuizzes, bookCExercises } from './book-c'
+import { governanceQuizzes, governanceExercises } from './governance'
+import { architectureQuizzes, architectureExercises } from './architecture'
+import { implementationQuizzes, implementationExercises } from './implementation'
 
 export const allQuizzes = {
-  a: bookAQuizzes,
-  b: bookBQuizzes,
-  c: bookCQuizzes
+  governance: governanceQuizzes,
+  architecture: architectureQuizzes,
+  implementation: implementationQuizzes
 }
 
 export const allExercises = {
-  a: bookAExercises,
-  b: bookBExercises,
-  c: bookCExercises
+  governance: governanceExercises,
+  architecture: architectureExercises,
+  implementation: implementationExercises
 }
 
-export function getQuizzesByBook(book: 'a' | 'b' | 'c') {
+export function getQuizzesByBook(book: BookId) {
   return allQuizzes[book]
 }
 
-export function getExercisesByBook(book: 'a' | 'b' | 'c') {
+export function getExercisesByBook(book: BookId) {
   return allExercises[book]
 }
 
-export function getQuizzesByChapter(book: 'a' | 'b' | 'c', chapter: number) {
+export function getQuizzesByChapter(book: BookId, chapter: number) {
   return allQuizzes[book].filter(q => q.chapter === chapter)
 }
 
-export function getExercisesByChapter(book: 'a' | 'b' | 'c', chapter: number) {
+export function getExercisesByChapter(book: BookId, chapter: number) {
   return allExercises[book].filter(e => e.chapter === chapter)
 }
 
@@ -53,38 +54,38 @@ export function getExerciseById(id: string) {
 // Statistics
 export function getQuizStats() {
   return {
-    total: bookAQuizzes.length + bookBQuizzes.length + bookCQuizzes.length,
+    total: governanceQuizzes.length + architectureQuizzes.length + implementationQuizzes.length,
     byBook: {
-      a: bookAQuizzes.length,
-      b: bookBQuizzes.length,
-      c: bookCQuizzes.length
+      governance: governanceQuizzes.length,
+      architecture: architectureQuizzes.length,
+      implementation: implementationQuizzes.length
     },
     byDifficulty: {
-      beginner: [...bookAQuizzes, ...bookBQuizzes, ...bookCQuizzes].filter(q => q.difficulty === 'beginner').length,
-      intermediate: [...bookAQuizzes, ...bookBQuizzes, ...bookCQuizzes].filter(q => q.difficulty === 'intermediate').length,
-      advanced: [...bookAQuizzes, ...bookBQuizzes, ...bookCQuizzes].filter(q => q.difficulty === 'advanced').length
+      beginner: [...governanceQuizzes, ...architectureQuizzes, ...implementationQuizzes].filter(q => q.difficulty === 'beginner').length,
+      intermediate: [...governanceQuizzes, ...architectureQuizzes, ...implementationQuizzes].filter(q => q.difficulty === 'intermediate').length,
+      advanced: [...governanceQuizzes, ...architectureQuizzes, ...implementationQuizzes].filter(q => q.difficulty === 'advanced').length
     },
     byType: {
-      'multiple-choice': [...bookAQuizzes, ...bookBQuizzes, ...bookCQuizzes].filter(q => q.type === 'multiple-choice').length,
-      'true-false': [...bookAQuizzes, ...bookBQuizzes, ...bookCQuizzes].filter(q => q.type === 'true-false').length,
-      'scenario': [...bookAQuizzes, ...bookBQuizzes, ...bookCQuizzes].filter(q => q.type === 'scenario').length
+      'multiple-choice': [...governanceQuizzes, ...architectureQuizzes, ...implementationQuizzes].filter(q => q.type === 'multiple-choice').length,
+      'true-false': [...governanceQuizzes, ...architectureQuizzes, ...implementationQuizzes].filter(q => q.type === 'true-false').length,
+      'scenario': [...governanceQuizzes, ...architectureQuizzes, ...implementationQuizzes].filter(q => q.type === 'scenario').length
     }
   }
 }
 
 export function getExerciseStats() {
   return {
-    total: bookAExercises.length + bookBExercises.length + bookCExercises.length,
+    total: governanceExercises.length + architectureExercises.length + implementationExercises.length,
     byBook: {
-      a: bookAExercises.length,
-      b: bookBExercises.length,
-      c: bookCExercises.length
+      governance: governanceExercises.length,
+      architecture: architectureExercises.length,
+      implementation: implementationExercises.length
     },
     byType: {
-      'checklist': [...bookAExercises, ...bookBExercises, ...bookCExercises].filter(e => e.type === 'checklist').length,
-      'case-study': [...bookAExercises, ...bookBExercises, ...bookCExercises].filter(e => e.type === 'case-study').length,
-      'reflection': [...bookAExercises, ...bookBExercises, ...bookCExercises].filter(e => e.type === 'reflection').length,
-      'matching': [...bookAExercises, ...bookBExercises, ...bookCExercises].filter(e => e.type === 'matching').length
+      'checklist': [...governanceExercises, ...architectureExercises, ...implementationExercises].filter(e => e.type === 'checklist').length,
+      'case-study': [...governanceExercises, ...architectureExercises, ...implementationExercises].filter(e => e.type === 'case-study').length,
+      'reflection': [...governanceExercises, ...architectureExercises, ...implementationExercises].filter(e => e.type === 'reflection').length,
+      'matching': [...governanceExercises, ...architectureExercises, ...implementationExercises].filter(e => e.type === 'matching').length
     }
   }
 }

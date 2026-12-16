@@ -5,9 +5,9 @@ const uk = series.volumes.find(v => v.id === 'uk')!
 const proposed = series.volumes.filter(v => v.status === 'proposed')
 
 const audiences = [
-  { book: BOOKS.a, heading: 'Boards, risk and compliance', who: 'Board members, CROs, compliance officers, model-risk and audit staff' },
-  { book: BOOKS.b, heading: 'Technology leadership', who: 'CTOs, CIOs, enterprise architects' },
-  { book: BOOKS.c, heading: 'Engineering', who: 'Software, ML and platform engineers, SREs' },
+  { book: BOOKS.governance, heading: 'Boards, risk and compliance', who: 'Board members, CROs, compliance officers, model-risk and audit staff' },
+  { book: BOOKS.architecture, heading: 'Technology leadership', who: 'CTOs, CIOs, enterprise architects' },
+  { book: BOOKS.implementation, heading: 'Engineering', who: 'Software, ML and platform engineers, SREs' },
 ]
 
 const themes = [
@@ -55,7 +55,7 @@ useHead({ title: 'Governed by Design | Esploro Group Press' })
         </div>
         <div class="grid md:grid-cols-3 gap-6">
           <NuxtLink v-for="a in audiences" :key="a.book.id" :to="a.book.path" class="audience-card">
-            <span class="font-serif text-3xl text-gold-600">{{ a.book.letter }}</span>
+            <span class="font-sans font-semibold tracking-wider text-xl text-gold-600">{{ a.book.prefix }}</span>
             <h3 class="font-sans font-semibold text-ink-900 mt-2 mb-1">{{ a.heading }}</h3>
             <p class="text-sm text-gray-600 mb-4">{{ a.who }}</p>
             <span class="text-ink text-sm font-medium">Start with {{ a.book.title }} &rarr;</span>
@@ -83,10 +83,10 @@ useHead({ title: 'Governed by Design | Esploro Group Press' })
           >
             <div class="flex flex-col md:flex-row md:items-start gap-6">
               <div class="w-16 h-20 rounded-sm bg-ink flex items-center justify-center flex-shrink-0 border-b-4 border-gold">
-                <span class="font-serif text-3xl text-gold-300">{{ book.letter }}</span>
+                <span class="font-sans font-semibold tracking-wider text-lg text-gold-300">{{ book.prefix }}</span>
               </div>
               <div class="flex-1">
-                <p class="text-sm text-gray-500 mb-1">Book {{ book.letter }} &middot; {{ book.chapters }} chapters</p>
+                <p class="text-sm text-gray-500 mb-1">{{ book.chapters }} chapters</p>
                 <h3 class="text-2xl md:text-3xl mb-2">{{ book.title }}</h3>
                 <p class="text-gray-700 mb-3">{{ book.summary }}</p>
                 <p class="text-sm text-gray-500 mb-4"><strong>For:</strong> {{ book.audience }}</p>

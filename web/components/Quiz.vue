@@ -73,7 +73,7 @@ defineExpose({ reset })
         </span>
       </div>
       <span class="text-sm text-gray-500 dark:text-gray-400">
-        Chapter {{ question.id.charAt(0).toUpperCase() }}{{ question.chapter }}
+        Chapter {{ question.id.split('-')[0].toUpperCase() }}-{{ question.chapter }}
       </span>
     </div>
 

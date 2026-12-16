@@ -1,3 +1,3 @@
 <template>
-  <ChapterPage book="a" />
+  <ChapterPage book="governance" />
 </template>

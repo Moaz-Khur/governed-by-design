@@ -104,15 +104,15 @@
     @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium;
   }
 
-  .book-badge-a {
+  .book-badge-governance {
     @apply bg-ink-100 text-ink;
   }
 
-  .book-badge-b {
+  .book-badge-architecture {
     @apply bg-gold-100 text-gold-700;
   }
 
-  .book-badge-c {
+  .book-badge-implementation {
     @apply bg-ink-900 text-gold-200;
   }
 

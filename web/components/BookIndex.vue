@@ -30,7 +30,7 @@ function statusFor(n: number) {
   return useVerification(chapterId(props.book, n))?.status ?? 'unverified'
 }
 
-useHead({ title: `Book ${info.letter}: ${info.title} | Governed by Design` })
+useHead({ title: `${info.title} | Governed by Design` })
 </script>
 
 <template>
@@ -42,15 +42,15 @@ useHead({ title: `Book ${info.letter}: ${info.title} | Governed by Design` })
           <span>/</span>
           <NuxtLink to="/series" class="hover:text-white">UK Banking</NuxtLink>
           <span>/</span>
-          <span class="text-gold-300">Book {{ info.letter }}</span>
+          <span class="text-gold-300">{{ info.title }}</span>
         </nav>
 
         <div class="flex items-start gap-6">
           <div class="w-20 h-24 border border-gold/60 rounded-sm flex items-center justify-center flex-shrink-0 bg-ink-900">
-            <span class="font-serif text-4xl text-gold-300">{{ info.letter }}</span>
+            <span class="font-sans font-semibold tracking-wider text-2xl text-gold-300">{{ info.prefix }}</span>
           </div>
           <div>
-            <p class="eyebrow text-gold-300 mb-2">Governed by Design &middot; UK Banking &middot; Book {{ info.letter }}</p>
+            <p class="eyebrow text-gold-300 mb-2">Governed by Design &middot; UK Banking</p>
             <h1 class="text-4xl md:text-5xl font-semibold text-white mb-4">{{ info.title }}</h1>
             <p class="text-ink-100 max-w-2xl mb-3">{{ info.description }}</p>
             <p class="text-ink-200 text-sm"><strong class="text-ink-100">For:</strong> {{ info.audience }}</p>
@@ -124,7 +124,7 @@ useHead({ title: `Book ${info.letter}: ${info.title} | Governed by Design` })
                     isChapterComplete(book, c.chapter) ? 'bg-emerald-50 text-emerald-700' : 'bg-ink-50 text-ink',
                   ]"
                 >
-                  {{ c.chapter ? `${info.letter}${c.chapter}` : 'Intro' }}
+                  {{ c.chapter ? `${info.prefix}-${c.chapter}` : 'Intro' }}
                 </div>
                 <div class="flex-1 min-w-0">
                   <div class="flex flex-wrap items-center gap-2 mb-1">
