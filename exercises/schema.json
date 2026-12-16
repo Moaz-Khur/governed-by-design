@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/esploro-group/governed-by-design/exercises/schema.json",
+  "title": "Governed by Design: exercises for one chapter",
+  "description": "One file per chapter at exercises/<book>/<CHAPTER-ID>.yml. Rendered by the web reader and the PDFs. See exercises/README.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["chapter", "book", "exercises"],
+  "properties": {
+    "chapter": {
+      "type": "string",
+      "pattern": "^(GOV|ARC|IMP)(-[A-Z]{2,8})?-[0-9]+$",
+      "description": "Chapter id, e.g. GOV-4. Must match the file name."
+    },
+    "book": {
+      "enum": ["governance", "architecture", "implementation"],
+      "description": "Book id. Must match the directory name."
+    },
+    "exercises": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/exercise" }
+    }
+  },
+  "$defs": {
+    "exercise": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "title", "level", "minutes", "prompt", "answer", "references"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^(gov|arc|imp)(-[a-z]{2,8})?-[0-9]+-ex[0-9]+$",
+          "description": "Unique across the series: <chapter id in lower case>-ex<n>, e.g. gov-4-ex1."
+        },
+        "type": {
+          "enum": ["scenario", "checklist", "design", "lab", "reflection", "calculation", "matching"]
+        },
+        "title": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "level": { "enum": ["foundation", "practitioner", "advanced"] },
+        "minutes": {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 240,
+          "description": "Honest time estimate for a reader attempting it without the answer."
+        },
+        "prompt": { "type": "string", "minLength": 20, "description": "Markdown. Must stand alone." },
+        "hints": { "type": "array", "items": { "type": "string", "minLength": 3 } },
+        "answer": {
+          "type": "string",
+          "minLength": 20,
+          "description": "Markdown. Model answer or marking guide; for reflection, what a strong answer covers."
+        },
+        "references": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 3 },
+          "description": "Chapter sections and primary sources, e.g. 'GOV-4 §Principle 1' or 'PRA SS1/23 Principle 1.1'."
+        },
+        "credit": {
+          "type": "string",
+          "description": "Optional. Who contributed the exercise: a name, GitHub login or anonymous role descriptor."
+        },
+        "lab": { "$ref": "#/$defs/lab" }
+      },
+      "if": { "properties": { "type": { "const": "lab" } } },
+      "then": { "required": ["lab"] },
+      "else": { "not": { "required": ["lab"] } }
+    },
+    "lab": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "run", "goal"],
+      "properties": {
+        "path": {
+          "type": "string",
+          "pattern": "^code/",
+          "description": "Repo-relative path of an existing file or directory in the companion code."
+        },
+        "run": { "type": "string", "minLength": 3, "description": "Shell command, run from the repository root. Offline, no API keys." },
+        "goal": { "type": "string", "minLength": 10 },
+        "requires": {
+          "type": "array",
+          "items": { "enum": ["python", "opa", "docker", "kubeconform", "java", "kubectl"] },
+          "description": "Tools the reader needs. Python labs assume the venv from code/implementation/python/README.md."
+        }
+      }
+    }
+  }
+}
