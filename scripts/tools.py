@@ -49,7 +49,7 @@ BOOKS = {
 }
 
 # Words that must never appear (unreleased projects).
-FORBIDDEN = re.compile(r"\b(carveout|regulog|scrat)\b", re.IGNORECASE)
+FORBIDDEN = re.compile(r"\b(scrat)\b", re.IGNORECASE)
 # The old book and part letters are retired.
 RETIRED = re.compile(r"\b(Book|Part) [ABC]\b")
 

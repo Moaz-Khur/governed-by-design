@@ -76,6 +76,32 @@ tools:
     status: Stable 4.x language and SDKs; actively developed.
     as_at: 2026-12
 
+  - id: cerbos
+    name: Cerbos
+    url: https://www.cerbos.dev/
+    licence: Apache-2.0 (the policy decision point); Cerbos Hub is a commercial service
+    maintainer: Cerbos
+    esploro: false
+    category: policy-enforcement
+    what: Stateless policy decision point that evaluates YAML policies against a principal, a resource and an action and returns allow or deny. Cerbos publishes examples of authorising agents' MCP tool calls, with the tool as the resource.
+    controls: [policy-gate, authorisation]
+    chapters: [ARC-5, IMP-5, IMP-11]
+    status: Actively developed, with frequent releases (0.58.0 in November 2026). Open core; Cerbos Hub, the hosted control plane for policy distribution, is not open source.
+    as_at: 2026-12
+
+  - id: catala
+    name: Catala
+    url: https://catala-lang.org/
+    licence: Apache-2.0
+    maintainer: Inria (research project)
+    esploro: false
+    category: policy-enforcement
+    what: Programming language for rules as code; each rule is written beside the legislative text it implements, in a form lawyers can review, and compiles to OCaml, Python, Java or C, so a deterministic gate can call it.
+    controls: [policy-gate]
+    chapters: [GOV-9, ARC-5]
+    status: Version 1.3 (November 2026). Its README describes the compiler as not yet stable and lacking some features. It was designed for tax and benefits law; for financial regulation a firm writes its own rules.
+    as_at: 2026-12
+
   - id: openfga
     name: OpenFGA
     url: https://openfga.dev/
@@ -141,6 +167,32 @@ tools:
     status: Alpha. The reconciliation workflow runs end to end; not yet installable from PyPI; a known gap lets an LLM actor confirm some above-materiality matches on ordinary accounts (closegate issue 2).
     as_at: 2026-12
 
+  - id: carveout
+    name: carveout
+    url: https://github.com/esploro-group/carveout
+    licence: Apache-2.0
+    maintainer: Esploro Group
+    esploro: true
+    category: policy-enforcement
+    what: Rule packs citing verbatim, hash-pinned regulation that decide whether an action complies, citing the clause behind each finding; unknown facts escalate, and the Lean 4 kernel can check a decision. A CLI, MCP server and Claude Code and Codex plugin.
+    controls: [policy-gate, control-mapping, audit-trail]
+    chapters: [GOV-9, ARC-5, IMP-5]
+    status: Pre-1.0 (0.1.0), not on PyPI. Every rule is an unreviewed draft, so by default it escalates rather than calling anything compliant; a kernel-checked decision is correct relative to the encoding and the facts, not to the law itself.
+    as_at: 2026-12
+
+  - id: regulog
+    name: regulog
+    url: https://github.com/esploro-group/regulog
+    licence: MIT OR Apache-2.0
+    maintainer: Esploro Group
+    esploro: true
+    category: policy-enforcement
+    what: Compliance check between an agent and its actions in LangChain, LangGraph, CrewAI, AutoGen and the Claude Agent SDK; returns released, blocked, escalated or refused with the rule that fired, and a replayable proof record.
+    controls: [policy-gate, audit-trail, agent-interop]
+    chapters: [ARC-5, IMP-5, IMP-11]
+    status: Experimental (0.3), not on PyPI. The bundled rules are illustrative paraphrases; the server has no authentication by default; the stdio MCP server is advisory, so it does not stop an agent calling other tools.
+    as_at: 2026-12
+
   # --- Audit and evidence -------------------------------------------------
   - id: tessera
     name: Tessera
@@ -191,7 +243,7 @@ tools:
     what: Java 21 compliance layer for Google's Agent Development Kit with a SHA-256 hash-chained audit trail and offline verifier, retention, a kill switch with dual control, model-risk tiering and regulation profiles mapped to evidence.
     controls: [audit-trail, kill-switch, model-validation, control-mapping]
     chapters: [GOV-9, GOV-10, ARC-8, ARC-11, IMP-10, IMP-16]
-    status: Pre-1.0 and not on Maven Central. The audit chain, its verifier and the control logic have tests, but its ADK plugins are not yet registered with an ADK runner, so they do not yet act on agent calls (regulus issue 4).
+    status: Pre-1.0 and not on Maven Central. Built against ADK 2.0; its plugins register with an ADK runner and act on agent, model and tool calls. A control-plane server and a Python adapter let agents in other languages use the same controls; Go and TypeScript adapters are not built yet.
     as_at: 2026-12
 
   # --- Observability ------------------------------------------------------
@@ -581,6 +633,19 @@ tools:
     as_at: 2026-12
 
   # --- Governance frameworks ----------------------------------------------
+  - id: lexcore
+    name: lexcore
+    url: https://github.com/esploro-group/lexcore
+    licence: Apache-2.0 (corpus texts keep their source licences)
+    maintainer: Esploro Group
+    esploro: true
+    category: governance-frameworks
+    what: Financial regulation pinned word for word to its official source with a hash per provision, re-checked weekly, with Lean 4 formalisations that record each interpretive choice; read through an MCP server or a Claude Code and Codex plugin.
+    controls: [control-mapping]
+    chapters: [GOV-15]
+    status: Pre-1.0. Covers selected documents from seven jurisdictions; no formalisation has had legal review yet, and the formal readings are interpretations, not legal advice.
+    as_at: 2026-12
+
   - id: finos-aigf
     name: FINOS AI Governance Framework
     url: https://air-governance-framework.finos.org/
@@ -592,4 +657,17 @@ tools:
     controls: [control-mapping]
     chapters: [GOV-3, GOV-9, ARC-3]
     status: Version 2.0 published; maintained by a FINOS community group.
+    as_at: 2026-12
+
+  - id: oscal
+    name: OSCAL (Open Security Controls Assessment Language)
+    url: https://pages.nist.gov/OSCAL/
+    licence: Public domain (CC0-1.0 outside the United States)
+    maintainer: NIST, with industry collaborators
+    esploro: false
+    category: governance-frameworks
+    what: Machine-readable formats (XML, JSON and YAML) for control catalogues, baselines, system security plans, assessment results and mappings between control frameworks, so a control inventory and its evidence can be kept as data and checked.
+    controls: [control-mapping, audit-trail]
+    chapters: [GOV-9]
+    status: Version 1.2.3 (August 2026); maintained by NIST. Its published catalogues are security frameworks such as NIST SP 800-53; a firm encodes its own AI controls itself.
     as_at: 2026-12
