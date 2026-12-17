@@ -5,8 +5,10 @@ against a model.
 
 - regulus is not published to Maven Central yet (regulus issue #6). It has to
   be built from source first.
-- regulus's own ADK plugins do not hook into ADK callbacks yet (regulus issue
-  #4). Registering them with an ADK `Runner` today changes nothing.
+- At the commit below, regulus's own ADK plugins did not hook into ADK
+  callbacks (regulus issue #4). That issue was closed on 16 December 2026:
+  regulus now builds against ADK 2.0 and its plugins register with an ADK
+  `Runner`. This sketch has not yet been updated to use them.
 
 On 16 December 2026 the code compiled, its unit tests passed and the offline
 demo ran. That was against regulus commit

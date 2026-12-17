@@ -73,7 +73,7 @@ for audit).
   `docker compose --profile closegate up --build closegate-mcp`.
 - [`integrations/regulus/`](integrations/regulus/README.md): a **sketch** of
   regulus controls (kill switch, model-risk tiering, hash-chained audit) on a
-  Google ADK (Java) payment agent. regulus is not published yet, so it is not
+  Google ADK (Java) payment agent. regulus is not on Maven Central yet, so it is not
   built in CI.
 
 ## What is a sketch
