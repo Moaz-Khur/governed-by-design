@@ -51,6 +51,9 @@ jobs:
             exit 1
           fi
 
+      - name: Test the scripts (the LaTeX to web converter)
+        run: python3 -m unittest discover -s scripts/tests
+
       - name: Check every proposed volume has its proposal file
         run: |
           python3 - <<'PY'

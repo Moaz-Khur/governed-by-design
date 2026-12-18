@@ -3,7 +3,7 @@
 
 PYTHON ?= python3
 
-.PHONY: all governance architecture implementation markdown credits credits-check tools tools-check exercises exercises-check status status-md verify check clean help
+.PHONY: all governance architecture implementation markdown credits credits-check tools tools-check exercises exercises-check test-scripts status status-md verify check clean help
 
 # Default target
 all:
@@ -48,6 +48,10 @@ exercises:
 exercises-check:
 	@$(PYTHON) scripts/exercises.py --check --quiet
 
+# Unit tests for the scripts (the LaTeX to web converter); standard library only
+test-scripts:
+	@$(PYTHON) -m unittest discover -s scripts/tests
+
 # Validate the verification ledger and print the status table
 status:
 	@$(PYTHON) scripts/verification.py
@@ -61,7 +65,7 @@ verify:
 	@$(PYTHON) scripts/verification.py --quiet
 
 # Everything CI checks except the PDF and web builds
-check: verify credits-check tools-check exercises-check
+check: verify credits-check tools-check exercises-check test-scripts
 
 # Clean build artifacts
 clean:
@@ -93,7 +97,8 @@ help:
 	@echo "  tools-check    Fail if tools.yml, a Tooling box or an appendix is out of step"
 	@echo "  exercises      Validate exercises/ and regenerate the chapter Exercises, Answers appendix and web JSON"
 	@echo "  exercises-check Fail if an exercise is invalid or the generated exercises are stale"
-	@echo "  check          verify + credits-check + tools-check + exercises-check"
+	@echo "  test-scripts   Run the unit tests for scripts/ (the web converter)"
+	@echo "  check          verify + credits-check + tools-check + exercises-check + test-scripts"
 	@echo ""
 	@echo "Requirements:"
 	@echo "  - latexmk + pdflatex (texlive), or docker (uses texlive/texlive)"
