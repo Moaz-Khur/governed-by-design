@@ -352,8 +352,9 @@ class LatexToMarkdownConverter:
         content = content.replace('\\textcopyright', '©')
         content = content.replace('---', '—')
         content = content.replace('--', '–')
-        content = content.replace("``", '"')
-        content = content.replace("''", '"')
+        # LaTeX quote ligatures become straight quotes, but never inside code:
+        # a fence's ``` would otherwise turn into "` and break the block.
+        content = self._outside_code(content, self._latex_quotes)
 
         # Clean up multiple newlines
         content = re.sub(r'\n{3,}', '\n\n', content)
@@ -363,6 +364,48 @@ class LatexToMarkdownConverter:
         content = re.sub(r'^\s+$', '', content, flags=re.MULTILINE)
 
         return content
+
+    # An inline code span: a single backtick, not part of a longer run, up to
+    # the next single backtick on the same line. LaTeX's `` opening quote is
+    # a run of two, so it never starts or ends a span.
+    _INLINE_CODE = re.compile(r'(?<!`)`[^`\n]+`(?!`)')
+
+    @staticmethod
+    def _latex_quotes(text: str) -> str:
+        """Turn LaTeX ``double quotes'' into straight double quotes."""
+        return text.replace("``", '"').replace("''", '"')
+
+    @classmethod
+    def _outside_code(cls, content: str, transform) -> str:
+        """Apply transform to the text outside fenced code blocks and inline code."""
+        out = []
+        prose = []
+        in_fence = False
+
+        def flush():
+            if prose:
+                text = ''.join(prose)
+                parts = []
+                last = 0
+                for m in cls._INLINE_CODE.finditer(text):
+                    parts.append(transform(text[last:m.start()]))
+                    parts.append(m.group(0))
+                    last = m.end()
+                parts.append(transform(text[last:]))
+                out.append(''.join(parts))
+                prose.clear()
+
+        for line in content.splitlines(keepends=True):
+            if line.lstrip().startswith('```'):
+                flush()
+                out.append(line)
+                in_fence = not in_fence
+            elif in_fence:
+                out.append(line)
+            else:
+                prose.append(line)
+        flush()
+        return ''.join(out)
 
     def _clean_latex_text(self, text: str) -> str:
         """Clean LaTeX formatting from text."""
